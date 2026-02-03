@@ -1,0 +1,63 @@
+/* Estilos globales para un look moderno y profesional */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background-color: #f1f5f9; /* Gris azulado muy suave */
+  color: #0f172a;
+  overflow-x: hidden;
+}
+
+:host {
+  display: block;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+nav {
+  background: #1e293b; /* Azul medianoche sólido y profesional */
+  padding: 0.75rem 2rem;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  position: sticky;
+  top: 0;
+  width: 100%;
+  z-index: 1000;
+}
+
+nav a {
+  color: #94a3b8;
+  text-decoration: none;
+  font-weight: 500;
+  padding: 8px 15px;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+nav a:hover {
+  color: white;
+  background: #334155;
+}
+
+nav a.active {
+  color: white;
+  background: #0f766e; /* Acento Teal */
+  font-weight: 600;
+}
+
+/* Estilos para el contenido principal, donde se renderizarán las rutas */
+main {
+  flex-grow: 1;
+  padding: 40px 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
