@@ -59,4 +59,5 @@ public class PiezaDTO {
     public void setCategoriaNombre(String categoriaNombre) {
         this.categoriaNombre = categoriaNombre;
     }
+
 }
