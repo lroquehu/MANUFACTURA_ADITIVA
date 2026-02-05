@@ -6,23 +6,41 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
+// 1. Cambio: Importar Pool de la librería 'pg' para PostgreSQL
+import { Pool } from 'pg'; 
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
 const angularApp = new AngularNodeAppEngine();
 
+// 2. Configuración de la base de datos para PostgreSQL (pgAdmin)
+// Nota: Ajusta 'tu_contraseña' con la que configuraste en la instalación
+const pool = new Pool({
+  user: 'postgres',         // Usuario por defecto en Postgres
+  host: '127.0.0.1',
+  database: 'manufactura_aditiva',
+  password: '7zM*mWJC3S-[7qp', // <--- CAMBIA ESTO
+  port: 5432,               // Puerto por defecto de PostgreSQL
+});
+
 /**
- * Example Express Rest API endpoints can be defined here.
- * Uncomment and define endpoints as necessary.
- *
- * Example:
- * ```ts
- * app.get('/api/{*splat}', (req, res) => {
- *   // Handle API request
- * });
- * ```
+ * 3. TUS ENDPOINTS (API)
  */
+
+// Obtener todas las piezas desde PostgreSQL
+app.get('/api/piezas', async (req, res) => {
+  try {
+    // Usamos el pool para realizar la consulta
+    const result = await pool.query('SELECT * FROM piezas');
+    
+    // En PostgreSQL (librería 'pg'), los datos vienen en la propiedad .rows
+    res.json(result.rows);
+  } catch (error) {
+    console.error('Error con PostgreSQL:', error);
+    res.status(500).json({ error: 'No se pudo conectar a la base de datos PostgreSQL' });
+  }
+});
 
 /**
  * Serve static files from /browser
@@ -62,7 +80,4 @@ if (isMainModule(import.meta.url) || process.env['pm_id']) {
   });
 }
 
-/**
- * Request handler used by the Angular CLI (for dev-server and during build) or Firebase Cloud Functions.
- */
 export const reqHandler = createNodeRequestHandler(app);
