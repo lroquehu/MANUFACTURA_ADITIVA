@@ -1,11 +1,13 @@
-import { Component, signal, computed, inject, OnInit } from '@angular/core'; // Agregamos inject y OnInit
+import { Component, signal, computed, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http'; // Importamos HttpClient
+import { HttpClient } from '@angular/common/http';
+// FALTA ESTA LÍNEA IMPORTANTE:
+import { RouterLink } from '@angular/router'; 
 
 @Component({
   selector: 'app-publications',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink], // Ahora sí funcionará
   template: `
   <div class="publications-container">
     
@@ -24,24 +26,29 @@ import { HttpClient } from '@angular/common/http'; // Importamos HttpClient
           </div>
         </div>
     </header>
+
     <div class="card-grid-wrapper">
       <div class="card-grid">
          @for (publication of filteredPublications(); track publication.id) {
         <article class="card">
+          <div class="card-image-container">
+            <img 
+              [src]="publication.imagen_url || 'assets/img/placeholder.jpg'" 
+              [alt]="publication.nombre"
+              onError="this.src='assets/img/placeholder.jpg'">
+          </div>
+          
           <div class="card-badge">Pieza</div>
+          
           <div class="card-content">
             <h3>{{ publication.nombre }}</h3>
-            <p>{{ publication.descripcion }}</p>
+            <p class="description-preview">{{ publication.descripcion }}</p>
             
-            @if (publication.detalles_tecnicos) {
-              <div class="tech-specs">
-                 <small>🛠 Material: {{ publication.detalles_tecnicos.material }}</small>
-              </div>
-            }
-
             <div class="card-footer">
               <span class="date">{{ publication.creado_en | date:'mediumDate' }}</span>
-              <button class="btn-action">Ver Detalles</button>
+              <button class="btn-action" [routerLink]="['/pieza', publication.id]">
+                Ver Detalles
+              </button>
             </div>
           </div>
         </article>
@@ -55,9 +62,8 @@ import { HttpClient } from '@angular/common/http'; // Importamos HttpClient
   styleUrl: './publications.component.css'
 })
 export class PublicationsComponent implements OnInit {
-  private http = inject(HttpClient); // Inyectamos el servicio HTTP
+  private http = inject(HttpClient); 
   
-  // Usamos una señal para almacenar los datos que vengan de la BD
   publications = signal<any[]>([]); 
   searchTerm = signal('');
 
@@ -66,11 +72,10 @@ export class PublicationsComponent implements OnInit {
   }
 
   cargarDatos() {
-    // Hacemos la petición a nuestro propio servidor
     this.http.get<any[]>('http://localhost:4000/api/piezas')
       .subscribe({
         next: (data) => {
-          this.publications.set(data); // Guardamos los datos reales
+          this.publications.set(data);
         },
         error: (err) => console.error('Error cargando piezas:', err)
       });
@@ -78,7 +83,6 @@ export class PublicationsComponent implements OnInit {
 
   filteredPublications = computed(() => {
     const term = this.searchTerm().toLowerCase();
-    // Filtramos sobre la señal de publications
     return this.publications().filter(p => 
       p.nombre.toLowerCase().includes(term) || 
       (p.descripcion && p.descripcion.toLowerCase().includes(term))

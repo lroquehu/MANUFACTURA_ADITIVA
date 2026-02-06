@@ -42,6 +42,24 @@ app.get('/api/piezas', async (req, res) => {
   }
 });
 
+// Nuevo endpoint: Obtener UNA pieza por ID
+app.get('/api/piezas/:id', async (req, res) => {
+  try {
+    const id = req.params.id;
+    // Buscamos la pieza por ID
+    const result = await pool.query('SELECT * FROM piezas WHERE id = $1', [id]);
+    
+    if (result.rows.length > 0) {
+      res.json(result.rows[0]); // Devolvemos solo el objeto de la pieza
+    } else {
+      res.status(404).json({ error: 'Pieza no encontrada' });
+    }
+  } catch (error) {
+    console.error('Error buscando pieza:', error);
+    res.status(500).json({ error: 'Error en el servidor' });
+  }
+});
+
 /**
  * Serve static files from /browser
  */
