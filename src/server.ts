@@ -20,7 +20,7 @@ const pool = new Pool({
   user: 'postgres',         // Usuario por defecto en Postgres
   host: '127.0.0.1',
   database: 'manufactura_aditiva',
-  password: '7zM*mWJC3S-[7qp', // <--- CAMBIA ESTO
+  password: 'benja123', // <--- CAMBIA ESTO
   port: 5432,               // Puerto por defecto de PostgreSQL
 });
 

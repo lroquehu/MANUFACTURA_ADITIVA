@@ -1,5 +1,4 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, signal, OnInit, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 
@@ -7,6 +6,7 @@ import { HttpClient } from '@angular/common/http';
   selector: 'app-piece-detail',
   standalone: true,
   imports: [CommonModule, RouterLink],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <div class="detail-container" *ngIf="piece(); else loading">
       
@@ -16,13 +16,30 @@ import { HttpClient } from '@angular/common/http';
 
       <div class="split-layout">
         <div class="visual-panel">
-          <img 
-            [src]="piece().imagen_url || 'assets/img/placeholder.jpg'" 
-            [alt]="piece().nombre" 
-            class="main-image"
-            onError="this.src='assets/img/placeholder.jpg'">
-          <div class="viewer-badge">Vista Previa</div>
+        <model-viewer 
+          *ngIf="piece().modelo_url"
+          [src]="piece().modelo_url" 
+          alt="Modelo 3D de la pieza"
+          auto-rotate
+          camera-controls
+          ar
+          shadow-intensity="1"
+          style="width: 100%; height: 100%; background-color: #f1f5f9;">
+          
+          <div slot="progress-bar">Cargando 3D...</div>
+        </model-viewer>
+
+        <img 
+          *ngIf="!piece().modelo_url"
+          [src]="piece().imagen_url || 'assets/img/placeholder.jpg'" 
+          [alt]="piece().nombre" 
+          class="main-image"
+          onError="this.src='assets/img/placeholder.jpg'">
+
+        <div class="viewer-badge">
+          {{ piece().modelo_url ? 'Interactivo 3D' : 'Vista Previa' }}
         </div>
+      </div>
 
         <div class="info-panel">
           <span class="category-pill">Catálogo 00{{ piece().id }}</span>
