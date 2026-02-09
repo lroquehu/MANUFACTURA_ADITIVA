@@ -2,6 +2,8 @@ package com.vitrina.cultural.modelo.entidad;
 
 import jakarta.persistence.*;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "archivos_pieza")
 public class ArchivoPieza {
@@ -16,8 +18,19 @@ public class ArchivoPieza {
     @Column(name = "tipo_archivo", nullable = false)
     private String tipoArchivo;
 
-    @Column(nullable = false)
+    // Mapeamos explícitamente a "ruta_archivo" para coincidir con tu SQL
+    @Column(name = "ruta_archivo", nullable = false)
     private String ruta;
+
+    @Column(columnDefinition = "TEXT")
+    private String descripcion;
+
+    @Column(name = "subido_en")
+    private LocalDateTime subidoEn;
+
+    // Opcional por ahora (hasta que tengas seguridad implementada)
+    @Column(name = "subido_por")
+    private Integer subidoPor;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "pieza_id", nullable = false)

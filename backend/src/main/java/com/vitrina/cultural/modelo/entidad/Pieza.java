@@ -31,6 +31,9 @@ public class Pieza {
     @Column(name = "actualizado_en")
     private LocalDateTime actualizadoEn;
 
+    @Column(name = "estado", nullable = false)
+    private String estado;
+
     public Pieza() {
     }
 
