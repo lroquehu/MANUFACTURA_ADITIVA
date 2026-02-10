@@ -34,7 +34,9 @@ jobs:
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           source: "backend/target/*.jar"
-          target: "/var/www/mafoe/"
+          # CAMBIO AQUÍ: Apunta a la carpeta target exacta
+          target: "/var/www/mafoe/backend/target/"
+          strip_components: 2 # Esto elimina 'backend/target' del nombre al copiar, para que no duplique carpetas
 
       # 3. Reiniciar el servicio en la VPS
       - name: Restart Service
