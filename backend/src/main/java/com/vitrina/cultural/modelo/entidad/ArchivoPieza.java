@@ -72,6 +72,18 @@ public class ArchivoPieza {
         this.ruta = ruta;
     }
 
+    public String getDescripcion(){return descripcion;}
+
+    public void setDescripcion(String descripcion){this.descripcion = descripcion;}
+
+    public LocalDateTime getSubidoEn() {return subidoEn;}
+
+    public void setSubidoEn(LocalDateTime subidoEn) {this.subidoEn = subidoEn;}
+
+    public Integer getSubidoPor() {return subidoPor;}
+
+    public void setSubidoPor(Integer subidoPor) {this.subidoPor = subidoPor;}
+
     public Pieza getPieza() {
         return pieza;
     }

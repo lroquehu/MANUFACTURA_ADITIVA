@@ -34,6 +34,8 @@ public class PiezaServicio {
         pieza.setCategoria(categoria);
         pieza.setCreadoEn(LocalDateTime.now());
 
+        pieza.setEstado(dto.getEstado() != null ? dto.getEstado() : "OCULTO");
+
         Pieza guardada = piezaRepositorio.save(pieza);
         return convertirADTO(guardada);
     }
@@ -51,7 +53,8 @@ public class PiezaServicio {
                 pieza.getNombre(),
                 pieza.getDescripcion(),
                 pieza.getCategoria().getId(),
-                pieza.getCategoria().getNombre()
+                pieza.getCategoria().getNombre(),
+                pieza.getEstado()
         );
     }
 
@@ -70,6 +73,10 @@ public class PiezaServicio {
         pieza.setNombre(dto.getNombre());
         pieza.setDescripcion(dto.getDescripcion());
 
+        if (dto.getEstado() != null) {
+            pieza.setEstado(dto.getEstado());
+        }
+
         if (dto.getCategoriaId() != null) {
             Categoria categoria = categoriaRepositorio.findById(dto.getCategoriaId())
                     .orElseThrow(() -> new RuntimeException("Categoría no encontrada"));
@@ -87,4 +94,10 @@ public class PiezaServicio {
         piezaRepositorio.deleteById(id);
     }
 
+    public List<PiezaDTO> listarPublicas() {
+        return piezaRepositorio.findByEstado("PUBLICADO")
+                .stream()
+                .map(this::convertirADTO)
+                .collect(Collectors.toList());
+    }
 }

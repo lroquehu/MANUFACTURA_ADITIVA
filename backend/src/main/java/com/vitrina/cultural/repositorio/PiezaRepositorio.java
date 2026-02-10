@@ -10,4 +10,6 @@ import java.util.List;
 public interface PiezaRepositorio extends JpaRepository<Pieza, Integer> {
 
     List<Pieza> findByCategoriaId(Integer categoriaId);
+    long countByEstado(String estado);
+    List<Pieza> findByEstado(String estado);
 }

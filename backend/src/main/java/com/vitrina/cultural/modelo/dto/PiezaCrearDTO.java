@@ -5,6 +5,8 @@ public class PiezaCrearDTO {
     private String nombre;
     private String descripcion;
     private Integer categoriaId;
+    private String estado;
+
 
     public PiezaCrearDTO() {
     }
@@ -28,8 +30,15 @@ public class PiezaCrearDTO {
     public Integer getCategoriaId() {
         return categoriaId;
     }
-
     public void setCategoriaId(Integer categoriaId) {
         this.categoriaId = categoriaId;
+    }
+
+    public String getEstado() {
+        return estado;
+    }
+
+    public void setEstado(String estado) {
+        this.estado = estado;
     }
 }

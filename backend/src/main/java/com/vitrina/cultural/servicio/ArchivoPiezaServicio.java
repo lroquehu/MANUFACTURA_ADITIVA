@@ -54,6 +54,9 @@ public class ArchivoPiezaServicio {
         entidad.setRuta(rutaArchivo.toString());
         entidad.setPieza(pieza);
 
+        entidad.setSubidoEn(java.time.LocalDateTime.now());
+        entidad.setDescripcion("Subido desde Admin");
+
         ArchivoPieza guardado = archivoRepositorio.save(entidad);
 
         return new ArchivoPiezaDTO(
