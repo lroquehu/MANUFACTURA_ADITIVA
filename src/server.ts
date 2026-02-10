@@ -6,7 +6,6 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
-// 1. Cambio: Importar Pool de la librería 'pg' para PostgreSQL
 import { Pool } from 'pg'; 
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
@@ -14,54 +13,111 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
 const app = express();
 const angularApp = new AngularNodeAppEngine();
 
-// 2. Configuración de la base de datos para PostgreSQL (pgAdmin)
-// Nota: Ajusta 'tu_contraseña' con la que configuraste en la instalación
+// Configuración de la BASE DE DATOS OFICIAL
 const pool = new Pool({
-  user: 'postgres',         // Usuario por defecto en Postgres
-  host: '127.0.0.1',
-  database: 'manufactura_aditiva',
-  password: 'benja123', // <--- CAMBIA ESTO
-  port: 5432,               // Puerto por defecto de PostgreSQL
+  user: 'postgres',
+  host: '161.132.4.211',
+  database: 'mafoebd',
+  password: 'MANUFACTURA.3d',
+  port: 5432,
 });
 
+// --- FUNCIÓN DE AYUDA: LIMPIAR RUTAS ---
+function limpiarRuta(rutaSucia: string): string | null {
+  if (!rutaSucia) return null;
+  let ruta = rutaSucia.replace(/\\/g, '/');
+  const indiceAssets = ruta.indexOf('assets');
+  if (indiceAssets !== -1) {
+    return ruta.substring(indiceAssets);
+  }
+  return ruta;
+}
+
 /**
- * 3. TUS ENDPOINTS (API)
+ * API ENDPOINTS
  */
 
-// Obtener todas las piezas desde PostgreSQL
+// 1. Obtener lista de piezas
 app.get('/api/piezas', async (req, res) => {
   try {
-    // Usamos el pool para realizar la consulta
-    const result = await pool.query('SELECT * FROM piezas');
+    const query = `
+      SELECT 
+        p.id, 
+        p.nombre, 
+        p.descripcion, 
+        p.creado_en,
+        p.estado,
+        (
+          SELECT ruta_archivo 
+          FROM archivos_pieza 
+          WHERE pieza_id = p.id 
+          AND (tipo_archivo ILIKE 'image/%' OR ruta_archivo ILIKE '%.jpg' OR ruta_archivo ILIKE '%.png')
+          LIMIT 1
+        ) as ruta_imagen_cruda
+      FROM piezas p
+      ORDER BY p.id ASC
+    `;
+
+    const result = await pool.query(query);
     
-    // En PostgreSQL (librería 'pg'), los datos vienen en la propiedad .rows
-    res.json(result.rows);
+    const piezasLimpias = result.rows.map(row => ({
+      ...row,
+      imagen_url: limpiarRuta(row.ruta_imagen_cruda),
+      ruta_imagen_cruda: undefined
+    }));
+
+    // Agregamos return aquí para consistencia
+    return res.json(piezasLimpias);
   } catch (error) {
-    console.error('Error con PostgreSQL:', error);
-    res.status(500).json({ error: 'No se pudo conectar a la base de datos PostgreSQL' });
+    console.error('Error obteniendo piezas:', error);
+    // Agregamos return aquí
+    return res.status(500).json({ error: 'Error de base de datos' });
   }
 });
 
-// Nuevo endpoint: Obtener UNA pieza por ID
+// 2. Obtener UNA pieza completa
 app.get('/api/piezas/:id', async (req, res) => {
   try {
     const id = req.params.id;
-    // Buscamos la pieza por ID
-    const result = await pool.query('SELECT * FROM piezas WHERE id = $1', [id]);
+
+    const piezaResult = await pool.query('SELECT * FROM piezas WHERE id = $1', [id]);
     
-    if (result.rows.length > 0) {
-      res.json(result.rows[0]); // Devolvemos solo el objeto de la pieza
-    } else {
-      res.status(404).json({ error: 'Pieza no encontrada' });
+    if (piezaResult.rows.length === 0) {
+      // Ya teníamos return aquí
+      return res.status(404).json({ error: 'Pieza no encontrada' });
     }
+
+    const pieza = piezaResult.rows[0];
+    const archivosResult = await pool.query('SELECT * FROM archivos_pieza WHERE pieza_id = $1', [id]);
+    const archivos = archivosResult.rows;
+
+    const archivoImagen = archivos.find(a => 
+      a.tipo_archivo?.includes('image') || a.ruta_archivo.match(/\.(jpg|jpeg|png|webp)$/i)
+    );
+    
+    const archivoModelo = archivos.find(a => 
+      a.ruta_archivo.match(/\.(glb|gltf)$/i)
+    );
+
+    const respuestaFinal = {
+      ...pieza,
+      imagen_url: limpiarRuta(archivoImagen?.ruta_archivo),
+      modelo_url: limpiarRuta(archivoModelo?.ruta_archivo),
+      detalles_tecnicos: null 
+    };
+
+    // ¡CORRECCIÓN AQUÍ! Agregamos el return
+    return res.json(respuestaFinal);
+
   } catch (error) {
     console.error('Error buscando pieza:', error);
-    res.status(500).json({ error: 'Error en el servidor' });
+    // ¡CORRECCIÓN AQUÍ! Agregamos el return
+    return res.status(500).json({ error: 'Error en el servidor' });
   }
 });
 
 /**
- * Serve static files from /browser
+ * Serve static files
  */
 app.use(
   express.static(browserDistFolder, {
@@ -72,7 +128,7 @@ app.use(
 );
 
 /**
- * Handle all other requests by rendering the Angular application.
+ * Handle Angular
  */
 app.use((req, res, next) => {
   angularApp
@@ -84,16 +140,11 @@ app.use((req, res, next) => {
 });
 
 /**
- * Start the server if this module is the main entry point, or it is ran via PM2.
- * The server listens on the port defined by the `PORT` environment variable, or defaults to 4000.
+ * Start server
  */
 if (isMainModule(import.meta.url) || process.env['pm_id']) {
   const port = process.env['PORT'] || 4000;
-  app.listen(port, (error) => {
-    if (error) {
-      throw error;
-    }
-
+  app.listen(port, () => {
     console.log(`Node Express server listening on http://localhost:${port}`);
   });
 }
