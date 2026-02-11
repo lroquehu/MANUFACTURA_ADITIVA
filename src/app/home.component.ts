@@ -1,13 +1,15 @@
-import { Component, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, signal, inject, OnInit, PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
 
 interface CategoryData {
-  id: string;
+  id: number;
   label: string;
   title: string;
   description: string;
-  image: string;
+  image: string;      // URL de imagen (respaldo)
+  model?: string;     // URL del modelo 3D (opcional)
   accentColor: string;
 }
 
@@ -15,20 +17,21 @@ interface CategoryData {
   selector: 'app-home',
   standalone: true,
   imports: [CommonModule, RouterLink],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA], // ¡IMPORTANTE! Para que funcione <model-viewer>
   template: `
-    <div class="home-container" [style.--accent-color]="activeCategory().accentColor">
+    <div class="home-container" [style.--accent-color]="activeCategory()?.accentColor || '#818cf8'">
 
-      <main class="main-content">
+      <main class="main-content" *ngIf="activeCategory(); else loading">
         <div class="info-section">
           
           <div class="text-content">
             <h1 class="hero-title">
-              {{ activeCategory().title }}
+              {{ activeCategory()!.title }}
               <span class="outline-text">3D</span>
             </h1>
-            <p class="hero-desc">{{ activeCategory().description }}</p>
+            <p class="hero-desc">{{ activeCategory()!.description }}</p>
             
-            <a [routerLink]="['/publicaciones']" [queryParams]="{q: activeCategory().id}" class="cta-button">
+            <a [routerLink]="['/publicaciones']" [queryParams]="{q: activeCategory()!.id}" class="cta-button">
               EXPLORAR COLECCIÓN
               <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
             </a>
@@ -37,10 +40,10 @@ interface CategoryData {
           <div class="timeline-nav">
             <div class="timeline-line"></div>
             
-            @for (cat of categories; track cat.id) {
+            @for (cat of categories(); track cat.id) {
               <div 
                 class="timeline-item" 
-                [class.active]="activeCategory().id === cat.id"
+                [class.active]="activeCategory()!.id === cat.id"
                 (click)="selectCategory(cat)">
                 
                 <div class="dot-wrapper">
@@ -58,14 +61,38 @@ interface CategoryData {
         <div class="visual-section">
           <div class="image-wrapper">
             <div class="bg-circle"></div>
-            <img 
-              [src]="activeCategory().image" 
-              [alt]="activeCategory().title" 
-              class="hero-image"
-              [class.animate-float]="true">
+            
+            @if (activeCategory()!.model) {
+              <model-viewer
+                [src]="activeCategory()!.model"
+                class="hero-3d"
+                camera-controls
+                disable-zoom
+                auto-rotate
+                shadow-intensity="1"
+                camera-orbit="45deg 55deg 2.5m"
+                environment-image="neutral"
+                interaction-prompt="none"
+                alt="Modelo 3D destacado">
+              </model-viewer>
+            } @else {
+              <img 
+                [src]="activeCategory()!.image" 
+                [alt]="activeCategory()!.title" 
+                class="hero-image"
+                [class.animate-float]="true">
+            }
+
           </div>
         </div>
       </main>
+
+      <ng-template #loading>
+        <div class="loading-screen">
+          <div class="spinner"></div>
+          <p>Cargando Vitrina 3D...</p>
+        </div>
+      </ng-template>
 
     </div>
   `,
@@ -89,50 +116,23 @@ interface CategoryData {
       transition: --accent-color 0.5s ease;
     }
 
-    /* --- NAV --- */
-    .top-nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 30px 0;
-      z-index: 10;
-    }
-
-    .brand {
-      font-size: 1.5rem;
-      font-weight: 800;
-      letter-spacing: 1px;
-    }
-    .brand-highlight { color: var(--accent-color); }
-
-    .icon-btn {
-      background: none;
-      border: none;
-      color: var(--text-white);
-      cursor: pointer;
-      margin-left: 20px;
-      transition: color 0.3s;
-      padding: 5px; /* Área de click mejorada */
-    }
-    .icon-btn:hover { color: var(--accent-color); }
-
-    /* --- LAYOUT PRINCIPAL --- */
     .main-content {
       display: grid;
       grid-template-columns: 1fr 1fr;
       flex: 1;
       align-items: center;
       gap: 40px;
+      padding-top: 40px;
+      animation: fadeIn 0.8s ease-out;
     }
 
     /* --- TEXTO HERO --- */
     .hero-title {
-      font-size: 4.5rem;
+      font-size: 4rem;
       line-height: 0.9;
       font-weight: 900;
       text-transform: uppercase;
       margin-bottom: 20px;
-      position: relative;
     }
 
     .outline-text {
@@ -141,6 +141,7 @@ interface CategoryData {
       display: block;
       font-size: 5rem;
       opacity: 0.8;
+      transition: -webkit-text-stroke 0.5s;
     }
 
     .hero-desc {
@@ -151,6 +152,7 @@ interface CategoryData {
       margin-bottom: 40px;
       border-left: 3px solid var(--accent-color);
       padding-left: 20px;
+      transition: border-color 0.5s;
     }
 
     .cta-button {
@@ -247,13 +249,13 @@ interface CategoryData {
       display: flex;
       justify-content: center;
       position: relative;
+      height: 500px; /* Altura fija para estabilidad */
     }
 
     .image-wrapper {
       position: relative;
       width: 100%;
-      max-width: 500px;
-      aspect-ratio: 1/1;
+      height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -261,41 +263,72 @@ interface CategoryData {
 
     .bg-circle {
       position: absolute;
-      width: 80%;
-      height: 80%;
+      width: 400px;
+      height: 400px;
       border-radius: 50%;
       background: radial-gradient(circle, var(--accent-color) 0%, transparent 70%);
-      opacity: 0.2;
-      filter: blur(40px);
+      opacity: 0.25;
+      filter: blur(50px);
       transition: background 0.5s ease;
+      z-index: 0;
+    }
+
+    /* Estilos del Model Viewer */
+    .hero-3d {
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      --poster-color: transparent;
     }
 
     .hero-image {
       width: 100%;
+      max-width: 450px;
       height: auto;
       object-fit: contain;
       z-index: 2;
       filter: drop-shadow(0 20px 30px rgba(0,0,0,0.5));
-      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .animate-float {
       animation: float 6s ease-in-out infinite;
     }
 
+    .loading-screen {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-gray);
+    }
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid rgba(255,255,255,0.1);
+      border-top-color: #818cf8;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 20px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
     @keyframes float {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-20px); }
     }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
     /* RESPONSIVE */
     @media (max-width: 900px) {
       .main-content {
         grid-template-columns: 1fr;
         text-align: center;
+        padding-top: 100px; /* Espacio para el header fijo */
       }
       .info-section { order: 2; }
-      .visual-section { order: 1; }
+      .visual-section { order: 1; height: 350px; }
+      
       .timeline-nav {
         display: flex;
         flex-direction: row;
@@ -307,48 +340,34 @@ interface CategoryData {
       .timeline-line { display: none; }
       .timeline-item { margin-bottom: 0; flex-direction: column; gap: 10px; }
       .dot-wrapper { margin-right: 0; }
-      .timeline-item.active { transform: translateY(-5px); }
-      .hero-desc { margin: 0 auto 30px auto; border: none; padding: 0; }
     }
   `]
 })
-export class HomeComponent {
-  categories: CategoryData[] = [
-    {
-      id: 'petroglifo',
-      label: 'PETROGLIFO',
-      title: 'ARTE RUPESTRE',
-      description: 'Testimonios grabados en piedra que narran la cosmovisión de los antiguos pobladores de Tacna.',
-      image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Petroglyphs_1.jpg/800px-Petroglyphs_1.jpg',
-      accentColor: '#fb923c'
-    },
-    {
-      id: 'textil',
-      label: 'TEXTIL',
-      title: 'TEJIDO ANDINO',
-      description: 'Técnicas ancestrales de hilado y tejido que representan la identidad cultural y el dominio del color.',
-      image: 'https://images.unsplash.com/photo-1528696892704-5e65f8df0734?q=80&w=800&auto=format&fit=crop',
-      accentColor: '#f472b6'
-    },
-    {
-      id: 'gastronomia',
-      label: 'ALIMENTOS',
-      title: 'GASTRONOMÍA',
-      description: 'Innovación en alimentos funcionales y preservación de recetas tradicionales con tecnología 3D.',
-      image: 'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?q=80&w=800&auto=format&fit=crop',
-      accentColor: '#818cf8'
-    },
-    {
-      id: 'joyeria',
-      label: 'JOYA',
-      title: 'ORFEBRERÍA',
-      description: 'Diseños intrincados inspirados en la iconografía local, fusionando metalurgia tradicional y moderna.',
-      image: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=800&auto=format&fit=crop',
-      accentColor: '#fbbf24'
-    }
-  ];
+export class HomeComponent implements OnInit {
+  private http = inject(HttpClient);
+  private platformId = inject(PLATFORM_ID);
 
-  activeCategory = signal<CategoryData>(this.categories[2]);
+  categories = signal<CategoryData[]>([]);
+  activeCategory = signal<CategoryData | undefined>(undefined);
+
+  ngOnInit() {
+    if (isPlatformBrowser(this.platformId)) {
+      this.fetchCategories();
+    }
+  }
+
+  fetchCategories() {
+    this.http.get<CategoryData[]>('http://localhost:4000/api/categorias-home')
+      .subscribe({
+        next: (data) => {
+          if (data && data.length > 0) {
+            this.categories.set(data);
+            this.activeCategory.set(data[0]); // Seleccionar la primera por defecto
+          }
+        },
+        error: (err) => console.error('Error cargando categorías:', err)
+      });
+  }
 
   selectCategory(cat: CategoryData) {
     this.activeCategory.set(cat);
