@@ -1,4 +1,5 @@
-import { Component, inject, signal, OnInit, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';import { CommonModule } from '@angular/common';
+import { Component, inject, signal, OnInit, PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common'; // 1. Importamos isPlatformBrowser
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 
@@ -6,239 +7,366 @@ import { HttpClient } from '@angular/common/http';
   selector: 'app-piece-detail',
   standalone: true,
   imports: [CommonModule, RouterLink],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA], // Necesario para <model-viewer>
   template: `
-    <div class="detail-container" *ngIf="piece(); else loading">
+    <div class="detail-container">
       
       <a routerLink="/publicaciones" class="back-link">
-        ← Volver al catálogo
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+        Volver al catálogo
       </a>
 
-      <div class="split-layout">
-        <div class="visual-panel">
-        <model-viewer 
-          *ngIf="piece().modelo_url"
-          [src]="piece().modelo_url" 
-          alt="Modelo 3D de la pieza"
-          auto-rotate
-          camera-controls
-          ar
-          shadow-intensity="1"
-          style="width: 100%; height: 100%; background-color: #f1f5f9;">
+      @if (piece(); as p) {
+        <div class="split-layout">
           
-          <div slot="progress-bar">Cargando 3D...</div>
-        </model-viewer>
+          <div class="visual-panel">
+            
+            <model-viewer 
+              *ngIf="p.modelo_url"
+              [src]="p.modelo_url" 
+              alt="Modelo 3D"
+              auto-rotate
+              camera-controls
+              ar
+              shadow-intensity="1"
+              camera-orbit="45deg 55deg 2.5m"
+              field-of-view="30deg"
+              style="width: 100%; height: 100%; --poster-color: transparent;">
+              
+              <div slot="progress-bar" class="loading-bar"></div>
+            </model-viewer>
 
-        <img 
-          *ngIf="!piece().modelo_url"
-          [src]="piece().imagen_url || 'assets/img/placeholder.jpg'" 
-          [alt]="piece().nombre" 
-          class="main-image"
-          onError="this.src='assets/img/placeholder.jpg'">
+            <img 
+              *ngIf="!p.modelo_url"
+              [src]="p.imagen_url || 'assets/img/placeholder.jpg'" 
+              [alt]="p.nombre" 
+              class="main-image"
+              onError="this.src='assets/img/placeholder.jpg'">
 
-        <div class="viewer-badge">
-          {{ piece().modelo_url ? 'Interactivo 3D' : 'Vista Previa' }}
-        </div>
-      </div>
-
-        <div class="info-panel">
-          <span class="category-pill">Catálogo 00{{ piece().id }}</span>
-          
-          <h1 class="title">{{ piece().nombre }}</h1>
-          <p class="description">{{ piece().descripcion }}</p>
-
-          <div class="divider"></div>
-
-          <div class="specs-grid" *ngIf="piece().detalles_tecnicos as specs">
-            <div class="spec-item" *ngIf="specs.material">
-              <span class="label">Material</span>
-              <span class="value">{{ specs.material }}</span>
+            <div class="viewer-badge">
+              <span class="dot"></span>
+              {{ p.modelo_url ? 'Interactivo 3D' : 'Imagen Estática' }}
             </div>
-            <div class="spec-item" *ngIf="specs.dimensiones || specs.escala">
-              <span class="label">Dimensiones</span>
-              <span class="value">{{ specs.dimensiones || specs.escala }}</span>
-            </div>
-            <div class="spec-item" *ngIf="specs.peso_gramos">
-              <span class="label">Peso</span>
-              <span class="value">{{ specs.peso_gramos }}g</span>
-            </div>
-            <div class="spec-item" *ngIf="specs.tiempo_impresion">
-              <span class="label">Tiempo Impresión</span>
-              <span class="value">{{ specs.tiempo_impresion }}</span>
-            </div>
+          </div>
+
+          <div class="info-panel">
+            <div class="header-info">
+              <span class="category-pill">CATÁLOGO 00{{ p.id }}</span>
+              <h1 class="title">{{ p.nombre }}</h1>
+              <div class="date-badge">Escaneado: {{ p.creado_en | date:'mediumDate' }}</div>
             </div>
 
-          <div class="actions">
-            <button class="btn-primary">Descargar Modelo 3D</button>
-            <button class="btn-outline">Ver en Realidad Aumentada</button>
+            <p class="description">{{ p.descripcion }}</p>
+
+            <div class="divider"></div>
+
+            <div class="specs-box" *ngIf="p.detalles_tecnicos as specs">
+              <h3 class="specs-title">Especificaciones Técnicas</h3>
+              <div class="specs-grid">
+                <div class="spec-item" *ngIf="specs.material">
+                  <span class="label">Material</span>
+                  <span class="value">{{ specs.material }}</span>
+                </div>
+                <div class="spec-item" *ngIf="specs.dimensiones">
+                  <span class="label">Dimensiones</span>
+                  <span class="value">{{ specs.dimensiones }}</span>
+                </div>
+                <div class="spec-item" *ngIf="specs.peso_gramos">
+                  <span class="label">Peso</span>
+                  <span class="value">{{ specs.peso_gramos }}g</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button class="btn-primary" (click)="downloadModel(p.modelo_url)">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                Descargar Modelo 3D
+              </button>
+              
+              <button class="btn-outline">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"></path></svg>
+                Ver en Realidad Aumentada
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-
+      } @else {
+        <div class="loading-state">
+          <div class="spinner"></div>
+          <p>Recuperando pieza del archivo...</p>
+        </div>
+      }
     </div>
-
-    <ng-template #loading>
-      <div class="loading-state">Cargando información de la pieza...</div>
-    </ng-template>
   `,
   styles: [`
-    .detail-container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 40px 20px;
-      animation: fadeIn 0.5s ease;
+    /* --- ESTRUCTURA GENERAL --- */
+    :host {
+      display: block;
+      min-height: 100vh;
+      background-color: #050511; /* Fondo oscuro global */
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, sans-serif;
     }
 
+    .detail-container {
+      max-width: 1400px; /* Más ancho para que luzca mejor */
+      margin: 0 auto;
+      padding: 40px 5%;
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    /* --- NAVEGACIÓN --- */
     .back-link {
-      display: inline-block;
-      margin-bottom: 30px;
-      color: #64748b;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 40px;
+      color: #94a3b8;
       text-decoration: none;
       font-weight: 500;
-      transition: color 0.2s;
+      transition: all 0.2s;
     }
-    .back-link:hover { color: #0f766e; }
+    .back-link:hover { color: #818cf8; transform: translateX(-5px); }
 
-    /* LAYOUT DIVIDIDO (Como tu referencia) */
+    /* --- LAYOUT DIVIDIDO --- */
     .split-layout {
       display: grid;
-      grid-template-columns: 1.2fr 1fr; /* Imagen un poco más grande */
+      grid-template-columns: 1.5fr 1fr; /* Más espacio a la imagen (60/40) */
       gap: 60px;
       align-items: start;
     }
 
-    /* IZQUIERDA */
+    /* --- PANEL VISUAL (IZQUIERDA) --- */
     .visual-panel {
-      background-color: #f1f5f9;
-      border-radius: 20px;
+      background-color: #f8fafc; /* Fondo CLARO para que resalte el modelo 3D */
+      border-radius: 30px;
       overflow: hidden;
-      aspect-ratio: 4/3;
+      aspect-ratio: 4/3; /* Formato rectangular elegante */
       position: relative;
-      box-shadow: inset 0 0 40px rgba(0,0,0,0.05);
+      box-shadow: 0 20px 50px -10px rgba(0,0,0,0.5);
+      border: 1px solid rgba(255,255,255,0.1);
     }
 
     .main-image {
       width: 100%;
       height: 100%;
-      object-fit: cover; /* Se adapta sin deformarse */
+      object-fit: contain;
+      padding: 40px;
       transition: transform 0.5s;
     }
 
-    .visual-panel:hover .main-image {
-      transform: scale(1.05);
-    }
+    .visual-panel:hover .main-image { transform: scale(1.05); }
 
     .viewer-badge {
       position: absolute;
-      bottom: 20px;
-      right: 20px;
-      background: rgba(0,0,0,0.7);
+      bottom: 25px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.8); /* Badge oscuro */
       color: white;
-      padding: 5px 15px;
-      border-radius: 20px;
-      font-size: 0.8rem;
+      padding: 8px 20px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
     }
 
-    /* DERECHA */
-    .title {
-      font-size: 3rem;
-      line-height: 1;
-      color: #1e293b;
-      margin: 10px 0 20px;
-      font-family: 'Inter Tight', sans-serif;
+    .dot {
+      width: 8px;
+      height: 8px;
+      background-color: #4ade80; /* Verde online */
+      border-radius: 50%;
+      box-shadow: 0 0 8px #4ade80;
+    }
+
+    /* --- PANEL INFO (DERECHA) --- */
+    .info-panel {
+      padding-top: 20px;
     }
 
     .category-pill {
-      color: #0f766e;
-      font-weight: 700;
-      letter-spacing: 1px;
+      color: #818cf8; /* Indigo */
+      font-weight: 800;
+      letter-spacing: 2px;
       text-transform: uppercase;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
+      display: block;
+      margin-bottom: 15px;
     }
 
-    .description {
-      font-size: 1.1rem;
-      color: #475569;
-      line-height: 1.6;
+    .title {
+      font-size: 3.5rem;
+      line-height: 1;
+      font-weight: 800;
+      color: white; /* TEXTO BLANCO */
+      margin: 0 0 20px 0;
+      letter-spacing: -1px;
+    }
+
+    .date-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.05);
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: #94a3b8;
       margin-bottom: 30px;
     }
 
-    .divider { height: 1px; background: #e2e8f0; margin-bottom: 30px; }
+    .description {
+      font-size: 1.15rem;
+      color: #cbd5e1; /* Gris claro muy legible */
+      line-height: 1.7;
+      margin-bottom: 40px;
+      font-weight: 300;
+    }
 
-    /* FICHA TÉCNICA */
+    .divider { height: 1px; background: rgba(255,255,255,0.1); margin-bottom: 40px; }
+
+    /* --- FICHA TÉCNICA --- */
+    .specs-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 16px;
+      padding: 25px;
+      margin-bottom: 40px;
+    }
+
+    .specs-title {
+      color: white;
+      font-size: 1rem;
+      margin: 0 0 20px 0;
+      font-weight: 600;
+    }
+
     .specs-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
       gap: 20px;
-      margin-bottom: 40px;
     }
 
     .label {
       display: block;
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       text-transform: uppercase;
-      color: #94a3b8;
-      font-weight: 600;
-      margin-bottom: 4px;
+      color: #64748b; /* Etiqueta oscura */
+      font-weight: 700;
+      margin-bottom: 5px;
+      letter-spacing: 0.5px;
     }
 
     .value {
-      font-size: 1.1rem;
-      color: #1e293b;
+      font-size: 1rem;
+      color: #f1f5f9; /* Valor claro */
       font-weight: 500;
     }
 
+    /* --- BOTONES --- */
     .actions {
       display: flex;
+      flex-direction: column;
       gap: 15px;
     }
 
     .btn-primary {
-      background: #0f766e;
+      background: #818cf8; /* Acento Principal */
       color: white;
       border: none;
-      padding: 15px 30px;
+      padding: 18px;
       border-radius: 12px;
-      font-weight: 600;
+      font-weight: 700;
+      font-size: 1rem;
       cursor: pointer;
-      flex: 1;
-      transition: background 0.2s;
+      transition: all 0.3s;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
     }
-    .btn-primary:hover { background: #0d9488; }
+    .btn-primary:hover { 
+      background: #6366f1; 
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(99, 102, 241, 0.3);
+    }
 
     .btn-outline {
       background: transparent;
-      color: #0f766e;
-      border: 2px solid #0f766e;
-      padding: 15px 30px;
+      color: white;
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 18px;
       border-radius: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.3s;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
     }
-    .btn-outline:hover { background: #f0fdfa; }
+    .btn-outline:hover { 
+      border-color: #818cf8;
+      color: #818cf8;
+      background: rgba(129, 140, 248, 0.05);
+    }
 
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    /* --- LOADING --- */
+    .loading-state {
+      height: 60vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: #64748b;
+      gap: 20px;
+    }
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid rgba(255,255,255,0.1);
+      border-top-color: #818cf8;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
 
-    @media (max-width: 900px) {
-      .split-layout { grid-template-columns: 1fr; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* RESPONSIVE */
+    @media (max-width: 1000px) {
+      .split-layout { grid-template-columns: 1fr; gap: 40px; }
+      .visual-panel { aspect-ratio: 16/9; }
+      .title { font-size: 2.5rem; }
     }
   `]
 })
 export class PieceDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private http = inject(HttpClient);
+  private platformId = inject(PLATFORM_ID); // Inyectamos ID de plataforma
   
   piece = signal<any>(null);
 
   ngOnInit() {
-    const id = this.route.snapshot.paramMap.get('id');
-    if (id) {
-      this.http.get<any>(`http://localhost:4000/api/piezas/${id}`)
-        .subscribe({
-          next: (data) => this.piece.set(data),
-          error: (err) => console.error('Error:', err)
-        });
+    // 2. Protegemos la llamada para que solo ocurra en el navegador
+    if (isPlatformBrowser(this.platformId)) {
+      const id = this.route.snapshot.paramMap.get('id');
+      if (id) {
+        this.http.get<any>(`http://localhost:4000/api/piezas/${id}`)
+          .subscribe({
+            next: (data) => this.piece.set(data),
+            error: (err) => console.error('Error cargando pieza:', err)
+          });
+      }
     }
+  }
+
+  downloadModel(url: string) {
+    if (!url) return;
+    window.open(url, '_blank');
   }
 }

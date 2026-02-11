@@ -43,6 +43,7 @@ app.get('/api/piezas', async (req, res) => {
     const query = `
       SELECT 
         p.id, 
+        p.categoria_id,  /* <--- ¡ESTO ES LO IMPORTANTE! Agregamos la columna */
         p.nombre, 
         p.descripcion, 
         p.creado_en,
@@ -66,11 +67,9 @@ app.get('/api/piezas', async (req, res) => {
       ruta_imagen_cruda: undefined
     }));
 
-    // Agregamos return aquí para consistencia
     return res.json(piezasLimpias);
   } catch (error) {
     console.error('Error obteniendo piezas:', error);
-    // Agregamos return aquí
     return res.status(500).json({ error: 'Error de base de datos' });
   }
 });
