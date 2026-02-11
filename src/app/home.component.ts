@@ -17,19 +17,6 @@ interface CategoryData {
   imports: [CommonModule, RouterLink],
   template: `
     <div class="home-container" [style.--accent-color]="activeCategory().accentColor">
-      
-      <nav class="top-nav">
-        <div class="brand">VITRINA<span class="brand-highlight">3D</span></div>
-        <div class="nav-icons">
-          <button class="icon-btn" aria-label="Inicio" routerLink="/">
-            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path></svg>
-          </button>
-          
-          <button class="icon-btn" aria-label="Usuario" routerLink="/admin">
-            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-          </button>
-        </div>
-      </nav>
 
       <main class="main-content">
         <div class="info-section">

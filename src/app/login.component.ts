@@ -8,10 +8,6 @@ import { RouterLink } from '@angular/router';
   imports: [CommonModule, RouterLink],
   template: `
     <div class="login-container">
-      
-      <a routerLink="/" class="back-home">
-        ← Volver al inicio
-      </a>
 
       <div class="login-card">
         <div class="brand">VITRINA<span class="highlight">3D</span></div>

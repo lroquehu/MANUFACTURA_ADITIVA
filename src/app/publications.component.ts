@@ -1,16 +1,15 @@
 import { Component, signal, computed, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-// FALTA ESTA LÍNEA IMPORTANTE:
-import { RouterLink } from '@angular/router'; 
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-publications',
   standalone: true,
-  imports: [CommonModule, RouterLink], // Ahora sí funcionará
+  imports: [CommonModule, RouterLink],
   template: `
   <div class="publications-container">
-    
+
     <header class="hero-section">
       <h1 class="gradient-text">Vitrina Cultural Tacna</h1>
       

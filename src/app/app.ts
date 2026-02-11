@@ -1,26 +1,31 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { NavbarComponent } from './navbar.component';
+import { FooterComponent } from './footer.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet], 
+  imports: [RouterOutlet, NavbarComponent, FooterComponent],
   template: `
+    <app-navbar />
     <main>
       <router-outlet />
     </main>
+    <app-footer />
   `,
   styles: [`
-    /* Eliminamos los estilos de la navbar antigua */
     :host {
-      display: block;
-      width: 100%;
-      height: 100%;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
     }
     
     main {
+      flex: 1;
       width: 100%;
-      min-height: 100vh;
+      /* IMPORTANTE: Esto compensa la altura del header fijo */
+      padding-top: 80px; 
     }
   `]
 })
