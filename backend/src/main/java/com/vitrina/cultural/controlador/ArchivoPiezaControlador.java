@@ -38,4 +38,9 @@ public class ArchivoPiezaControlador {
         archivoServicio.eliminarArchivo(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PutMapping("/archivos/{id}")
+    public ArchivoPiezaDTO actualizarInfo(@PathVariable Integer id, @RequestBody String descripcion) {
+        return archivoServicio.actualizarDescripcion(id, descripcion);
+    }
 }

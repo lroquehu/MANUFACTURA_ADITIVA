@@ -17,11 +17,14 @@ public class PiezaServicio {
 
     private final PiezaRepositorio piezaRepositorio;
     private final CategoriaRepositorio categoriaRepositorio;
+    private final com.vitrina.cultural.repositorio.UsuarioRepositorio usuarioRepositorio;
 
     public PiezaServicio(PiezaRepositorio piezaRepositorio,
-                         CategoriaRepositorio categoriaRepositorio) {
+                         CategoriaRepositorio categoriaRepositorio,
+                         com.vitrina.cultural.repositorio.UsuarioRepositorio usuarioRepositorio) {
         this.piezaRepositorio = piezaRepositorio;
         this.categoriaRepositorio = categoriaRepositorio;
+        this.usuarioRepositorio = usuarioRepositorio;
     }
 
     public PiezaDTO crear(PiezaCrearDTO dto) {
@@ -36,13 +39,27 @@ public class PiezaServicio {
 
         pieza.setEstado(dto.getEstado() != null ? dto.getEstado() : "OCULTO");
 
+        String username = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName();
+        com.vitrina.cultural.modelo.entidad.Usuario usuario = usuarioRepositorio.findByNombreUsuario(username)
+                .orElseThrow(() -> new RuntimeException("Usuario actual no encontrado en BD"));
+        pieza.setCreadoPor(usuario.getId());
+
         Pieza guardada = piezaRepositorio.save(pieza);
         return convertirADTO(guardada);
     }
 
-    public List<PiezaDTO> listar() {
-        return piezaRepositorio.findAll()
-                .stream()
+    public List<PiezaDTO> listar(String buscar) { // <--- Agregamos parámetro
+        List<Pieza> resultados;
+
+        if (buscar != null && !buscar.isEmpty()) {
+            // Si el admin escribe algo, buscamos en TODO (Ocultos y Públicos)
+            resultados = piezaRepositorio.findByNombreContainingIgnoreCase(buscar);
+        } else {
+            // Si no escribe nada, traemos todo el catálogo
+            resultados = piezaRepositorio.findAll();
+        }
+
+        return resultados.stream()
                 .map(this::convertirADTO)
                 .collect(Collectors.toList());
     }
@@ -94,9 +111,25 @@ public class PiezaServicio {
         piezaRepositorio.deleteById(id);
     }
 
-    public List<PiezaDTO> listarPublicas() {
-        return piezaRepositorio.findByEstado("PUBLICADO")
-                .stream()
+    public List<PiezaDTO> listarPublicas(String busqueda, Integer categoriaId) {
+        List<Pieza> resultados;
+        String estado = "PUBLICADO";
+
+        if (busqueda != null && !busqueda.isEmpty() && categoriaId != null) {
+            // Filtrar por AMBOS
+            resultados = piezaRepositorio.findByEstadoAndCategoriaIdAndNombreContainingIgnoreCase(estado, categoriaId, busqueda);
+        } else if (categoriaId != null) {
+            // Filtrar solo por CATEGORÍA
+            resultados = piezaRepositorio.findByEstadoAndCategoriaId(estado, categoriaId);
+        } else if (busqueda != null && !busqueda.isEmpty()) {
+            // Filtrar solo por NOMBRE (BÚSQUEDA)
+            resultados = piezaRepositorio.findByEstadoAndNombreContainingIgnoreCase(estado, busqueda);
+        } else {
+            // TRAER TODO (Como estaba antes)
+            resultados = piezaRepositorio.findByEstado(estado);
+        }
+
+        return resultados.stream()
                 .map(this::convertirADTO)
                 .collect(Collectors.toList());
     }

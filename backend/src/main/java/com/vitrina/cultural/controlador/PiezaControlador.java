@@ -24,8 +24,9 @@ public class PiezaControlador {
     }
 
     @GetMapping
-    public List<PiezaDTO> listar() {
-        return piezaServicio.listar();
+    public List<PiezaDTO> listar(@RequestParam(required = false) String buscar) {
+        // Pasamos el parámetro al servicio
+        return piezaServicio.listar(buscar);
     }
 
     @GetMapping("/{id}")

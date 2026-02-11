@@ -12,4 +12,10 @@ public interface PiezaRepositorio extends JpaRepository<Pieza, Integer> {
     List<Pieza> findByCategoriaId(Integer categoriaId);
     long countByEstado(String estado);
     List<Pieza> findByEstado(String estado);
+    List<Pieza> findByEstadoAndNombreContainingIgnoreCase(String estado, String nombre);
+    List<Pieza> findByEstadoAndCategoriaId(String estado, Integer categoriaId);
+    List<Pieza> findByEstadoAndCategoriaIdAndNombreContainingIgnoreCase(String estado, Integer categoriaId, String nombre);
+    long countByCategoriaId(Integer categoriaId);
+
+    List<Pieza> findByNombreContainingIgnoreCase(String nombre);
 }
