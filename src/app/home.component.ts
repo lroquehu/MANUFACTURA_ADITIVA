@@ -8,8 +8,8 @@ interface CategoryData {
   label: string;
   title: string;
   description: string;
-  image: string;      // URL de imagen (respaldo)
-  model?: string;     // URL del modelo 3D (opcional)
+  image: string;
+  model?: string;
   accentColor: string;
 }
 
@@ -17,7 +17,7 @@ interface CategoryData {
   selector: 'app-home',
   standalone: true,
   imports: [CommonModule, RouterLink],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA], // ¡IMPORTANTE! Para que funcione <model-viewer>
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <div class="home-container" [style.--accent-color]="activeCategory()?.accentColor || '#818cf8'">
 
@@ -70,7 +70,10 @@ interface CategoryData {
                 disable-zoom
                 auto-rotate
                 shadow-intensity="1"
-                camera-orbit="45deg 55deg 2.5m"
+                camera-orbit="45deg 55deg auto"
+                min-camera-orbit="auto auto auto"
+                max-camera-orbit="auto auto auto"
+                field-of-view="30deg"
                 environment-image="neutral"
                 interaction-prompt="none"
                 alt="Modelo 3D destacado">
@@ -118,17 +121,18 @@ interface CategoryData {
 
     .main-content {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 0.8fr 1.2fr; /* Damos más espacio a la columna derecha (3D) */
       flex: 1;
       align-items: center;
-      gap: 40px;
-      padding-top: 40px;
+      gap: 20px;
+      padding-top: 20px;
       animation: fadeIn 0.8s ease-out;
+      height: calc(100vh - 80px); /* Ocupa toda la altura menos el header */
     }
 
     /* --- TEXTO HERO --- */
     .hero-title {
-      font-size: 4rem;
+      font-size: 3.5rem;
       line-height: 0.9;
       font-weight: 900;
       text-transform: uppercase;
@@ -139,17 +143,17 @@ interface CategoryData {
       color: transparent;
       -webkit-text-stroke: 2px var(--accent-color);
       display: block;
-      font-size: 5rem;
+      font-size: 4.5rem;
       opacity: 0.8;
       transition: -webkit-text-stroke 0.5s;
     }
 
     .hero-desc {
       color: var(--text-gray);
-      font-size: 1.1rem;
+      font-size: 1rem;
       line-height: 1.6;
       max-width: 450px;
-      margin-bottom: 40px;
+      margin-bottom: 30px;
       border-left: 3px solid var(--accent-color);
       padding-left: 20px;
       transition: border-color 0.5s;
@@ -174,7 +178,7 @@ interface CategoryData {
 
     /* --- TIMELINE --- */
     .timeline-nav {
-      margin-top: 60px;
+      margin-top: 40px;
       position: relative;
       padding-left: 20px;
     }
@@ -191,7 +195,7 @@ interface CategoryData {
     .timeline-item {
       display: flex;
       align-items: center;
-      margin-bottom: 25px;
+      margin-bottom: 20px;
       cursor: pointer;
       opacity: 0.5;
       transition: all 0.3s ease;
@@ -229,10 +233,10 @@ interface CategoryData {
       background: transparent;
       border: 1px solid transparent;
       color: var(--text-white);
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       letter-spacing: 2px;
       text-transform: uppercase;
-      padding: 8px 20px;
+      padding: 8px 15px;
       border-radius: 20px;
       cursor: pointer;
       transition: all 0.3s;
@@ -244,12 +248,15 @@ interface CategoryData {
       font-weight: 700;
     }
 
-    /* --- VISUAL --- */
+    /* --- VISUAL (EL CAMBIO GRANDE ESTÁ AQUÍ) --- */
     .visual-section {
       display: flex;
       justify-content: center;
       position: relative;
-      height: 500px; /* Altura fija para estabilidad */
+      /* CAMBIO: Usamos altura relativa a la ventana (75% del alto) */
+      height: 75vh; 
+      min-height: 600px; /* Asegura que no sea muy pequeño en pantallas cortas */
+      width: 100%;
     }
 
     .image-wrapper {
@@ -263,12 +270,13 @@ interface CategoryData {
 
     .bg-circle {
       position: absolute;
-      width: 400px;
-      height: 400px;
+      /* CAMBIO: Círculo más grande */
+      width: 600px;
+      height: 600px;
       border-radius: 50%;
       background: radial-gradient(circle, var(--accent-color) 0%, transparent 70%);
-      opacity: 0.25;
-      filter: blur(50px);
+      opacity: 0.20; /* Un poco más sutil al ser más grande */
+      filter: blur(60px);
       transition: background 0.5s ease;
       z-index: 0;
     }
@@ -276,14 +284,14 @@ interface CategoryData {
     /* Estilos del Model Viewer */
     .hero-3d {
       width: 100%;
-      height: 100%;
+      height: 100%; /* Ocupa todo el alto disponible (75vh) */
       z-index: 2;
       --poster-color: transparent;
     }
 
     .hero-image {
       width: 100%;
-      max-width: 450px;
+      max-width: 550px; /* Imagen un poco más grande también */
       height: auto;
       object-fit: contain;
       z-index: 2;
@@ -320,26 +328,40 @@ interface CategoryData {
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
     /* RESPONSIVE */
-    @media (max-width: 900px) {
-      .main-content {
-        grid-template-columns: 1fr;
-        text-align: center;
-        padding-top: 100px; /* Espacio para el header fijo */
-      }
-      .info-section { order: 2; }
-      .visual-section { order: 1; height: 350px; }
-      
-      .timeline-nav {
+    @media (max-width: 1100px) {
+       .main-content {
+        grid-template-columns: 1fr; /* Una sola columna */
+        height: auto; /* Altura automática en tablet/móvil */
+        padding-bottom: 40px;
+       }
+       .visual-section {
+         height: 50vh; /* En móvil, 50% de la pantalla */
+         min-height: 400px;
+       }
+       .bg-circle { width: 400px; height: 400px; }
+       
+       .info-section { 
+         order: 2; 
+         text-align: center;
+         display: flex;
+         flex-direction: column;
+         align-items: center;
+       }
+       .visual-section { order: 1; }
+       
+       .hero-desc { border-left: none; padding-left: 0; margin: 0 auto 30px; }
+
+       .timeline-nav {
         display: flex;
         flex-direction: row;
-        overflow-x: auto;
-        padding: 20px 0;
-        gap: 15px;
+        flex-wrap: wrap;
         justify-content: center;
-      }
-      .timeline-line { display: none; }
-      .timeline-item { margin-bottom: 0; flex-direction: column; gap: 10px; }
-      .dot-wrapper { margin-right: 0; }
+        padding-left: 0;
+        gap: 15px;
+       }
+       .timeline-line { display: none; }
+       .timeline-item { margin-bottom: 0; flex-direction: column; gap: 5px; }
+       .dot-wrapper { margin-right: 0; display: none; } /* Ocultar puntos en móvil para limpiar */
     }
   `]
 })
@@ -362,7 +384,7 @@ export class HomeComponent implements OnInit {
         next: (data) => {
           if (data && data.length > 0) {
             this.categories.set(data);
-            this.activeCategory.set(data[0]); // Seleccionar la primera por defecto
+            this.activeCategory.set(data[0]); 
           }
         },
         error: (err) => console.error('Error cargando categorías:', err)
