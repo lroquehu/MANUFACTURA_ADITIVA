@@ -2,6 +2,7 @@ import { Component, signal, computed, inject, OnInit, PLATFORM_ID } from '@angul
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink, ActivatedRoute } from '@angular/router';
+import { API_CONFIG } from './api.config';
 
 @Component({
   selector: 'app-publications',
@@ -99,11 +100,9 @@ export class PublicationsComponent implements OnInit {
   
   publications = signal<any[]>([]); 
   searchTerm = signal('');
-  
-  // Usamos 'any' para permitir 'all' (string) o IDs (number)
   selectedCategory = signal<string | number>('all'); 
 
-  // CATEGORÍAS SEGÚN TU BASE DE DATOS (IDs Numéricos)
+  // Idealmente, esto también se cargaría desde /api/public/categorias
   categories = [
     { id: 1, label: 'Artes y Arqueología' },
     { id: 2, label: 'Textilería' },
@@ -115,10 +114,8 @@ export class PublicationsComponent implements OnInit {
     if (isPlatformBrowser(this.platformId)) {
       this.cargarDatos();
       
-      // Capturar filtro si viene desde el Home (URL ?q=3)
       this.route.queryParams.subscribe(params => {
         if (params['q']) {
-          // Convertimos a número porque la URL siempre devuelve string
           const catId = Number(params['q']);
           if (!isNaN(catId)) {
             this.selectedCategory.set(catId);
@@ -129,7 +126,7 @@ export class PublicationsComponent implements OnInit {
   }
 
   cargarDatos() {
-    this.http.get<any[]>('http://localhost:4000/api/piezas')
+    this.http.get<any[]>(`${API_CONFIG.baseUrl}/piezas`)
       .subscribe({
         next: (data) => {
           this.publications.set(data);
@@ -150,15 +147,11 @@ export class PublicationsComponent implements OnInit {
 
   filteredPublications = computed(() => {
     const term = this.searchTerm().toLowerCase();
-    const currentCat = this.selectedCategory(); // ID numérico o 'all'
+    const currentCat = this.selectedCategory(); 
 
     return this.publications().filter(p => {
-      // 1. Filtro de Texto (Buscador)
-      const matchesSearch = p.nombre.toLowerCase().includes(term) || 
-                            (p.descripcion && p.descripcion.toLowerCase().includes(term));
+      const matchesSearch = p.nombre.toLowerCase().includes(term) || (p.descripcion && p.descripcion.toLowerCase().includes(term));
       
-      // 2. Filtro de Categoría EXACTO por ID
-      // Si es 'all', pasa. Si no, comparamos el ID de la BD con el seleccionado.
       const matchesCategory = currentCat === 'all' || p.categoria_id === currentCat;
 
       return matchesSearch && matchesCategory;

@@ -2,12 +2,13 @@ import { Component, inject, signal, OnInit, PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA 
 import { CommonModule, isPlatformBrowser } from '@angular/common'; 
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { API_CONFIG } from './api.config';
 
 @Component({
   selector: 'app-piece-detail',
   standalone: true,
   imports: [CommonModule, RouterLink],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA], 
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <div class="detail-container">
       
@@ -346,7 +347,6 @@ import { HttpClient } from '@angular/common/http';
   `]
 })
 export class PieceDetailComponent implements OnInit {
-  // ... lógica igual ...
   private route = inject(ActivatedRoute);
   private http = inject(HttpClient);
   private platformId = inject(PLATFORM_ID); 
@@ -357,7 +357,7 @@ export class PieceDetailComponent implements OnInit {
     if (isPlatformBrowser(this.platformId)) {
       const id = this.route.snapshot.paramMap.get('id');
       if (id) {
-        this.http.get<any>(`http://localhost:4000/api/piezas/${id}`)
+        this.http.get<any>(`${API_CONFIG.baseUrl}/piezas/${id}`)
           .subscribe({
             next: (data) => this.piece.set(data),
             error: (err) => console.error('Error cargando pieza:', err)

@@ -13,7 +13,7 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
 const app = express();
 const angularApp = new AngularNodeAppEngine();
 
-// Configuración de la BASE DE DATOS OFICIAL
+// Configuración de la BASE DE DATOS (VPS)
 const pool = new Pool({
   user: 'postgres',
   host: '161.132.4.211',
@@ -22,7 +22,6 @@ const pool = new Pool({
   port: 5432,
 });
 
-// --- FUNCIÓN DE AYUDA: LIMPIAR RUTAS ---
 function limpiarRuta(rutaSucia: string): string | null {
   if (!rutaSucia) return null;
   let ruta = rutaSucia.replace(/\\/g, '/');
@@ -34,16 +33,20 @@ function limpiarRuta(rutaSucia: string): string | null {
 }
 
 /**
- * API ENDPOINTS
+ * API ENDPOINTS - SEGÚN DOCUMENTACIÓN TÉCNICA
+ * Base URL: /api/public
  */
 
-// 1. Obtener lista de piezas
-app.get('/api/piezas', async (req, res) => {
+// 2.1. Gestión de Piezas (Vista Pública) - Listar Catálogo
+// Doc Ref: Página 1, Sección 2.1
+app.get('/api/public/piezas', async (req, res) => {
   try {
+    // Solo piezas con estado PUBLICADO según doc, pero mantenemos tu lógica
+    // si quieres filtrar por estado agregamos: WHERE p.estado = 'PUBLICADO'
     const query = `
       SELECT 
         p.id, 
-        p.categoria_id,  /* <--- ¡ESTO ES LO IMPORTANTE! Agregamos la columna */
+        p.categoria_id, 
         p.nombre, 
         p.descripcion, 
         p.creado_en,
@@ -74,19 +77,26 @@ app.get('/api/piezas', async (req, res) => {
   }
 });
 
-// 2. Obtener UNA pieza completa
-app.get('/api/piezas/:id', async (req, res) => {
+// 2.1. Gestión de Piezas - Ver Detalle de Pieza
+// Doc Ref: Página 1, Sección 2.1
+app.get('/api/public/piezas/:id', async (req, res) => {
   try {
     const id = req.params.id;
 
     const piezaResult = await pool.query('SELECT * FROM piezas WHERE id = $1', [id]);
     
     if (piezaResult.rows.length === 0) {
-      // Ya teníamos return aquí
       return res.status(404).json({ error: 'Pieza no encontrada' });
     }
 
     const pieza = piezaResult.rows[0];
+    
+    // Validación de estado OCULTO según doc (Pág 1)
+    /* if (pieza.estado === 'OCULTO') {
+       return res.status(404).json({ error: 'Pieza no disponible' });
+    } 
+    */
+
     const archivosResult = await pool.query('SELECT * FROM archivos_pieza WHERE pieza_id = $1', [id]);
     const archivos = archivosResult.rows;
 
@@ -105,13 +115,72 @@ app.get('/api/piezas/:id', async (req, res) => {
       detalles_tecnicos: null 
     };
 
-    // ¡CORRECCIÓN AQUÍ! Agregamos el return
     return res.json(respuestaFinal);
 
   } catch (error) {
     console.error('Error buscando pieza:', error);
-    // ¡CORRECCIÓN AQUÍ! Agregamos el return
     return res.status(500).json({ error: 'Error en el servidor' });
+  }
+});
+
+// 2.2. Gestión de Categorías - Listar Categorías
+// Doc Ref: Página 2, Sección 2.2
+app.get('/api/public/categorias', async (req, res) => {
+  try {
+    const result = await pool.query('SELECT * FROM categorias ORDER BY id ASC');
+    return res.json(result.rows);
+  } catch (error) {
+    return res.status(500).json({ error: 'Error obteniendo categorías' });
+  }
+});
+
+// Endpoint Especial para el HOME (Personalizado)
+// Lo movemos bajo /api/public para consistencia
+app.get('/api/public/categorias/home', async (req, res) => {
+  try {
+    const query = `
+      SELECT 
+        c.id, 
+        c.nombre as label, 
+        c.descripcion,
+        (
+          SELECT ruta_archivo 
+          FROM archivos_pieza ap
+          JOIN piezas p ON p.id = ap.pieza_id
+          WHERE p.categoria_id = c.id 
+          AND (ap.ruta_archivo ILIKE '%.glb' OR ap.ruta_archivo ILIKE '%.gltf')
+          ORDER BY RANDOM() 
+          LIMIT 1
+        ) as modelo_raw,
+        (
+          SELECT ruta_archivo 
+          FROM archivos_pieza ap
+          JOIN piezas p ON p.id = ap.pieza_id
+          WHERE p.categoria_id = c.id 
+          AND (ap.tipo_archivo ILIKE 'image/%' OR ap.ruta_archivo ILIKE '%.jpg' OR ap.ruta_archivo ILIKE '%.png')
+          ORDER BY RANDOM() 
+          LIMIT 1
+        ) as imagen_raw
+      FROM categorias c
+      ORDER BY c.id ASC
+    `;
+
+    const result = await pool.query(query);
+    const colores = ['#fb923c', '#f472b6', '#818cf8', '#fbbf24', '#34d399'];
+    
+    const categoriasProcesadas = result.rows.map((row, index) => ({
+      id: row.id,
+      label: row.label.toUpperCase(),
+      title: row.label.toUpperCase(),
+      description: row.descripcion,
+      model: limpiarRuta(row.modelo_raw),
+      image: limpiarRuta(row.imagen_raw) || 'assets/img/placeholder.jpg',
+      accentColor: colores[index % colores.length]
+    }));
+
+    return res.json(categoriasProcesadas);
+  } catch (error) {
+    return res.status(500).json({ error: 'Error de servidor' });
   }
 });
 
@@ -147,61 +216,5 @@ if (isMainModule(import.meta.url) || process.env['pm_id']) {
     console.log(`Node Express server listening on http://localhost:${port}`);
   });
 }
-
-// --- NUEVO: Obtener Categorías para el Home con Modelo 3D Aleatorio ---
-app.get('/api/categorias-home', async (req, res) => {
-  try {
-    const query = `
-      SELECT 
-        c.id, 
-        c.nombre as label, 
-        c.descripcion,
-        -- Subconsulta para obtener un modelo 3D aleatorio de esta categoría
-        (
-          SELECT ruta_archivo 
-          FROM archivos_pieza ap
-          JOIN piezas p ON p.id = ap.pieza_id
-          WHERE p.categoria_id = c.id 
-          AND (ap.ruta_archivo ILIKE '%.glb' OR ap.ruta_archivo ILIKE '%.gltf')
-          ORDER BY RANDOM() 
-          LIMIT 1
-        ) as modelo_raw,
-        -- Subconsulta para obtener imagen de respaldo si no hay 3D
-        (
-          SELECT ruta_archivo 
-          FROM archivos_pieza ap
-          JOIN piezas p ON p.id = ap.pieza_id
-          WHERE p.categoria_id = c.id 
-          AND (ap.tipo_archivo ILIKE 'image/%' OR ap.ruta_archivo ILIKE '%.jpg' OR ap.ruta_archivo ILIKE '%.png')
-          ORDER BY RANDOM() 
-          LIMIT 1
-        ) as imagen_raw
-      FROM categorias c
-      ORDER BY c.id ASC
-    `;
-
-    const result = await pool.query(query);
-    
-    // Procesamos y asignamos colores fijos para mantener el diseño
-    const colores = ['#fb923c', '#f472b6', '#818cf8', '#fbbf24', '#34d399']; // Naranja, Rosa, Indigo, Amarillo, Verde
-    
-    const categoriasProcesadas = result.rows.map((row, index) => ({
-      id: row.id,
-      label: row.label.toUpperCase(), // Ej: "GASTRONOMÍA"
-      title: row.label.toUpperCase(), // Usamos el nombre como título principal
-      description: row.descripcion,
-      // Limpiamos rutas
-      model: limpiarRuta(row.modelo_raw),
-      image: limpiarRuta(row.imagen_raw) || 'assets/img/placeholder.jpg',
-      // Asignamos color rotativo
-      accentColor: colores[index % colores.length]
-    }));
-
-    return res.json(categoriasProcesadas);
-  } catch (error) {
-    console.error('Error cargando categorías home:', error);
-    return res.status(500).json({ error: 'Error de servidor' });
-  }
-});
 
 export const reqHandler = createNodeRequestHandler(app);

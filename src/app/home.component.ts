@@ -2,6 +2,7 @@ import { Component, signal, inject, OnInit, PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA 
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { API_CONFIG } from './api.config';
 
 interface CategoryData {
   id: number;
@@ -391,7 +392,7 @@ export class HomeComponent implements OnInit {
   }
 
   fetchCategories() {
-    this.http.get<CategoryData[]>('http://localhost:4000/api/categorias-home')
+    this.http.get<CategoryData[]>(`${API_CONFIG.baseUrl}/categorias/home`)
       .subscribe({
         next: (data) => {
           if (data && data.length > 0) {
