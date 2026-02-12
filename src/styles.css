@@ -1,8 +1,59 @@
-/* Reset básico para eliminar márgenes del navegador */
+/* src/styles.css */
+
+:root {
+  /* --- MODO OSCURO (Por Defecto) --- */
+  --bg-main: #050511;
+  --bg-card: rgba(15, 23, 42, 0.6);
+  --bg-nav: rgba(5, 5, 17, 0.85);
+  --bg-input: rgba(255, 255, 255, 0.05);
+  
+  --text-main: #ffffff;
+  --text-muted: #94a3b8;
+  --text-inverse: #050511;
+  
+  --border-color: rgba(255, 255, 255, 0.1);
+  --border-hover: rgba(129, 140, 248, 0.3);
+  
+  --primary: #818cf8;
+  --primary-hover: #6366f1;
+  
+  --shadow-card: rgba(0, 0, 0, 0.5);
+  --backdrop-blur: blur(12px);
+}
+
+/* --- MODO CLARO (Se activa con la clase) --- */
+body.light-theme {
+  --bg-main: #f0f4f8; /* Gris muy claro, casi blanco */
+  --bg-card: #ffffff;
+  --bg-nav: rgba(255, 255, 255, 0.85);
+  --bg-input: rgba(0, 0, 0, 0.05);
+  
+  --text-main: #0f172a; /* Azul muy oscuro, casi negro */
+  --text-muted: #64748b;
+  --text-inverse: #ffffff;
+  
+  --border-color: rgba(0, 0, 0, 0.1);
+  --border-hover: rgba(129, 140, 248, 0.6);
+  
+  --primary: #4f46e5; /* Un indigo un poco más fuerte para contraste */
+  --primary-hover: #4338ca;
+  
+  --shadow-card: rgba(148, 163, 184, 0.2);
+}
+
+/* Reset y Base */
 body, html {
   margin: 0;
   padding: 0;
   width: 100%;
   height: 100%;
-  background-color: #050511; /* El mismo color oscuro de fondo */
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  font-family: 'Inter', system-ui, sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease; /* Transición suave */
 }
+
+/* Scrollbar personalizada */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-main); }
+::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 4px; }

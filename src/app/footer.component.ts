@@ -47,10 +47,11 @@ import { RouterLink } from '@angular/router';
   `,
   styles: [`
     .main-footer {
-      background: #02020a; /* Un poco más oscuro que el fondo principal */
-      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      background: var(--bg-nav); /* VARIABLE */
+      border-top: 1px solid var(--border-color); /* VARIABLE */
       padding-top: 60px;
       margin-top: auto;
+      transition: background-color 0.3s;
     }
 
     .footer-content {
@@ -63,14 +64,14 @@ import { RouterLink } from '@angular/router';
     }
 
     h3.footer-brand {
-      color: white;
+      color: var(--text-main); /* VARIABLE */
       font-size: 1.5rem;
       margin-bottom: 20px;
     }
-    .highlight { color: #818cf8; }
+    .highlight { color: var(--primary); } /* VARIABLE */
 
     h4 {
-      color: white;
+      color: var(--text-main); /* VARIABLE */
       font-size: 1.1rem;
       margin-bottom: 20px;
       text-transform: uppercase;
@@ -79,7 +80,7 @@ import { RouterLink } from '@angular/router';
     }
 
     .footer-desc {
-      color: #94a3b8;
+      color: var(--text-muted); /* VARIABLE */
       line-height: 1.6;
     }
 
@@ -94,19 +95,19 @@ import { RouterLink } from '@angular/router';
     }
 
     .footer-links a {
-      color: #94a3b8;
+      color: var(--text-muted); /* VARIABLE */
       text-decoration: none;
       transition: color 0.3s, padding-left 0.3s;
       display: inline-block;
     }
 
     .footer-links a:hover {
-      color: #818cf8;
-      padding-left: 5px; /* Pequeño movimiento al pasar el mouse */
+      color: var(--primary); /* VARIABLE */
+      padding-left: 5px;
     }
 
     .footer-contact li {
-      color: #94a3b8;
+      color: var(--text-muted); /* VARIABLE */
       display: flex;
       align-items: center;
       gap: 10px;
@@ -115,14 +116,14 @@ import { RouterLink } from '@angular/router';
     .h-5 { height: 20px; }
 
     .footer-bottom {
-      background: #000005;
+      background: var(--bg-main); /* VARIABLE */
       padding: 20px;
       text-align: center;
-      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      border-top: 1px solid var(--border-color);
     }
 
     .footer-bottom p {
-      color: #64748b;
+      color: var(--text-muted);
       font-size: 0.9rem;
       margin: 0;
     }

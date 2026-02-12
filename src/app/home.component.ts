@@ -102,32 +102,32 @@ interface CategoryData {
   styles: [`
     :host {
       display: block;
-      --bg-dark: #050511;
-      --text-white: #ffffff;
-      --text-gray: #94a3b8;
+      /* Variables dinámicas */
+      --bg-dark: var(--bg-main);
+      --text-white: var(--text-main);
+      --text-gray: var(--text-muted);
       font-family: 'Inter', system-ui, sans-serif;
     }
 
     .home-container {
-      background-color: var(--bg-dark);
-      min-height: 100vh;
-      color: var(--text-white);
+      background-color: var(--bg-main);
+      min-height: calc(100vh - 80px); /* Ajuste para evitar scroll innecesario */
+      color: var(--text-main);
       padding: 0 5%;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      transition: --accent-color 0.5s ease;
+      transition: --accent-color 0.5s ease, background-color 0.3s;
     }
 
     .main-content {
       display: grid;
-      grid-template-columns: 0.8fr 1.2fr; /* Damos más espacio a la columna derecha (3D) */
+      grid-template-columns: 1fr 1fr;
       flex: 1;
       align-items: center;
-      gap: 20px;
-      padding-top: 20px;
+      gap: 40px;
+      height: 100%; 
       animation: fadeIn 0.8s ease-out;
-      height: calc(100vh - 80px); /* Ocupa toda la altura menos el header */
     }
 
     /* --- TEXTO HERO --- */
@@ -137,6 +137,7 @@ interface CategoryData {
       font-weight: 900;
       text-transform: uppercase;
       margin-bottom: 20px;
+      color: var(--text-main);
     }
 
     .outline-text {
@@ -163,8 +164,8 @@ interface CategoryData {
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      background: white;
-      color: var(--bg-dark);
+      background: var(--text-main); 
+      color: var(--bg-main);
       padding: 12px 28px;
       border-radius: 30px;
       font-weight: 700;
@@ -173,7 +174,7 @@ interface CategoryData {
     }
     .cta-button:hover {
       transform: translateY(-3px);
-      box-shadow: 0 10px 20px rgba(255,255,255,0.2);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
     }
 
     /* --- TIMELINE --- */
@@ -216,7 +217,7 @@ interface CategoryData {
     .dot {
       width: 10px;
       height: 10px;
-      background-color: var(--bg-dark);
+      background-color: var(--bg-main);
       border: 2px solid var(--text-gray);
       border-radius: 50%;
       transition: all 0.3s;
@@ -232,7 +233,7 @@ interface CategoryData {
     .category-btn {
       background: transparent;
       border: 1px solid transparent;
-      color: var(--text-white);
+      color: var(--text-main);
       font-size: 0.85rem;
       letter-spacing: 2px;
       text-transform: uppercase;
@@ -244,18 +245,16 @@ interface CategoryData {
 
     .timeline-item.active .category-btn {
       border-color: var(--accent-color);
-      background: rgba(255,255,255,0.05);
+      background: var(--bg-input); 
       font-weight: 700;
     }
 
-    /* --- VISUAL (EL CAMBIO GRANDE ESTÁ AQUÍ) --- */
+    /* --- VISUAL --- */
     .visual-section {
       display: flex;
       justify-content: center;
       position: relative;
-      /* CAMBIO: Usamos altura relativa a la ventana (75% del alto) */
-      height: 75vh; 
-      min-height: 600px; /* Asegura que no sea muy pequeño en pantallas cortas */
+      height: 60vh;
       width: 100%;
     }
 
@@ -270,32 +269,51 @@ interface CategoryData {
 
     .bg-circle {
       position: absolute;
-      /* CAMBIO: Círculo más grande */
-      width: 600px;
-      height: 600px;
+      width: 500px;
+      height: 500px;
       border-radius: 50%;
       background: radial-gradient(circle, var(--accent-color) 0%, transparent 70%);
-      opacity: 0.20; /* Un poco más sutil al ser más grande */
+      opacity: 0.20;
       filter: blur(60px);
       transition: background 0.5s ease;
       z-index: 0;
     }
 
-    /* Estilos del Model Viewer */
+    /* --- CORRECCIÓN DEFINITIVA DE LA LÍNEA NEGRA --- */
     .hero-3d {
       width: 100%;
-      height: 100%; /* Ocupa todo el alto disponible (75vh) */
+      height: 100%;
       z-index: 2;
       --poster-color: transparent;
+      /* Eliminar cualquier borde o outline por defecto */
+      outline: none !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    
+    /* Regla global para el componente web para asegurar que no tenga foco visible */
+    model-viewer {
+      outline: none !important;
+      border: none !important;
+      --progress-bar-height: 0px; /* Ocultar barra de carga si causa líneas */
+    }
+
+    model-viewer:focus, 
+    model-viewer:focus-visible, 
+    model-viewer:active,
+    model-viewer:target {
+      outline: none !important;
+      border: none !important;
+      box-shadow: none !important;
     }
 
     .hero-image {
       width: 100%;
-      max-width: 550px; /* Imagen un poco más grande también */
+      max-width: 500px;
       height: auto;
       object-fit: contain;
       z-index: 2;
-      filter: drop-shadow(0 20px 30px rgba(0,0,0,0.5));
+      filter: drop-shadow(0 20px 30px rgba(0,0,0,0.3));
     }
 
     .animate-float {
@@ -330,15 +348,14 @@ interface CategoryData {
     /* RESPONSIVE */
     @media (max-width: 1100px) {
        .main-content {
-        grid-template-columns: 1fr; /* Una sola columna */
-        height: auto; /* Altura automática en tablet/móvil */
-        padding-bottom: 40px;
+        grid-template-columns: 1fr;
+        height: auto;
+        padding: 40px 0;
        }
        .visual-section {
-         height: 50vh; /* En móvil, 50% de la pantalla */
-         min-height: 400px;
+         height: 400px;
        }
-       .bg-circle { width: 400px; height: 400px; }
+       .bg-circle { width: 300px; height: 300px; }
        
        .info-section { 
          order: 2; 
@@ -348,20 +365,15 @@ interface CategoryData {
          align-items: center;
        }
        .visual-section { order: 1; }
-       
        .hero-desc { border-left: none; padding-left: 0; margin: 0 auto 30px; }
-
        .timeline-nav {
-        display: flex;
-        flex-direction: row;
-        flex-wrap: wrap;
-        justify-content: center;
-        padding-left: 0;
-        gap: 15px;
+         display: flex;
+         flex-wrap: wrap;
+         justify-content: center;
+         padding-left: 0;
+         gap: 10px;
        }
-       .timeline-line { display: none; }
-       .timeline-item { margin-bottom: 0; flex-direction: column; gap: 5px; }
-       .dot-wrapper { margin-right: 0; display: none; } /* Ocultar puntos en móvil para limpiar */
+       .timeline-line, .dot-wrapper { display: none; }
     }
   `]
 })

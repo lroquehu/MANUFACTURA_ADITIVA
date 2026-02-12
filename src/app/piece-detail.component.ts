@@ -1,5 +1,5 @@
 import { Component, inject, signal, OnInit, PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common'; // 1. Importamos isPlatformBrowser
+import { CommonModule, isPlatformBrowser } from '@angular/common'; 
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 
@@ -7,7 +7,7 @@ import { HttpClient } from '@angular/common/http';
   selector: 'app-piece-detail',
   standalone: true,
   imports: [CommonModule, RouterLink],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA], // Necesario para <model-viewer>
+  schemas: [CUSTOM_ELEMENTS_SCHEMA], 
   template: `
     <div class="detail-container">
       
@@ -104,13 +104,14 @@ import { HttpClient } from '@angular/common/http';
     :host {
       display: block;
       min-height: 100vh;
-      background-color: #050511; /* Fondo oscuro global */
-      color: #e2e8f0;
+      background-color: var(--bg-main); /* VARIABLE */
+      color: var(--text-main); /* VARIABLE */
       font-family: 'Inter', system-ui, sans-serif;
+      transition: background-color 0.3s;
     }
 
     .detail-container {
-      max-width: 1400px; /* Más ancho para que luzca mejor */
+      max-width: 1400px; 
       margin: 0 auto;
       padding: 40px 5%;
       animation: fadeIn 0.6s ease-out;
@@ -122,30 +123,30 @@ import { HttpClient } from '@angular/common/http';
       align-items: center;
       gap: 10px;
       margin-bottom: 40px;
-      color: #94a3b8;
+      color: var(--text-muted); /* VARIABLE */
       text-decoration: none;
       font-weight: 500;
       transition: all 0.2s;
     }
-    .back-link:hover { color: #818cf8; transform: translateX(-5px); }
+    .back-link:hover { color: var(--primary); transform: translateX(-5px); }
 
     /* --- LAYOUT DIVIDIDO --- */
     .split-layout {
       display: grid;
-      grid-template-columns: 1.5fr 1fr; /* Más espacio a la imagen (60/40) */
+      grid-template-columns: 1.5fr 1fr; 
       gap: 60px;
       align-items: start;
     }
 
     /* --- PANEL VISUAL (IZQUIERDA) --- */
     .visual-panel {
-      background-color: #f8fafc; /* Fondo CLARO para que resalte el modelo 3D */
+      background-color: var(--bg-card); /* VARIABLE (Cambia en modo claro/oscuro) */
       border-radius: 30px;
       overflow: hidden;
-      aspect-ratio: 4/3; /* Formato rectangular elegante */
+      aspect-ratio: 4/3; 
       position: relative;
-      box-shadow: 0 20px 50px -10px rgba(0,0,0,0.5);
-      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 20px 50px -10px var(--shadow-card); /* VARIABLE */
+      border: 1px solid var(--border-color); /* VARIABLE */
     }
 
     .main-image {
@@ -163,8 +164,8 @@ import { HttpClient } from '@angular/common/http';
       bottom: 25px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.8); /* Badge oscuro */
-      color: white;
+      background: var(--bg-nav); /* VARIABLE */
+      color: var(--primary); /* VARIABLE */
       padding: 8px 20px;
       border-radius: 50px;
       font-size: 0.85rem;
@@ -179,7 +180,7 @@ import { HttpClient } from '@angular/common/http';
     .dot {
       width: 8px;
       height: 8px;
-      background-color: #4ade80; /* Verde online */
+      background-color: #4ade80; 
       border-radius: 50%;
       box-shadow: 0 0 8px #4ade80;
     }
@@ -190,7 +191,7 @@ import { HttpClient } from '@angular/common/http';
     }
 
     .category-pill {
-      color: #818cf8; /* Indigo */
+      color: var(--primary);
       font-weight: 800;
       letter-spacing: 2px;
       text-transform: uppercase;
@@ -203,42 +204,42 @@ import { HttpClient } from '@angular/common/http';
       font-size: 3.5rem;
       line-height: 1;
       font-weight: 800;
-      color: white; /* TEXTO BLANCO */
+      color: var(--text-main); /* VARIABLE */
       margin: 0 0 20px 0;
       letter-spacing: -1px;
     }
 
     .date-badge {
       display: inline-block;
-      background: rgba(255,255,255,0.05);
+      background: var(--bg-input); /* VARIABLE */
       padding: 5px 12px;
       border-radius: 6px;
       font-size: 0.85rem;
-      color: #94a3b8;
+      color: var(--text-muted); /* VARIABLE */
       margin-bottom: 30px;
     }
 
     .description {
       font-size: 1.15rem;
-      color: #cbd5e1; /* Gris claro muy legible */
+      color: var(--text-muted); /* VARIABLE */
       line-height: 1.7;
       margin-bottom: 40px;
       font-weight: 300;
     }
 
-    .divider { height: 1px; background: rgba(255,255,255,0.1); margin-bottom: 40px; }
+    .divider { height: 1px; background: var(--border-color); margin-bottom: 40px; }
 
     /* --- FICHA TÉCNICA --- */
     .specs-box {
-      background: rgba(255,255,255,0.03);
-      border: 1px solid rgba(255,255,255,0.05);
+      background: var(--bg-input); /* VARIABLE */
+      border: 1px solid var(--border-color); /* VARIABLE */
       border-radius: 16px;
       padding: 25px;
       margin-bottom: 40px;
     }
 
     .specs-title {
-      color: white;
+      color: var(--text-main); /* VARIABLE */
       font-size: 1rem;
       margin: 0 0 20px 0;
       font-weight: 600;
@@ -254,7 +255,7 @@ import { HttpClient } from '@angular/common/http';
       display: block;
       font-size: 0.75rem;
       text-transform: uppercase;
-      color: #64748b; /* Etiqueta oscura */
+      color: var(--text-muted); /* VARIABLE */
       font-weight: 700;
       margin-bottom: 5px;
       letter-spacing: 0.5px;
@@ -262,7 +263,7 @@ import { HttpClient } from '@angular/common/http';
 
     .value {
       font-size: 1rem;
-      color: #f1f5f9; /* Valor claro */
+      color: var(--text-main); /* VARIABLE */
       font-weight: 500;
     }
 
@@ -274,7 +275,7 @@ import { HttpClient } from '@angular/common/http';
     }
 
     .btn-primary {
-      background: #818cf8; /* Acento Principal */
+      background: var(--primary); 
       color: white;
       border: none;
       padding: 18px;
@@ -289,15 +290,15 @@ import { HttpClient } from '@angular/common/http';
       gap: 10px;
     }
     .btn-primary:hover { 
-      background: #6366f1; 
+      background: var(--primary-hover); 
       transform: translateY(-2px);
       box-shadow: 0 10px 25px rgba(99, 102, 241, 0.3);
     }
 
     .btn-outline {
       background: transparent;
-      color: white;
-      border: 1px solid rgba(255,255,255,0.2);
+      color: var(--text-main); /* VARIABLE */
+      border: 1px solid var(--border-color);
       padding: 18px;
       border-radius: 12px;
       font-weight: 600;
@@ -309,9 +310,9 @@ import { HttpClient } from '@angular/common/http';
       gap: 10px;
     }
     .btn-outline:hover { 
-      border-color: #818cf8;
-      color: #818cf8;
-      background: rgba(129, 140, 248, 0.05);
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--bg-input);
     }
 
     /* --- LOADING --- */
@@ -321,14 +322,14 @@ import { HttpClient } from '@angular/common/http';
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      color: #64748b;
+      color: var(--text-muted);
       gap: 20px;
     }
     .spinner {
       width: 40px;
       height: 40px;
-      border: 3px solid rgba(255,255,255,0.1);
-      border-top-color: #818cf8;
+      border: 3px solid var(--border-color);
+      border-top-color: var(--primary);
       border-radius: 50%;
       animation: spin 1s linear infinite;
     }
@@ -345,14 +346,14 @@ import { HttpClient } from '@angular/common/http';
   `]
 })
 export class PieceDetailComponent implements OnInit {
+  // ... lógica igual ...
   private route = inject(ActivatedRoute);
   private http = inject(HttpClient);
-  private platformId = inject(PLATFORM_ID); // Inyectamos ID de plataforma
+  private platformId = inject(PLATFORM_ID); 
   
   piece = signal<any>(null);
 
   ngOnInit() {
-    // 2. Protegemos la llamada para que solo ocurra en el navegador
     if (isPlatformBrowser(this.platformId)) {
       const id = this.route.snapshot.paramMap.get('id');
       if (id) {
