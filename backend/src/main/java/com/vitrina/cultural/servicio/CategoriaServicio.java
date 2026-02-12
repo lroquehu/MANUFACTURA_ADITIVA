@@ -14,9 +14,12 @@ import java.util.stream.Collectors;
 public class CategoriaServicio {
 
     private final CategoriaRepositorio categoriaRepositorio;
+    private final com.vitrina.cultural.repositorio.PiezaRepositorio piezaRepositorio; // <--- INYECTAR ESTO
 
-    public CategoriaServicio(CategoriaRepositorio categoriaRepositorio) {
+    public CategoriaServicio(CategoriaRepositorio categoriaRepositorio,
+                             com.vitrina.cultural.repositorio.PiezaRepositorio piezaRepositorio) {
         this.categoriaRepositorio = categoriaRepositorio;
+        this.piezaRepositorio = piezaRepositorio;
     }
 
     public List<CategoriaDTO> listarTodas() {
@@ -66,6 +69,13 @@ public class CategoriaServicio {
         if (!categoriaRepositorio.existsById(id)) {
             throw new RuntimeException("Categoría no encontrada");
         }
+
+        // VALIDACIÓN DE SEGURIDAD
+        long piezasAsociadas = piezaRepositorio.countByCategoriaId(id);
+        if (piezasAsociadas > 0) {
+            throw new RuntimeException("No se puede eliminar la categoría porque tiene " + piezasAsociadas + " piezas asociadas. Reasigna las piezas antes de borrar.");
+        }
+
         categoriaRepositorio.deleteById(id);
     }
 

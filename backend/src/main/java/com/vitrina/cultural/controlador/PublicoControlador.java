@@ -32,8 +32,12 @@ public class PublicoControlador {
 
     // 1. Listar solo las piezas PÚBLICAS (Ya lo tenías, se mantiene igual)
     @GetMapping("/piezas")
-    public List<PiezaDTO> listarPiezasPublicas() {
-        return piezaServicio.listarPublicas();
+    public List<PiezaDTO> listarPiezasPublicas(
+            @RequestParam(required = false) String buscar,
+            @RequestParam(required = false) Integer categoriaId
+    ) {
+        // Llamamos al método actualizado del servicio
+        return piezaServicio.listarPublicas(buscar, categoriaId);
     }
 
     // 2. Ver detalle de una pieza por ID (NUEVO)

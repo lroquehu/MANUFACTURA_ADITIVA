@@ -24,16 +24,25 @@ public class ArchivoPiezaServicio {
 
     private final ArchivoPiezaRepositorio archivoRepositorio;
     private final PiezaRepositorio piezaRepositorio;
+    private final com.vitrina.cultural.repositorio.UsuarioRepositorio usuarioRepositorio;
 
     private final String RUTA_BASE = "uploads/piezas/";
 
     public ArchivoPiezaServicio(ArchivoPiezaRepositorio archivoRepositorio,
-                                PiezaRepositorio piezaRepositorio) {
+                                PiezaRepositorio piezaRepositorio,com.vitrina.cultural.repositorio.UsuarioRepositorio usuarioRepositorio) {
         this.archivoRepositorio = archivoRepositorio;
         this.piezaRepositorio = piezaRepositorio;
+        this.usuarioRepositorio = usuarioRepositorio;
     }
 
     public ArchivoPiezaDTO subirArchivo(Integer piezaId, MultipartFile archivo) throws IOException {
+
+        String contentType = archivo.getContentType();
+        if (contentType == null ||
+                (!contentType.startsWith("image/") && !contentType.contains("model/") && !contentType.contains("application/octet-stream"))) {
+            // Nota: application/octet-stream a veces se usa para .glb/.stl dependiendo del navegador
+            throw new RuntimeException("Tipo de archivo no permitido. Solo imágenes y modelos 3D.");
+        }
 
         Pieza pieza = piezaRepositorio.findById(piezaId)
                 .orElseThrow(() -> new RuntimeException("Pieza no encontrada"));
@@ -56,6 +65,11 @@ public class ArchivoPiezaServicio {
 
         entidad.setSubidoEn(java.time.LocalDateTime.now());
         entidad.setDescripcion("Subido desde Admin");
+
+        String username = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName();
+        com.vitrina.cultural.modelo.entidad.Usuario usuario = usuarioRepositorio.findByNombreUsuario(username)
+                .orElseThrow(() -> new RuntimeException("Usuario actual no encontrado en BD"));
+        entidad.setSubidoPor(usuario.getId());
 
         ArchivoPieza guardado = archivoRepositorio.save(entidad);
 
@@ -90,5 +104,15 @@ public class ArchivoPiezaServicio {
         }
 
         archivoRepositorio.delete(archivo);
+    }
+
+    public ArchivoPiezaDTO actualizarDescripcion(Integer archivoId, String nuevaDescripcion) {
+        ArchivoPieza archivo = archivoRepositorio.findById(archivoId)
+                .orElseThrow(() -> new RuntimeException("Archivo no encontrado"));
+
+        archivo.setDescripcion(nuevaDescripcion);
+        ArchivoPieza guardado = archivoRepositorio.save(archivo);
+
+        return new ArchivoPiezaDTO(guardado.getId(), guardado.getNombreArchivo(), guardado.getTipoArchivo(), "/api/archivos/" + guardado.getId());
     }
 }
