@@ -2,7 +2,7 @@ import { Component, signal, inject, OnInit, PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA 
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-import { API_CONFIG } from '../api.config';
+import { API_CONFIG } from '../../core/services/api.config';
 
 interface CategoryData {
   id: number;

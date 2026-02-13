@@ -2,7 +2,7 @@ import { Component, signal, computed, inject, OnInit, PLATFORM_ID } from '@angul
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink, ActivatedRoute } from '@angular/router';
-import { API_CONFIG } from '../api.config';
+import { API_CONFIG } from '../../core/services/api.config';
 
 @Component({
   selector: 'app-publications',
