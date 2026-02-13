@@ -2,27 +2,32 @@
 # FRONTEND / NODE / ANGULAR
 # ========================
 # Dependencies
-/node_modules
+node_modules/
 
 # Compiled output
-/dist
-/tmp
-/out-tsc
-/bazel-out
-/coverage
+dist/
+tmp/
+out-tsc/
+bazel-out/
+coverage/
 __screenshots__/
+.env
+
+# Ignorar contenido de las carpetas pesadas
+frontend/public/assets/img/*
+frontend/public/assets/models/*
 
 # Logs
 npm-debug.log
 yarn-error.log
 testem.log
-/libpeerconnection.log
+libpeerconnection.log
 
 # Angular specific
-/.angular/cache
+.angular/
 .sass-cache/
-/connect.lock
-/typings
+connect.lock
+typings/
 
 # ========================
 # BACKEND / JAVA / MAVEN
@@ -32,7 +37,7 @@ target/
 build/
 .mvn/wrapper/maven-wrapper.jar
 
-# Excepciones para no ignorar builds dentro de src (regla de Maven/Gradle)
+# Excepciones
 !**/src/main/**/target/
 !**/src/test/**/target/
 !**/src/main/**/build/
@@ -41,9 +46,6 @@ build/
 # ========================
 # IDEs & EDITORS
 # ========================
-
-# --- Visual Studio Code ---
-# Ignorar todo en .vscode excepto configuraciones compartidas
 .vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
@@ -52,13 +54,11 @@ build/
 !.vscode/mcp.json
 .history/*
 
-# --- IntelliJ IDEA ---
 .idea/
 *.iws
 *.iml
 *.ipr
 
-# --- Eclipse / STS (Spring Tool Suite) ---
 .apt_generated
 .classpath
 .factorypath
@@ -67,13 +67,11 @@ build/
 .springBeans
 .sts4-cache
 
-# --- NetBeans ---
-/nbproject/private/
-/nbbuild/
-/nbdist/
-/.nb-gradle/
+nbproject/private/
+nbbuild/
+nbdist/
+.nb-gradle/
 
-# --- Otros ---
 .c9/
 *.launch
 *.sublime-workspace
