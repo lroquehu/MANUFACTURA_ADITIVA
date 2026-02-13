@@ -1,53 +1,83 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common'; // Necesario para directivas como *ngFor
+import { Component, signal, computed, inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { RouterLink, ActivatedRoute } from '@angular/router';
+import { API_CONFIG } from '../api.config';
 
 @Component({
   selector: 'app-publications',
   standalone: true,
-  imports: [CommonModule], // Importa CommonModule para usar directivas de Angular
-  template: `
-    <h2>Nuestras Publicaciones</h2>
-    <div class="card-container">
-      <div class="card" *ngFor="let publication of publications">
-        <h3>{{ publication.title }}</h3>
-        <p>{{ publication.content }}</p>
-        <small>Publicado el: {{ publication.date | date:'shortDate' }}</small>
-      </div>
-    </div>
-  `,
-  styles: [`
-    .card-container {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 20px;
-      justify-content: center;
-      padding: 20px;
-    }
-    .card {
-      border: 1px solid #ccc;
-      border-radius: 8px;
-      padding: 15px;
-      width: 300px;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-      background-color: #fff;
-    }
-    .card h3 {
-      color: #333;
-      margin-top: 0;
-    }
-    .card p {
-      color: #666;
-    }
-    .card small {
-      color: #999;
-      font-size: 0.8em;
-    }
-  `]
+  imports: [CommonModule, RouterLink],
+  templateUrl: './publications.component.html',
+  styleUrl: './publications.component.css'
 })
-export class PublicationsComponent {
-  publications = [
-    { title: 'Primera Publicación', content: 'Este es el contenido de la primera publicación.', date: new Date() },
-    { title: 'Segunda Publicación', content: 'Aquí va el texto de la segunda publicación.', date: new Date() },
-    { title: 'Noticia Importante', content: '¡No te pierdas nuestras últimas novedades!', date: new Date() },
+export class PublicationsComponent implements OnInit {
+  private http = inject(HttpClient);
+  private platformId = inject(PLATFORM_ID);
+  private route = inject(ActivatedRoute);
+  
+  publications = signal<any[]>([]); 
+  searchTerm = signal('');
+  selectedCategory = signal<string | number>('all'); 
+
+  // Idealmente, esto también se cargaría desde /api/public/categorias
+  categories = [
+    { id: 1, label: 'Artes y Arqueología' },
+    { id: 2, label: 'Textilería' },
+    { id: 3, label: 'Gastronomía' },
+    { id: 4, label: 'Joyería' }
   ];
+
+  ngOnInit() {
+    if (isPlatformBrowser(this.platformId)) {
+      this.cargarDatos();
+      
+      this.route.queryParams.subscribe(params => {
+        if (params['q']) {
+          const catId = Number(params['q']);
+          if (!isNaN(catId)) {
+            this.selectedCategory.set(catId);
+          }
+        }
+      });
+    }
+  }
+
+  cargarDatos() {
+    this.http.get<any[]>(`${API_CONFIG.baseUrl}/piezas`)
+      .subscribe({
+        next: (data) => {
+          this.publications.set(data);
+        },
+        error: (err) => console.error('Error cargando piezas:', err)
+      });
+  }
+
+  setCategory(category: string | number) {
+    this.selectedCategory.set(category);
+  }
+
+  getActiveLabel() {
+    if (this.selectedCategory() === 'all') return 'Catálogo Completo';
+    const cat = this.categories.find(c => c.id === this.selectedCategory());
+    return cat ? cat.label : 'Colección';
+  }
+
+  filteredPublications = computed(() => {
+    const term = this.searchTerm().toLowerCase();
+    const currentCat = this.selectedCategory(); 
+
+    return this.publications().filter(p => {
+      const matchesSearch = p.nombre.toLowerCase().includes(term) || (p.descripcion && p.descripcion.toLowerCase().includes(term));
+      
+      const matchesCategory = currentCat === 'all' || p.categoria_id === currentCat;
+
+      return matchesSearch && matchesCategory;
+    });
+  });
+
+  updateSearch(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.searchTerm.set(input.value);
+  }
 }
