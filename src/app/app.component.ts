@@ -7,16 +7,7 @@ import { FooterComponent } from './shared/components/footer.component';
   selector: 'app-root',
   standalone: true,
   imports: [RouterOutlet, NavbarComponent, FooterComponent],
-  template: `
-    <app-navbar />
-    <main>
-      <router-outlet />
-    </main>
-    <app-footer />
-  `,
-  styles: [`
-    :host { display: flex; flex-direction: column; min-height: 100vh; }
-    main { flex: 1; width: 100%; padding-top: 80px; }
-  `]
+  templateUrl: './app.component.html',
+  styleUrl: './app.component.css'
 })
 export class AppComponent {}
