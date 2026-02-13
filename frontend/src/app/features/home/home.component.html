@@ -1,0 +1,79 @@
+<div class="home-container" [style.--accent-color]="activeCategory()?.accentColor || '#818cf8'">
+
+    <main class="main-content" *ngIf="activeCategory(); else loading">
+    <div class="info-section">
+        
+        <div class="text-content">
+        <h1 class="hero-title">
+            {{ activeCategory()!.title }}
+            <span class="outline-text">3D</span>
+        </h1>
+        <p class="hero-desc">{{ activeCategory()!.description }}</p>
+        
+        <a [routerLink]="['/publicaciones']" [queryParams]="{q: activeCategory()!.id}" class="cta-button">
+            EXPLORAR COLECCIÓN
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+        </a>
+        </div>
+
+        <div class="timeline-nav">
+        <div class="timeline-line"></div>
+        
+        @for (cat of categories(); track cat.id) {
+            <div 
+            class="timeline-item" 
+            [class.active]="activeCategory()!.id === cat.id"
+            (click)="selectCategory(cat)">
+            
+            <div class="dot-wrapper">
+                <div class="dot"></div>
+            </div>
+            
+            <button class="category-btn">
+                {{ cat.label }}
+            </button>
+            </div>
+        }
+        </div>
+    </div>
+
+    <div class="visual-section">
+        <div class="image-wrapper">
+        <div class="bg-circle"></div>
+        
+        @if (activeCategory()!.model) {
+            <model-viewer
+            [src]="activeCategory()!.model"
+            class="hero-3d"
+            camera-controls
+            disable-zoom
+            auto-rotate
+            shadow-intensity="1"
+            camera-orbit="45deg 55deg auto"
+            min-camera-orbit="auto auto auto"
+            max-camera-orbit="auto auto auto"
+            field-of-view="30deg"
+            environment-image="neutral"
+            interaction-prompt="none"
+            alt="Modelo 3D destacado">
+            </model-viewer>
+        } @else {
+            <img 
+            [src]="activeCategory()!.image" 
+            [alt]="activeCategory()!.title" 
+            class="hero-image"
+            [class.animate-float]="true">
+        }
+
+        </div>
+    </div>
+    </main>
+
+    <ng-template #loading>
+    <div class="loading-screen">
+        <div class="spinner"></div>
+        <p>Cargando Vitrina 3D...</p>
+    </div>
+    </ng-template>
+
+</div>

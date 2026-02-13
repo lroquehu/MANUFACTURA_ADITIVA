@@ -1,0 +1,89 @@
+<div class="detail-container">
+    
+    <a routerLink="/publicaciones" class="back-link">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+    Volver al catálogo
+    </a>
+
+    @if (piece(); as p) {
+    <div class="split-layout">
+        
+        <div class="visual-panel">
+        
+        <model-viewer 
+            *ngIf="p.modelo_url"
+            [src]="p.modelo_url" 
+            alt="Modelo 3D"
+            auto-rotate
+            camera-controls
+            ar
+            shadow-intensity="1"
+            camera-orbit="45deg 55deg 2.5m"
+            field-of-view="30deg"
+            style="width: 100%; height: 100%; --poster-color: transparent;">
+            
+            <div slot="progress-bar" class="loading-bar"></div>
+        </model-viewer>
+
+        <img 
+            *ngIf="!p.modelo_url"
+            [src]="p.imagen_url || 'assets/img/placeholder.jpg'" 
+            [alt]="p.nombre" 
+            class="main-image"
+            onError="this.src='assets/img/placeholder.jpg'">
+
+        <div class="viewer-badge">
+            <span class="dot"></span>
+            {{ p.modelo_url ? 'Interactivo 3D' : 'Imagen Estática' }}
+        </div>
+        </div>
+
+        <div class="info-panel">
+        <div class="header-info">
+            <span class="category-pill">CATÁLOGO 00{{ p.id }}</span>
+            <h1 class="title">{{ p.nombre }}</h1>
+            <div class="date-badge">Escaneado: {{ p.creado_en | date:'mediumDate' }}</div>
+        </div>
+
+        <p class="description">{{ p.descripcion }}</p>
+
+        <div class="divider"></div>
+
+        <div class="specs-box" *ngIf="p.detalles_tecnicos as specs">
+            <h3 class="specs-title">Especificaciones Técnicas</h3>
+            <div class="specs-grid">
+            <div class="spec-item" *ngIf="specs.material">
+                <span class="label">Material</span>
+                <span class="value">{{ specs.material }}</span>
+            </div>
+            <div class="spec-item" *ngIf="specs.dimensiones">
+                <span class="label">Dimensiones</span>
+                <span class="value">{{ specs.dimensiones }}</span>
+            </div>
+            <div class="spec-item" *ngIf="specs.peso_gramos">
+                <span class="label">Peso</span>
+                <span class="value">{{ specs.peso_gramos }}g</span>
+            </div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn-primary" (click)="downloadModel(p.modelo_url)">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            Descargar Modelo 3D
+            </button>
+            
+            <button class="btn-outline">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"></path></svg>
+            Ver en Realidad Aumentada
+            </button>
+        </div>
+        </div>
+    </div>
+    } @else {
+    <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Recuperando pieza del archivo...</p>
+    </div>
+    }
+</div>

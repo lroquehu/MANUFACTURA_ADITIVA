@@ -1,0 +1,95 @@
+import { Request, Response } from 'express';
+import { pool } from '../config/database';
+
+// Helper para limpiar rutas
+function limpiarRuta(rutaSucia: string): string | null {
+  if (!rutaSucia) return null;
+  let ruta = rutaSucia.replace(/\\/g, '/');
+  const indiceAssets = ruta.indexOf('assets');
+  if (indiceAssets !== -1) {
+    return ruta.substring(indiceAssets);
+  }
+  return ruta;
+}
+
+export const getPiezas = async (req: Request, res: Response) => {
+  try {
+    const query = `
+      SELECT p.id, p.categoria_id, p.nombre, p.descripcion, p.creado_en, p.estado,
+        (SELECT ruta_archivo FROM archivos_pieza WHERE pieza_id = p.id AND (tipo_archivo ILIKE 'image/%' OR ruta_archivo ILIKE '%.jpg' OR ruta_archivo ILIKE '%.png') LIMIT 1) as ruta_imagen_cruda
+      FROM piezas p ORDER BY p.id ASC
+    `;
+    const result = await pool.query(query);
+    const piezasLimpias = result.rows.map(row => ({
+      ...row,
+      imagen_url: limpiarRuta(row.ruta_imagen_cruda),
+      ruta_imagen_cruda: undefined
+    }));
+    return res.json(piezasLimpias);
+  } catch (error) {
+    console.error('Error obteniendo piezas:', error);
+    return res.status(500).json({ error: 'Error de base de datos' });
+  }
+};
+
+export const getPiezaById = async (req: Request, res: Response) => {
+  try {
+    const id = req.params['id'];
+    const piezaResult = await pool.query('SELECT * FROM piezas WHERE id = $1', [id]);
+    
+    if (piezaResult.rows.length === 0) return res.status(404).json({ error: 'Pieza no encontrada' });
+
+    const pieza = piezaResult.rows[0];
+    const archivosResult = await pool.query('SELECT * FROM archivos_pieza WHERE pieza_id = $1', [id]);
+    const archivos = archivosResult.rows;
+
+    const archivoImagen = archivos.find((a: any) => a.tipo_archivo?.includes('image') || a.ruta_archivo.match(/\.(jpg|jpeg|png|webp)$/i));
+    const archivoModelo = archivos.find((a: any) => a.ruta_archivo.match(/\.(glb|gltf)$/i));
+
+    const respuestaFinal = {
+      ...pieza,
+      imagen_url: limpiarRuta(archivoImagen?.ruta_archivo),
+      modelo_url: limpiarRuta(archivoModelo?.ruta_archivo),
+      detalles_tecnicos: null 
+    };
+    return res.json(respuestaFinal);
+  } catch (error) {
+    console.error('Error buscando pieza:', error);
+    return res.status(500).json({ error: 'Error en el servidor' });
+  }
+};
+
+export const getCategorias = async (req: Request, res: Response) => {
+  try {
+    const result = await pool.query('SELECT * FROM categorias ORDER BY id ASC');
+    return res.json(result.rows);
+  } catch (error) {
+    return res.status(500).json({ error: 'Error obteniendo categorías' });
+  }
+};
+
+export const getHomeData = async (req: Request, res: Response) => {
+  try {
+    const query = `
+      SELECT c.id, c.nombre as label, c.descripcion,
+        (SELECT ruta_archivo FROM archivos_pieza ap JOIN piezas p ON p.id = ap.pieza_id WHERE p.categoria_id = c.id AND (ap.ruta_archivo ILIKE '%.glb' OR ap.ruta_archivo ILIKE '%.gltf') ORDER BY RANDOM() LIMIT 1) as modelo_raw,
+        (SELECT ruta_archivo FROM archivos_pieza ap JOIN piezas p ON p.id = ap.pieza_id WHERE p.categoria_id = c.id AND (ap.tipo_archivo ILIKE 'image/%' OR ap.ruta_archivo ILIKE '%.jpg' OR ap.ruta_archivo ILIKE '%.png') ORDER BY RANDOM() LIMIT 1) as imagen_raw
+      FROM categorias c ORDER BY c.id ASC
+    `;
+    const result = await pool.query(query);
+    const colores = ['#fb923c', '#f472b6', '#818cf8', '#fbbf24', '#34d399'];
+    
+    const categoriasProcesadas = result.rows.map((row, index) => ({
+      id: row.id,
+      label: row.label.toUpperCase(),
+      title: row.label.toUpperCase(),
+      description: row.descripcion,
+      model: limpiarRuta(row.modelo_raw),
+      image: limpiarRuta(row.imagen_raw) || 'assets/img/placeholder.jpg',
+      accentColor: colores[index % colores.length]
+    }));
+    return res.json(categoriasProcesadas);
+  } catch (error) {
+    return res.status(500).json({ error: 'Error de servidor' });
+  }
+};

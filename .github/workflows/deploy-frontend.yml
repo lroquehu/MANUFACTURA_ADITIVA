@@ -1,0 +1,62 @@
+name: Deploy Angular Frontend
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - 'frontend/**' # Solo se activa si tocas la carpeta frontend
+
+jobs:
+  deploy-frontend:
+    runs-on: ubuntu-latest
+    
+    defaults:
+      run:
+        working-directory: ./frontend # Todo ocurre dentro de la carpeta frontend
+
+    steps:
+    - name: Descargar código
+      uses: actions/checkout@v4
+
+    - name: Configurar Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22' # Ajustado a tu versión del servidor (v22.22.0)
+        cache: 'npm'
+        cache-dependency-path: frontend/package-lock.json
+
+    - name: Instalar dependencias
+      run: npm ci
+
+    - name: Construir Proyecto (SSR)
+      run: npm run build
+
+    - name: Copiar archivos al VPS
+      uses: appleboy/scp-action@master
+      with:
+        host: ${{ secrets.VPS_HOST }}
+        username: ${{ secrets.VPS_USER }}
+        key: ${{ secrets.SSH_PRIVATE_KEY }}
+        # Copiamos la carpeta dist y el package.json
+        source: "frontend/dist/,frontend/package.json"
+        target: "/var/www/mafoe/frontend"
+        strip_components: 1
+
+    - name: Desplegar en VPS
+      uses: appleboy/ssh-action@master
+      with:
+        host: ${{ secrets.VPS_HOST }}
+        username: ${{ secrets.VPS_USER }} # <--- CORREGIDO
+        key: ${{ secrets.SSH_PRIVATE_KEY }}
+        script: |
+          cd /var/www/mafoe/frontend
+          
+          # Instalar dependencias ligeras
+          npm install --production
+          
+          # Reiniciar PM2
+          # IMPORTANTE: Confirma que la carpeta dentro de dist se llame 'manufactura-aditiva'
+          # Si tu proyecto tiene otro nombre en angular.json, cambia esa parte de la ruta.
+          pm2 reload manufactura-front || pm2 start dist/manufactura-aditiva/server/server.mjs --name "manufactura-front" --port 4000
+          
+          pm2 save

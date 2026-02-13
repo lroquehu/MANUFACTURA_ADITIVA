@@ -1,33 +1,83 @@
+# ========================
+# FRONTEND / NODE / ANGULAR
+# ========================
+# Dependencies
+node_modules/
+
+# Compiled output
+dist/
+tmp/
+out-tsc/
+bazel-out/
+coverage/
+__screenshots__/
+.env
+
+# Ignorar contenido de las carpetas pesadas
+frontend/public/assets/img/*
+frontend/public/assets/models/*
+
+# Logs
+npm-debug.log
+yarn-error.log
+testem.log
+libpeerconnection.log
+
+# Angular specific
+.angular/
+.sass-cache/
+connect.lock
+typings/
+
+# ========================
+# BACKEND / JAVA / MAVEN
+# ========================
 HELP.md
 target/
+build/
 .mvn/wrapper/maven-wrapper.jar
+
+# Excepciones
 !**/src/main/**/target/
 !**/src/test/**/target/
+!**/src/main/**/build/
+!**/src/test/**/build/
 
-### STS ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
+# ========================
+# IDEs & EDITORS
+# ========================
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/mcp.json
+.history/*
 
-### IntelliJ IDEA ###
-.idea
+.idea/
 *.iws
 *.iml
 *.ipr
 
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache
 
-### VS Code ###
-.vscode/
+nbproject/private/
+nbbuild/
+nbdist/
+.nb-gradle/
+
+.c9/
+*.launch
+*.sublime-workspace
+
+# ========================
+# SYSTEM FILES
+# ========================
+.DS_Store
+Thumbs.db
