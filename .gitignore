@@ -1,26 +1,49 @@
-# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+# ========================
+# FRONTEND / NODE / ANGULAR
+# ========================
+# Dependencies
+/node_modules
 
 # Compiled output
 /dist
 /tmp
 /out-tsc
 /bazel-out
+/coverage
+__screenshots__/
 
-# Node
-/node_modules
+# Logs
 npm-debug.log
 yarn-error.log
+testem.log
+/libpeerconnection.log
 
-# IDEs and editors
-.idea/
-.project
-.classpath
-.c9/
-*.launch
-.settings/
-*.sublime-workspace
+# Angular specific
+/.angular/cache
+.sass-cache/
+/connect.lock
+/typings
 
-# Visual Studio Code
+# ========================
+# BACKEND / JAVA / MAVEN
+# ========================
+HELP.md
+target/
+build/
+.mvn/wrapper/maven-wrapper.jar
+
+# Excepciones para no ignorar builds dentro de src (regla de Maven/Gradle)
+!**/src/main/**/target/
+!**/src/test/**/target/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# ========================
+# IDEs & EDITORS
+# ========================
+
+# --- Visual Studio Code ---
+# Ignorar todo en .vscode excepto configuraciones compartidas
 .vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
@@ -29,16 +52,34 @@ yarn-error.log
 !.vscode/mcp.json
 .history/*
 
-# Miscellaneous
-/.angular/cache
-.sass-cache/
-/connect.lock
-/coverage
-/libpeerconnection.log
-testem.log
-/typings
-__screenshots__/
+# --- IntelliJ IDEA ---
+.idea/
+*.iws
+*.iml
+*.ipr
 
-# System files
+# --- Eclipse / STS (Spring Tool Suite) ---
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache
+
+# --- NetBeans ---
+/nbproject/private/
+/nbbuild/
+/nbdist/
+/.nb-gradle/
+
+# --- Otros ---
+.c9/
+*.launch
+*.sublime-workspace
+
+# ========================
+# SYSTEM FILES
+# ========================
 .DS_Store
 Thumbs.db
