@@ -4,11 +4,27 @@ import { pool } from '../config/database';
 // Helper para limpiar rutas
 function limpiarRuta(rutaSucia: string): string | null {
   if (!rutaSucia) return null;
+  
+  // 1. Corregir slashes de Windows
   let ruta = rutaSucia.replace(/\\/g, '/');
+
+  // 2. Lógica para 'assets' (imágenes locales antiguas)
   const indiceAssets = ruta.indexOf('assets');
   if (indiceAssets !== -1) {
     return ruta.substring(indiceAssets);
   }
+
+  // 3. NUEVO: Lógica para 'uploads' (imágenes del VPS)
+  // Si empieza con 'uploads/', le agregamos la barra '/' al inicio
+  if (ruta.startsWith('uploads/')) {
+    return '/' + ruta;
+  }
+  
+  // Si ya viene con '/uploads/', lo devolvemos tal cual
+  if (ruta.startsWith('/uploads/')) {
+      return ruta;
+  }
+
   return ruta;
 }
 
