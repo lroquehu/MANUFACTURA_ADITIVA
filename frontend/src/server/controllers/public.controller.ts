@@ -5,22 +5,22 @@ import { pool } from '../config/database';
 function limpiarRuta(rutaSucia: string): string | null {
   if (!rutaSucia) return null;
   
-  // 1. Corregir slashes de Windows
+  // 1. Convertir barras invertidas de Windows a normales
   let ruta = rutaSucia.replace(/\\/g, '/');
 
-  // 2. Lógica para 'assets' (imágenes locales antiguas)
+  // 2. Si es una imagen antigua (assets), dejarla como está
   const indiceAssets = ruta.indexOf('assets');
   if (indiceAssets !== -1) {
     return ruta.substring(indiceAssets);
   }
 
-  // 3. NUEVO: Lógica para 'uploads' (imágenes del VPS)
-  // Si empieza con 'uploads/', le agregamos la barra '/' al inicio
+  // 3. NUEVO: Si es una subida al VPS (uploads)
+  // Si la ruta empieza con 'uploads/', le agregamos la '/' al inicio obligatoriamente
   if (ruta.startsWith('uploads/')) {
     return '/' + ruta;
   }
   
-  // Si ya viene con '/uploads/', lo devolvemos tal cual
+  // Si ya tiene la barra, perfecto, la devolvemos tal cual
   if (ruta.startsWith('/uploads/')) {
       return ruta;
   }
