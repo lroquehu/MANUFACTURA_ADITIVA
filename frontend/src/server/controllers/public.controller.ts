@@ -1,16 +1,64 @@
 import { Request, Response } from 'express';
 import { pool } from '../config/database';
 
-// Helper para limpiar rutas
+// Helper para limpiar rutas (VPS)
 function limpiarRuta(rutaSucia: string): string | null {
   if (!rutaSucia) return null;
+  
+  // 1. Convertir barras invertidas de Windows a normales
   let ruta = rutaSucia.replace(/\\/g, '/');
+
+  // 2. Si es una imagen antigua (assets), dejarla como está
   const indiceAssets = ruta.indexOf('assets');
   if (indiceAssets !== -1) {
     return ruta.substring(indiceAssets);
   }
+
+  // 3. NUEVO: Si es una subida al VPS (uploads)
+  // Si la ruta empieza con 'uploads/', le agregamos la '/' al inicio obligatoriamente
+  if (ruta.startsWith('uploads/')) {
+    return '/' + ruta;
+  }
+  
+  // Si ya tiene la barra, perfecto, la devolvemos tal cual
+  if (ruta.startsWith('/uploads/')) {
+      return ruta;
+  }
+
   return ruta;
 }
+
+// Helper para limpiar rutas (LOCAL)
+/* function limpiarRuta(rutaSucia: string): string | null {
+  if (!rutaSucia) return null;
+
+  const ruta = rutaSucia.replace(/\\/g, '/');
+
+  if (ruta.includes('assets')) {
+    const index = ruta.indexOf('assets');
+    return ruta.substring(index);
+  }
+
+  const nombreArchivo = ruta.split('/').pop(); 
+  if (!nombreArchivo) return ruta;
+
+  const esImagen = /\.(jpg|jpeg|png|webp|svg)$/i.test(nombreArchivo);
+  const esModelo = /\.(glb|gltf)$/i.test(nombreArchivo);
+
+  // --- CAMBIO IMPORTANTE: Rutas relativas ---
+  // Quitamos el dominio https://... y dejamos solo la carpeta.
+  // El proxy en server/index.ts capturará esto.
+
+  if (esImagen) {
+    return `/uploads/img/${nombreArchivo}`; 
+  } 
+  
+  if (esModelo) {
+    return `/uploads/models/${nombreArchivo}`;
+  }
+
+  return `/uploads/${nombreArchivo}`;
+} */
 
 export const getPiezas = async (req: Request, res: Response) => {
   try {
