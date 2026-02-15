@@ -1,12 +1,13 @@
 import { Component, signal, inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { API_CONFIG } from '../../../core/services/api.config'; // <--- 1. IMPORTAR
 
 @Component({
   selector: 'app-admin-pieces',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, FormsModule],
   template: `
     <div class="pieces-container">
       <header class="page-header">
@@ -14,7 +15,7 @@ import { RouterLink } from '@angular/router';
           <h1>Gestión de Piezas</h1>
           <p class="subtitle">Administra el catálogo digital ({{ piezas().length }} items)</p>
         </div>
-        <button class="btn-primary">
+        <button class="btn-primary" (click)="openModal()">
           + Nueva Pieza
         </button>
       </header>
@@ -50,63 +51,143 @@ import { RouterLink } from '@angular/router';
                 </td>
                 <td>
                   <div class="actions">
-                    <button class="btn-icon" title="Editar">✏️</button>
                     <button class="btn-icon danger" (click)="deletePieza(pieza.id)" title="Eliminar">🗑️</button>
                   </div>
                 </td>
               </tr>
             } @empty {
               <tr>
-                <td colspan="5" class="empty-state">
-                  No hay piezas registradas. ¡Crea la primera!
-                </td>
+                <td colspan="5" class="empty-state">No hay piezas registradas.</td>
               </tr>
             }
           </tbody>
         </table>
       </div>
+
+      <div class="modal-backdrop" *ngIf="showModal" (click)="closeModal()">
+        <div class="modal-content" (click)="$event.stopPropagation()">
+          <div class="modal-header">
+            <h2>Nueva Pieza</h2>
+            <button class="close-btn" (click)="closeModal()">✕</button>
+          </div>
+          
+          <form (ngSubmit)="onSubmit()">
+            <div class="form-group">
+              <label>Nombre de la Pieza</label>
+              <input type="text" [(ngModel)]="newPiece.nombre" name="nombre" required placeholder="Ej: Vasija Ceremonial">
+            </div>
+
+            <div class="form-group">
+              <label>Categoría</label>
+              <select [(ngModel)]="newPiece.categoria_id" name="categoria_id" required>
+                <option [ngValue]="null" disabled>Selecciona una categoría</option>
+                <option *ngFor="let cat of categorias" [ngValue]="cat.id">{{ cat.label }}</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Descripción</label>
+              <textarea [(ngModel)]="newPiece.descripcion" name="descripcion" rows="3" placeholder="Detalles históricos..."></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Imagen Principal (JPG/PNG)</label>
+                <input type="file" (change)="onFileSelected($event, 'imagen')" accept="image/*">
+              </div>
+              
+              <div class="form-group">
+                <label>Modelo 3D (.glb/.gltf)</label>
+                <input type="file" (change)="onFileSelected($event, 'modelo')" accept=".glb,.gltf">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Estado</label>
+              <select [(ngModel)]="newPiece.estado" name="estado">
+                <option value="Borrador">Borrador</option>
+                <option value="Publicado">Publicado</option>
+              </select>
+            </div>
+
+            <div class="modal-actions">
+              <button type="button" class="btn-secondary" (click)="closeModal()">Cancelar</button>
+              <button type="submit" class="btn-primary" [disabled]="isSubmitting">
+                {{ isSubmitting ? 'Guardando...' : 'Guardar Pieza' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
     </div>
   `,
   styles: [`
+    /* (Los estilos se quedan IGUAL) */
     :host { display: block; animation: fadeIn 0.5s ease-out; }
-    
     .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
     h1 { font-size: 2rem; margin: 0; color: var(--text-main); }
     .subtitle { color: var(--text-muted); margin-top: 5px; }
-    
     .btn-primary { background: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 10px; font-weight: bold; cursor: pointer; transition: transform 0.2s; }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
-
-    .table-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; padding: 0; overflow: hidden; }
+    .btn-primary:hover { transform: translateY(-2px); }
+    .table-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; overflow: hidden; }
     table { width: 100%; border-collapse: collapse; }
-    
-    th { text-align: left; color: var(--text-muted); padding: 20px; border-bottom: 1px solid var(--border-color); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; }
-    td { padding: 20px; color: var(--text-main); border-bottom: 1px solid var(--border-color); vertical-align: middle; }
-    tr:last-child td { border-bottom: none; }
-    tr:hover td { background: var(--bg-input); }
-
-    .id-col { color: var(--text-muted); font-family: monospace; }
-    .name-cell { display: flex; flex-direction: column; }
-    .date { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
-    
-    .badge { padding: 6px 12px; border-radius: 50px; font-size: 0.75rem; font-weight: 700; background: var(--bg-input); color: var(--text-muted); }
-    .badge.published { color: #4ade80; background: rgba(74, 222, 128, 0.1); border: 1px solid rgba(74, 222, 128, 0.2); }
-    .badge.draft { color: #94a3b8; background: rgba(148, 163, 184, 0.1); }
-    
-    .actions { display: flex; gap: 10px; }
-    .btn-icon { background: none; border: none; cursor: pointer; font-size: 1.1rem; padding: 8px; border-radius: 8px; transition: background 0.2s; }
-    .btn-icon:hover { background: var(--bg-input); }
-    .btn-icon.danger:hover { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
-    
-    .empty-state { text-align: center; padding: 40px; color: var(--text-muted); }
-
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    th { text-align: left; color: var(--text-muted); padding: 20px; border-bottom: 1px solid var(--border-color); }
+    td { padding: 20px; color: var(--text-main); border-bottom: 1px solid var(--border-color); }
+    .badge { padding: 6px 12px; border-radius: 50px; font-size: 0.75rem; background: var(--bg-input); color: var(--text-muted); }
+    .badge.published { color: #4ade80; background: rgba(74, 222, 128, 0.1); }
+    .btn-icon { background: none; border: none; cursor: pointer; font-size: 1.1rem; }
+    .modal-backdrop {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6); backdrop-filter: blur(5px);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 1000; animation: fadeIn 0.2s;
+    }
+    .modal-content {
+      background: var(--bg-main); border: 1px solid var(--border-color);
+      width: 100%; max-width: 600px; padding: 30px; border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+    .modal-header { display: flex; justify-content: space-between; margin-bottom: 20px; }
+    .modal-header h2 { margin: 0; color: var(--text-main); }
+    .close-btn { background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; }
+    .form-group { margin-bottom: 20px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    label { display: block; margin-bottom: 8px; color: var(--text-muted); font-size: 0.9rem; }
+    input[type="text"], select, textarea {
+      width: 100%; padding: 12px;
+      background: var(--bg-input); border: 1px solid var(--border-color);
+      color: var(--text-main); border-radius: 8px; box-sizing: border-box;
+    }
+    input[type="file"] { color: var(--text-muted); font-size: 0.9rem; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 15px; margin-top: 30px; }
+    .btn-secondary { background: transparent; color: var(--text-muted); border: 1px solid var(--border-color); padding: 10px 20px; border-radius: 8px; cursor: pointer; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   `]
 })
 export class AdminPiecesComponent implements OnInit {
   http = inject(HttpClient);
   platformId = inject(PLATFORM_ID);
+  
   piezas = signal<any[]>([]);
+  showModal = false;
+  isSubmitting = false;
+
+  categorias = [
+    { id: 1, label: 'Artes y Arqueología' },
+    { id: 2, label: 'Textilería' },
+    { id: 3, label: 'Gastronomía' },
+    { id: 4, label: 'Joyería' }
+  ];
+
+  newPiece = {
+    nombre: '',
+    descripcion: '',
+    categoria_id: null as number | null,
+    estado: 'Borrador'
+  };
+
+  selectedImage: File | null = null;
+  selectedModel: File | null = null;
 
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
@@ -115,24 +196,63 @@ export class AdminPiecesComponent implements OnInit {
   }
 
   loadPiezas() {
-    // IMPORTANTE: Asegúrate de que API_CONFIG apunte a tu backend correcto
-    // Por ahora uso la URL directa para asegurar que funciona en local
-    this.http.get<any[]>('http://localhost:4000/api/admin/piezas')
+    // USAR CONFIGURACIÓN RELATIVA
+    this.http.get<any[]>(`${API_CONFIG.adminUrl}/piezas`)
+      .subscribe(data => this.piezas.set(data));
+  }
+
+  openModal() { this.showModal = true; }
+  closeModal() { this.showModal = false; this.resetForm(); }
+
+  onFileSelected(event: any, type: 'imagen' | 'modelo') {
+    const file = event.target.files[0];
+    if (type === 'imagen') this.selectedImage = file;
+    if (type === 'modelo') this.selectedModel = file;
+  }
+
+  onSubmit() {
+    if (!this.newPiece.nombre || !this.newPiece.categoria_id) {
+      alert('Nombre y Categoría son obligatorios');
+      return;
+    }
+
+    this.isSubmitting = true;
+    const formData = new FormData();
+    formData.append('nombre', this.newPiece.nombre);
+    formData.append('descripcion', this.newPiece.descripcion);
+    formData.append('categoria_id', this.newPiece.categoria_id!.toString());
+    formData.append('estado', this.newPiece.estado);
+
+    if (this.selectedImage) formData.append('imagen', this.selectedImage);
+    if (this.selectedModel) formData.append('modelo', this.selectedModel);
+
+    // USAR CONFIGURACIÓN RELATIVA
+    this.http.post(`${API_CONFIG.adminUrl}/piezas`, formData)
       .subscribe({
-        next: (data) => this.piezas.set(data),
-        error: (e) => console.error('Error cargando piezas:', e)
+        next: () => {
+          this.loadPiezas();
+          this.closeModal();
+          this.isSubmitting = false;
+        },
+        error: (err) => {
+          console.error(err);
+          alert('Error al guardar la pieza');
+          this.isSubmitting = false;
+        }
       });
   }
 
-  deletePieza(id: number) {
-    if (!confirm('¿Estás seguro de que deseas eliminar esta pieza permanentemente?')) return;
+  resetForm() {
+    this.newPiece = { nombre: '', descripcion: '', categoria_id: null, estado: 'Borrador' };
+    this.selectedImage = null;
+    this.selectedModel = null;
+  }
 
-    this.http.delete(`http://localhost:4000/api/admin/piezas/${id}`)
-      .subscribe({
-        next: () => {
-          this.loadPiezas(); // Recargar lista
-        },
-        error: (e) => alert('Error al eliminar la pieza')
-      });
+  deletePieza(id: number) {
+    if (!confirm('¿Borrar pieza?')) return;
+    
+    // USAR CONFIGURACIÓN RELATIVA
+    this.http.delete(`${API_CONFIG.adminUrl}/piezas/${id}`)
+      .subscribe(() => this.loadPiezas());
   }
 }

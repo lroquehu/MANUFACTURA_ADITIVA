@@ -19,21 +19,61 @@ export const getAdminPiezas = async (req: Request, res: Response) => {
   }
 };
 
-// 2. CREAR NUEVA PIEZA (Solo datos básicos por ahora)
+// Helper para normalizar rutas (Windows usa \ y web usa /)
+const normalizarRuta = (path: string) => {
+  return path.replace(/\\/g, '/'); // Cambia todas las barras invertidas por normales
+};
+
+// 2. CREAR NUEVA PIEZA (Con archivos)
 export const createPieza = async (req: Request, res: Response) => {
-  // Aquí expandiremos luego para subir imágenes
   const { nombre, descripcion, categoria_id, estado } = req.body;
+  const files = req.files as { [fieldname: string]: Express.Multer.File[] };
+
   try {
-    const query = `
+    // 1. Insertar la Pieza
+    const queryPieza = `
       INSERT INTO piezas (nombre, descripcion, categoria_id, estado, creado_en)
       VALUES ($1, $2, $3, $4, NOW())
       RETURNING *
     `;
-    const values = [nombre, descripcion, categoria_id, estado || 'Borrador'];
-    const result = await pool.query(query, values);
-    return res.status(201).json(result.rows[0]);
+    const valuesPieza = [nombre, descripcion, categoria_id, estado || 'Borrador'];
+    const resultPieza = await pool.query(queryPieza, valuesPieza);
+    const nuevaPieza = resultPieza.rows[0];
+
+    // 2. Insertar Archivos
+    if (files) {
+      const archivosQueries = [];
+
+      // Procesar Imagen
+      if (files['imagen']?.[0]) {
+        const img = files['imagen'][0];
+        // IMPORTANTE: Usamos img.path que ya incluye 'uploads/img/...'
+        const rutaLimpia = normalizarRuta(img.path); 
+        
+        archivosQueries.push(pool.query(
+          `INSERT INTO archivos_pieza (pieza_id, ruta_archivo, tipo_archivo) VALUES ($1, $2, $3)`,
+          [nuevaPieza.id, rutaLimpia, img.mimetype]
+        ));
+      }
+
+      // Procesar Modelo 3D
+      if (files['modelo']?.[0]) {
+        const model = files['modelo'][0];
+        // IMPORTANTE: Usamos model.path que ya incluye 'uploads/models/...'
+        const rutaLimpia = normalizarRuta(model.path);
+
+        archivosQueries.push(pool.query(
+          `INSERT INTO archivos_pieza (pieza_id, ruta_archivo, tipo_archivo) VALUES ($1, $2, $3)`,
+          [nuevaPieza.id, rutaLimpia, model.mimetype]
+        ));
+      }
+
+      await Promise.all(archivosQueries);
+    }
+
+    return res.status(201).json({ message: 'Pieza creada', pieza: nuevaPieza });
   } catch (error) {
-    console.error(error);
+    console.error('Error creando pieza:', error);
     return res.status(500).json({ error: 'Error al crear la pieza' });
   }
 };

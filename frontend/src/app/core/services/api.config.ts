@@ -1,5 +1,11 @@
+// Detectamos si estamos en el navegador
+const isBrowser = typeof window !== 'undefined';
+
+// Si estamos en el navegador Y el host es 'localhost', asumimos desarrollo local
+const isLocal = isBrowser && window.location.hostname === 'localhost';
+
 export const API_CONFIG = {
-  //baseUrl: 'http://161.132.4.211:8080/api/public'
-  //baseUrl: 'http://localhost:4000/api/public'  // Para desarrollo local con el proxy configurado
-  baseUrl: '/api/public'  // Para producción (VPS) o si el proxy está funcionando correctamente
+  // Si es local, forzamos el puerto 4000. Si es producción (VPS), usamos ruta relativa.
+  baseUrl: isLocal ? 'http://localhost:4000/api/public' : '/api/public',
+  adminUrl: isLocal ? 'http://localhost:4000/api/admin' : '/api/admin'
 };
