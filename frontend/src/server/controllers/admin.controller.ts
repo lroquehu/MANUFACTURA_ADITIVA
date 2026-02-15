@@ -4,6 +4,7 @@ import { pool } from '../config/database';
 // 1. OBTENER TODAS LAS PIEZAS (Versión Admin con más detalles)
 export const getAdminPiezas = async (req: Request, res: Response) => {
   try {
+    // Traemos también el nombre de la categoría para mostrarlo en la tabla
     const query = `
       SELECT p.*, c.nombre as categoria_nombre 
       FROM piezas p
@@ -20,6 +21,7 @@ export const getAdminPiezas = async (req: Request, res: Response) => {
 
 // 2. CREAR NUEVA PIEZA (Solo datos básicos por ahora)
 export const createPieza = async (req: Request, res: Response) => {
+  // Aquí expandiremos luego para subir imágenes
   const { nombre, descripcion, categoria_id, estado } = req.body;
   try {
     const query = `
@@ -59,13 +61,14 @@ export const updatePieza = async (req: Request, res: Response) => {
 export const deletePieza = async (req: Request, res: Response) => {
   const { id } = req.params;
   try {
-    // Primero borramos archivos relacionados (opcional, depende de tu FK cascade)
+    // Opcional: Borrar archivos relacionados primero si no tienes ON DELETE CASCADE
     await pool.query('DELETE FROM archivos_pieza WHERE pieza_id = $1', [id]);
     const result = await pool.query('DELETE FROM piezas WHERE id = $1', [id]);
     
     if (result.rowCount === 0) return res.status(404).json({ error: 'Pieza no encontrada' });
     return res.json({ message: 'Pieza eliminada correctamente' });
   } catch (error) {
+    console.error(error);
     return res.status(500).json({ error: 'Error al eliminar' });
   }
 };
