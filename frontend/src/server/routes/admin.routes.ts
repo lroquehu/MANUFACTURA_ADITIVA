@@ -9,7 +9,7 @@ const router = Router();
 // Configuración de almacenamiento inteligente
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    let uploadPath = 'uploads/'; // Ruta base
+    let uploadPath = '../uploads/'; // Ruta base
 
     // LÓGICA DE DETECCIÓN:
     // 1. Si el tipo de archivo empieza por 'image/' -> carpeta img
