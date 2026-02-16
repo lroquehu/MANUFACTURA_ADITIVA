@@ -2,7 +2,7 @@ import { Router } from 'express';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
-import { getAdminPiezas, createPieza, deletePieza } from '../controllers/admin.controller';
+import { getAdminPiezas, createPieza, deletePieza, login, generarHashAuxiliar } from '../controllers/admin.controller';
 
 const router = Router();
 
@@ -53,5 +53,9 @@ router.post('/piezas', upload.fields([
 ]), createPieza);
 
 router.delete('/piezas/:id', deletePieza);
+
+// 2. Autenticación
+router.post('/login', login);
+router.post('/generar-hash', generarHashAuxiliar); // Ruta temporal útil
 
 export default router;

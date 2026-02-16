@@ -1,5 +1,9 @@
 import { Request, Response } from 'express';
 import { pool } from '../config/database';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+
+const SECRET_KEY = process.env['JWT_SECRET'] || 'VITRINA_SECRET_KEY_TACNA';
 
 // 1. OBTENER TODAS LAS PIEZAS (Versión Admin con más detalles)
 export const getAdminPiezas = async (req: Request, res: Response) => {
@@ -111,4 +115,60 @@ export const deletePieza = async (req: Request, res: Response) => {
     console.error(error);
     return res.status(500).json({ error: 'Error al eliminar' });
   }
+};
+
+// 5. LOGIN (Usando nombre_usuario y contrasena)
+export const login = async (req: Request, res: Response) => {
+  const { username, password } = req.body; // Recibimos del frontend
+
+  try {
+    // 1. Buscar usuario por nombre_usuario
+    const query = 'SELECT * FROM usuarios WHERE nombre_usuario = $1';
+    const result = await pool.query(query, [username]);
+
+    if (result.rows.length === 0) {
+      return res.status(401).json({ error: 'Usuario no encontrado' });
+    }
+
+    const user = result.rows[0];
+
+    // 2. Verificar contraseña (comparar texto plano con el hash de la BD)
+    const validPassword = await bcrypt.compare(password, user.contrasena);
+    if (!validPassword) {
+      return res.status(401).json({ error: 'Contraseña incorrecta' });
+    }
+
+    // 3. Generar Token (El "pase" VIP)
+    const token = jwt.sign(
+      { id: user.id, username: user.nombre_usuario, role: user.rol }, 
+      SECRET_KEY, 
+      { expiresIn: '8h' }
+    );
+
+    // 4. Responder con el token y datos básicos
+    return res.json({ 
+      token, 
+      user: { 
+        username: user.nombre_usuario, 
+        role: user.rol 
+      } 
+    });
+
+  } catch (error) {
+    console.error('Error en login:', error);
+    return res.status(500).json({ error: 'Error en el servidor' });
+  }
+};
+
+// 6. UTILIDAD: Generar Hash (Para que puedas actualizar tu BD manualmente)
+export const generarHashAuxiliar = async (req: Request, res: Response) => {
+  const { password } = req.body;
+  const salt = await bcrypt.genSalt(10);
+  const hash = await bcrypt.hash(password, salt);
+  
+  return res.json({ 
+    password_original: password,
+    hash_para_bd: hash,
+    instruccion: "Copia el 'hash_para_bd' y pégalo en la columna 'contrasena' de tu tabla usuarios."
+  });
 };
