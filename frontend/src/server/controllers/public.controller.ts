@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { pool } from '../config/database';
 
-// Helper para limpiar rutas
+// Helper para limpiar rutas (VPS)
 function limpiarRuta(rutaSucia: string): string | null {
   if (!rutaSucia) return null;
   
@@ -27,6 +27,38 @@ function limpiarRuta(rutaSucia: string): string | null {
 
   return ruta;
 }
+
+// Helper para limpiar rutas (LOCAL)
+/* function limpiarRuta(rutaSucia: string): string | null {
+  if (!rutaSucia) return null;
+
+  const ruta = rutaSucia.replace(/\\/g, '/');
+
+  if (ruta.includes('assets')) {
+    const index = ruta.indexOf('assets');
+    return ruta.substring(index);
+  }
+
+  const nombreArchivo = ruta.split('/').pop(); 
+  if (!nombreArchivo) return ruta;
+
+  const esImagen = /\.(jpg|jpeg|png|webp|svg)$/i.test(nombreArchivo);
+  const esModelo = /\.(glb|gltf)$/i.test(nombreArchivo);
+
+  // --- CAMBIO IMPORTANTE: Rutas relativas ---
+  // Quitamos el dominio https://... y dejamos solo la carpeta.
+  // El proxy en server/index.ts capturará esto.
+
+  if (esImagen) {
+    return `/uploads/img/${nombreArchivo}`; 
+  } 
+  
+  if (esModelo) {
+    return `/uploads/models/${nombreArchivo}`;
+  }
+
+  return `/uploads/${nombreArchivo}`;
+} */
 
 export const getPiezas = async (req: Request, res: Response) => {
   try {
