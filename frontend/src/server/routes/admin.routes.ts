@@ -9,19 +9,19 @@ const router = Router();
 // Configuración de almacenamiento inteligente
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    let uploadPath = '../uploads'; // Ruta base
+    let uploadPath = '../uploads/'; // Ruta base
 
     // LÓGICA DE DETECCIÓN:
     // 1. Si el tipo de archivo empieza por 'image/' -> carpeta img
     if (file.mimetype.startsWith('image/')) {
-      uploadPath = path.join('uploads', 'img'); 
+      uploadPath = path.join('../uploads/', 'img'); 
     } 
     // 2. Si es un modelo 3D (por extensión o mimetype) -> carpeta models
     else if (
       file.mimetype.includes('model') || 
       file.originalname.match(/\.(glb|gltf)$/i)
     ) {
-      uploadPath = path.join('uploads', 'models');
+      uploadPath = path.join('../uploads/', 'models');
     }
 
     // Asegurar que la carpeta exista (crearla si no existe)
