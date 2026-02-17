@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, inject, PLATFORM_ID, signal } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 @Component({
@@ -10,20 +10,20 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
     <div class="admin-wrapper">
       <aside class="sidebar">
         <div class="user-profile-section">
-           <div class="avatar-circle">A</div>
+           <div class="avatar-circle">{{ initial }}</div>
            <div class="user-details">
-             <span class="user-name">Administrador</span>
-             <span class="user-role">Panel de Control</span>
+             <span class="user-name">{{ username() }}</span>
+             <span class="user-role">{{ userRole() }}</span>
            </div>
         </div>
 
         <nav class="nav-menu">
           <a routerLink="/admin/dashboard" routerLinkActive="active" class="nav-item">
-            <span class="icon">📊</span>
+            <div class="nav-dot"></div>
             Dashboard
           </a>
           <a routerLink="/admin/piezas" routerLinkActive="active" class="nav-item">
-            <span class="icon">🏺</span>
+            <div class="nav-dot"></div>
             Piezas
           </a>
         </nav>
@@ -88,6 +88,14 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
     .nav-menu { display: flex; flex-direction: column; gap: 8px; }
     
+    .nav-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background-color: var(--text-muted);
+      opacity: 0.5;
+      transition: all 0.3s ease;
+    }
+
     .nav-item { 
       display: flex; align-items: center; gap: 12px; 
       padding: 14px 18px; 
@@ -103,11 +111,22 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
       color: var(--text-main); 
       transform: translateX(5px);
     }
+
+    .nav-item:hover .nav-dot {
+      background-color: var(--primary);
+      opacity: 1;
+    }
     
     .nav-item.active { 
       background: var(--primary); 
       color: white; 
       box-shadow: 0 5px 15px rgba(99, 102, 241, 0.3);
+    }
+
+    .nav-item.active .nav-dot {
+      background-color: white;
+      opacity: 1;
+      transform: scale(1.2);
     }
 
     /* --- CONTENIDO --- */
@@ -133,4 +152,27 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
     }
   `]
 })
-export class AdminLayoutComponent {}
+export class AdminLayoutComponent implements OnInit {
+  platformId = inject(PLATFORM_ID);
+  username = signal<string>('Administrador');
+  userRole = signal<string>('Panel de Control');
+
+  ngOnInit() {
+    if (isPlatformBrowser(this.platformId)) {
+      const userStr = localStorage.getItem('user');
+      if (userStr) {
+        try {
+          const user = JSON.parse(userStr);
+          if (user.username) this.username.set(user.username);
+          if (user.role) this.userRole.set(user.role);
+        } catch (e) {
+          console.error('Error al leer usuario', e);
+        }
+      }
+    }
+  }
+
+  get initial() {
+    return this.username().charAt(0).toUpperCase();
+  }
+}

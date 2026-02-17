@@ -15,7 +15,7 @@ import { API_CONFIG } from '../../../core/services/api.config'; // <--- 1. IMPOR
           <h1>Gestión de Piezas</h1>
           <p class="subtitle">Administra el catálogo digital ({{ piezas().length }} items)</p>
         </div>
-        <button class="btn-primary" (click)="openModal()">
+        <button class="btn-primary" (click)="openModal(null)">
           + Nueva Pieza
         </button>
       </header>
@@ -24,6 +24,7 @@ import { API_CONFIG } from '../../../core/services/api.config'; // <--- 1. IMPOR
         <table>
           <thead>
             <tr>
+              <th>Imagen</th>
               <th>ID</th>
               <th>Nombre</th>
               <th>Categoría</th>
@@ -34,23 +35,30 @@ import { API_CONFIG } from '../../../core/services/api.config'; // <--- 1. IMPOR
           <tbody>
             @for (pieza of piezas(); track pieza.id) {
               <tr>
+                <td class="img-col">
+                  <div class="thumb-wrapper">
+                    <img [src]="pieza.imagen || 'assets/img/placeholder.jpg'" alt="img" class="thumb">
+                  </div>
+                </td>
                 <td class="id-col">#{{ pieza.id }}</td>
                 <td>
                   <div class="name-cell">
                     <strong>{{ pieza.nombre }}</strong>
-                    <span class="date">{{ pieza.creado_en | date:'mediumDate' }}</span>
+                    <!-- FECHA ABAJITO DEL NOMBRE -->
+                    <small class="date-sub">Subido: {{ pieza.creado_en | date:'shortDate' }}</small>
                   </div>
                 </td>
                 <td>{{ pieza.categoria_nombre || 'Sin Asignar' }}</td>
                 <td>
                   <span class="badge" 
-                    [class.published]="pieza.estado === 'Publicado'"
-                    [class.draft]="pieza.estado === 'Borrador'">
+                    [class.published]="pieza.estado === 'PUBLICADO'"
+                    [class.hidden]="pieza.estado === 'OCULTO'">
                     {{ pieza.estado }}
                   </span>
                 </td>
                 <td>
                   <div class="actions">
+                    <button class="btn-icon edit" (click)="openModal(pieza)" title="Editar">✏️</button>
                     <button class="btn-icon danger" (click)="deletePieza(pieza.id)" title="Eliminar">🗑️</button>
                   </div>
                 </td>
@@ -67,7 +75,7 @@ import { API_CONFIG } from '../../../core/services/api.config'; // <--- 1. IMPOR
       <div class="modal-backdrop" *ngIf="showModal" (click)="closeModal()">
         <div class="modal-content" (click)="$event.stopPropagation()">
           <div class="modal-header">
-            <h2>Nueva Pieza</h2>
+            <h2>{{ editingId ? 'Editar Pieza' : 'Nueva Pieza' }}</h2>
             <button class="close-btn" (click)="closeModal()">✕</button>
           </div>
           
@@ -99,21 +107,22 @@ import { API_CONFIG } from '../../../core/services/api.config'; // <--- 1. IMPOR
               <div class="form-group">
                 <label>Modelo 3D (.glb/.gltf)</label>
                 <input type="file" (change)="onFileSelected($event, 'modelo')" accept=".glb,.gltf">
+                <small *ngIf="editingId" class="hint">Deja vacío para mantener el actual</small>
               </div>
             </div>
 
             <div class="form-group">
               <label>Estado</label>
               <select [(ngModel)]="newPiece.estado" name="estado">
-                <option value="Borrador">Borrador</option>
-                <option value="Publicado">Publicado</option>
+                <option value="OCULTO">OCULTO</option>
+                <option value="PUBLICADO">PUBLICADO</option>
               </select>
             </div>
 
             <div class="modal-actions">
               <button type="button" class="btn-secondary" (click)="closeModal()">Cancelar</button>
               <button type="submit" class="btn-primary" [disabled]="isSubmitting">
-                {{ isSubmitting ? 'Guardando...' : 'Guardar Pieza' }}
+                {{ isSubmitting ? 'Guardando...' : (editingId ? 'Actualizar' : 'Crear Pieza') }}
               </button>
             </div>
           </form>
@@ -132,10 +141,21 @@ import { API_CONFIG } from '../../../core/services/api.config'; // <--- 1. IMPOR
     .table-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; overflow: hidden; }
     table { width: 100%; border-collapse: collapse; }
     th { text-align: left; color: var(--text-muted); padding: 20px; border-bottom: 1px solid var(--border-color); }
-    td { padding: 20px; color: var(--text-main); border-bottom: 1px solid var(--border-color); }
-    .badge { padding: 6px 12px; border-radius: 50px; font-size: 0.75rem; background: var(--bg-input); color: var(--text-muted); }
+    td { padding: 15px 20px; color: var(--text-main); border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+    
+    /* Estilos nuevos para Imagen y Fecha */
+    .thumb { width: 50px; height: 50px; object-fit: cover; border-radius: 8px; background: #333; }
+    .name-cell { display: flex; flex-direction: column; gap: 4px; }
+    .date-sub { font-size: 0.75rem; color: var(--text-muted); }
+    .hint { font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 4px; }
+
+    /* BADGES: Ancho fijo y alineación centrada para evitar descuadres */
+    .badge { display: inline-block; min-width: 90px; text-align: center; padding: 6px 12px; border-radius: 50px; font-size: 0.75rem; font-weight: 600; background: var(--bg-input); color: var(--text-muted); border: 1px solid transparent; }
     .badge.published { color: #4ade80; background: rgba(74, 222, 128, 0.1); }
-    .btn-icon { background: none; border: none; cursor: pointer; font-size: 1.1rem; }
+    .badge.hidden { color: #94a3b8; background: rgba(148, 163, 184, 0.1); border-color: #334155; }
+    .btn-icon { background: none; border: none; cursor: pointer; font-size: 1.2rem; padding: 5px; transition: transform 0.2s; }
+    .btn-icon:hover { transform: scale(1.2); }
+    .btn-icon.edit { margin-right: 10px; }
     .modal-backdrop {
       position: fixed; top: 0; left: 0; right: 0; bottom: 0;
       background: rgba(0,0,0,0.6); backdrop-filter: blur(5px);
@@ -171,6 +191,7 @@ export class AdminPiecesComponent implements OnInit {
   piezas = signal<any[]>([]);
   showModal = false;
   isSubmitting = false;
+  editingId: number | null = null; // ID de la pieza que se está editando
 
   categorias = [
     { id: 1, label: 'Artes y Arqueología' },
@@ -183,7 +204,7 @@ export class AdminPiecesComponent implements OnInit {
     nombre: '',
     descripcion: '',
     categoria_id: null as number | null,
-    estado: 'Borrador'
+    estado: 'OCULTO'
   };
 
   selectedImage: File | null = null;
@@ -201,8 +222,29 @@ export class AdminPiecesComponent implements OnInit {
       .subscribe(data => this.piezas.set(data));
   }
 
-  openModal() { this.showModal = true; }
-  closeModal() { this.showModal = false; this.resetForm(); }
+  openModal(pieza: any | null) { 
+    this.showModal = true; 
+    if (pieza) {
+      // MODO EDICIÓN: Cargar datos
+      this.editingId = pieza.id;
+      this.newPiece = {
+        nombre: pieza.nombre,
+        descripcion: pieza.descripcion,
+        categoria_id: pieza.categoria_id,
+        estado: pieza.estado
+      };
+    } else {
+      // MODO CREACIÓN: Limpiar
+      this.editingId = null;
+      this.resetForm();
+    }
+  }
+
+  closeModal() { 
+    this.showModal = false; 
+    this.resetForm(); 
+    this.editingId = null;
+  }
 
   onFileSelected(event: any, type: 'imagen' | 'modelo') {
     const file = event.target.files[0];
@@ -226,24 +268,37 @@ export class AdminPiecesComponent implements OnInit {
     if (this.selectedImage) formData.append('imagen', this.selectedImage);
     if (this.selectedModel) formData.append('modelo', this.selectedModel);
 
-    // USAR CONFIGURACIÓN RELATIVA
-    this.http.post(`${API_CONFIG.adminUrl}/piezas`, formData)
-      .subscribe({
-        next: () => {
-          this.loadPiezas();
-          this.closeModal();
-          this.isSubmitting = false;
-        },
-        error: (err) => {
-          console.error(err);
-          alert('Error al guardar la pieza');
-          this.isSubmitting = false;
-        }
-      });
+    if (this.editingId) {
+      // ACTUALIZAR (PUT)
+      this.http.put(`${API_CONFIG.adminUrl}/piezas/${this.editingId}`, formData)
+        .subscribe({
+          next: () => this.handleSuccess(),
+          error: (err) => this.handleError(err)
+        });
+    } else {
+      // CREAR (POST)
+      this.http.post(`${API_CONFIG.adminUrl}/piezas`, formData)
+        .subscribe({
+          next: () => this.handleSuccess(),
+          error: (err) => this.handleError(err)
+        });
+    }
+  }
+
+  handleSuccess() {
+    this.loadPiezas();
+    this.closeModal();
+    this.isSubmitting = false;
+  }
+
+  handleError(err: any) {
+    console.error(err);
+    alert('Error al guardar la pieza');
+    this.isSubmitting = false;
   }
 
   resetForm() {
-    this.newPiece = { nombre: '', descripcion: '', categoria_id: null, estado: 'Borrador' };
+    this.newPiece = { nombre: '', descripcion: '', categoria_id: null, estado: 'OCULTO' };
     this.selectedImage = null;
     this.selectedModel = null;
   }

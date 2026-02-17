@@ -8,15 +8,26 @@ const SECRET_KEY = process.env['JWT_SECRET'] || 'VITRINA_SECRET_KEY_TACNA';
 // 1. OBTENER TODAS LAS PIEZAS (Versión Admin con más detalles)
 export const getAdminPiezas = async (req: Request, res: Response) => {
   try {
-    // Traemos también el nombre de la categoría para mostrarlo en la tabla
+    // Traemos el nombre de la categoría y la IMAGEN principal para el dashboard
     const query = `
-      SELECT p.*, c.nombre as categoria_nombre 
+      SELECT p.*, c.nombre as categoria_nombre,
+      (SELECT ruta_archivo FROM archivos_pieza WHERE pieza_id = p.id AND (tipo_archivo ILIKE 'image/%' OR ruta_archivo ILIKE '%.jpg' OR ruta_archivo ILIKE '%.png') LIMIT 1) as imagen
       FROM piezas p
       LEFT JOIN categorias c ON p.categoria_id = c.id
       ORDER BY p.creado_en DESC
     `;
     const result = await pool.query(query);
-    return res.json(result.rows);
+    
+    // Procesar rutas de imagen para que el frontend las lea correctamente
+    const piezas = result.rows.map((p: any) => {
+      let img = p.imagen;
+      if (img) {
+        img = img.replace(/\\/g, '/'); // Normalizar slashes
+        if (!img.startsWith('/')) img = '/' + img; // Asegurar ruta absoluta
+      }
+      return { ...p, imagen: img };
+    });
+    return res.json(piezas);
   } catch (error) {
     console.error(error);
     return res.status(500).json({ error: 'Error al obtener piezas' });
@@ -40,7 +51,7 @@ export const createPieza = async (req: Request, res: Response) => {
       VALUES ($1, $2, $3, $4, NOW())
       RETURNING *
     `;
-    const valuesPieza = [nombre, descripcion, categoria_id, estado || 'Borrador'];
+    const valuesPieza = [nombre, descripcion, categoria_id, estado || 'OCULTO'];
     const resultPieza = await pool.query(queryPieza, valuesPieza);
     const nuevaPieza = resultPieza.rows[0];
 
@@ -86,7 +97,10 @@ export const createPieza = async (req: Request, res: Response) => {
 export const updatePieza = async (req: Request, res: Response) => {
   const { id } = req.params;
   const { nombre, descripcion, categoria_id, estado } = req.body;
+  const files = req.files as { [fieldname: string]: Express.Multer.File[] };
+
   try {
+    // 1. Actualizar datos de texto
     const query = `
       UPDATE piezas 
       SET nombre = $1, descripcion = $2, categoria_id = $3, estado = $4
@@ -95,8 +109,37 @@ export const updatePieza = async (req: Request, res: Response) => {
     `;
     const result = await pool.query(query, [nombre, descripcion, categoria_id, estado, id]);
     if (result.rowCount === 0) return res.status(404).json({ error: 'Pieza no encontrada' });
+    
+    // 2. Actualizar archivos si se enviaron nuevos (Lógica de Edición Completa)
+    if (files) {
+      // Si suben nueva IMAGEN, borramos la anterior de la BD e insertamos la nueva
+      if (files['imagen']?.[0]) {
+        const img = files['imagen'][0];
+        const rutaLimpia = normalizarRuta(img.path);
+        
+        await pool.query("DELETE FROM archivos_pieza WHERE pieza_id = $1 AND (tipo_archivo ILIKE 'image/%' OR ruta_archivo ILIKE '%.jpg' OR ruta_archivo ILIKE '%.png')", [id]);
+        await pool.query(
+          `INSERT INTO archivos_pieza (pieza_id, ruta_archivo, tipo_archivo) VALUES ($1, $2, $3)`,
+          [id, rutaLimpia, img.mimetype]
+        );
+      }
+
+      // Si suben nuevo MODELO 3D
+      if (files['modelo']?.[0]) {
+        const model = files['modelo'][0];
+        const rutaLimpia = normalizarRuta(model.path);
+
+        await pool.query("DELETE FROM archivos_pieza WHERE pieza_id = $1 AND (ruta_archivo ILIKE '%.glb' OR ruta_archivo ILIKE '%.gltf')", [id]);
+        await pool.query(
+          `INSERT INTO archivos_pieza (pieza_id, ruta_archivo, tipo_archivo) VALUES ($1, $2, $3)`,
+          [id, rutaLimpia, model.mimetype]
+        );
+      }
+    }
+
     return res.json(result.rows[0]);
   } catch (error) {
+    console.error('Error actualizando pieza:', error);
     return res.status(500).json({ error: 'Error al actualizar' });
   }
 };
@@ -171,4 +214,36 @@ export const generarHashAuxiliar = async (req: Request, res: Response) => {
     hash_para_bd: hash,
     instruccion: "Copia el 'hash_para_bd' y pégalo en la columna 'contrasena' de tu tabla usuarios."
   });
+};
+
+// 7. ESTADÍSTICAS PARA EL DASHBOARD
+export const getDashboardStats = async (req: Request, res: Response) => {
+  try {
+    // 1. Totales Generales
+    const totalPiezas = await pool.query('SELECT COUNT(*) FROM piezas');
+    const totalCategorias = await pool.query('SELECT COUNT(*) FROM categorias');
+    const totalPublicadas = await pool.query("SELECT COUNT(*) FROM piezas WHERE estado = 'PUBLICADO'");
+    const totalOcultas = await pool.query("SELECT COUNT(*) FROM piezas WHERE estado = 'OCULTO'");
+
+    // 2. Datos para Gráfico: Piezas por Categoría
+    const porCategoria = await pool.query(`
+      SELECT c.nombre, COUNT(p.id) as cantidad
+      FROM categorias c
+      LEFT JOIN piezas p ON c.id = p.categoria_id
+      GROUP BY c.id, c.nombre
+    `);
+
+    res.json({
+      totales: {
+        piezas: parseInt(totalPiezas.rows[0].count),
+        categorias: parseInt(totalCategorias.rows[0].count),
+        publicadas: parseInt(totalPublicadas.rows[0].count),
+        ocultas: parseInt(totalOcultas.rows[0].count)
+      },
+      distribucion: porCategoria.rows
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error al obtener estadísticas' });
+  }
 };

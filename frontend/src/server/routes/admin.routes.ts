@@ -2,7 +2,7 @@ import { Router } from 'express';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
-import { getAdminPiezas, createPieza, deletePieza, login, generarHashAuxiliar } from '../controllers/admin.controller';
+import { getAdminPiezas, createPieza, updatePieza, deletePieza, login, generarHashAuxiliar, getDashboardStats } from '../controllers/admin.controller';
 
 const router = Router();
 
@@ -46,11 +46,20 @@ const upload = multer({ storage: storage });
 // Definición de Rutas
 router.get('/piezas', getAdminPiezas);
 
+// Ruta de Estadísticas (Dashboard)
+router.get('/dashboard-stats', getDashboardStats);
+
 // Aceptamos los campos 'imagen' y 'modelo'
 router.post('/piezas', upload.fields([
   { name: 'imagen', maxCount: 1 },
   { name: 'modelo', maxCount: 1 }
 ]), createPieza);
+
+// RUTAS NUEVAS: Editar Pieza (PUT)
+router.put('/piezas/:id', upload.fields([
+  { name: 'imagen', maxCount: 1 },
+  { name: 'modelo', maxCount: 1 }
+]), updatePieza);
 
 router.delete('/piezas/:id', deletePieza);
 
