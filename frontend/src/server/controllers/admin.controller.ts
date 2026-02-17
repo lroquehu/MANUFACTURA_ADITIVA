@@ -2,6 +2,8 @@ import { Request, Response } from 'express';
 import { pool } from '../config/database';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import fs from 'fs';
+import path from 'path';
 
 const SECRET_KEY = process.env['JWT_SECRET'] || 'VITRINA_SECRET_KEY_TACNA';
 
@@ -117,6 +119,15 @@ export const updatePieza = async (req: Request, res: Response) => {
         const img = files['imagen'][0];
         const rutaLimpia = normalizarRuta(img.path);
         
+        // 1. Borrar archivo físico anterior para liberar espacio
+        const oldFile = await pool.query("SELECT ruta_archivo FROM archivos_pieza WHERE pieza_id = $1 AND (tipo_archivo ILIKE 'image/%' OR ruta_archivo ILIKE '%.jpg' OR ruta_archivo ILIKE '%.png')", [id]);
+        if (oldFile.rows.length > 0) {
+           try {
+             const oldPath = path.resolve(oldFile.rows[0].ruta_archivo);
+             if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+           } catch (e) { console.error('Error borrando imagen antigua', e); }
+        }
+
         await pool.query("DELETE FROM archivos_pieza WHERE pieza_id = $1 AND (tipo_archivo ILIKE 'image/%' OR ruta_archivo ILIKE '%.jpg' OR ruta_archivo ILIKE '%.png')", [id]);
         await pool.query(
           `INSERT INTO archivos_pieza (pieza_id, ruta_archivo, tipo_archivo) VALUES ($1, $2, $3)`,
@@ -128,6 +139,15 @@ export const updatePieza = async (req: Request, res: Response) => {
       if (files['modelo']?.[0]) {
         const model = files['modelo'][0];
         const rutaLimpia = normalizarRuta(model.path);
+
+        // 1. Borrar archivo físico anterior para liberar espacio
+        const oldFile = await pool.query("SELECT ruta_archivo FROM archivos_pieza WHERE pieza_id = $1 AND (ruta_archivo ILIKE '%.glb' OR ruta_archivo ILIKE '%.gltf')", [id]);
+        if (oldFile.rows.length > 0) {
+           try {
+             const oldPath = path.resolve(oldFile.rows[0].ruta_archivo);
+             if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+           } catch (e) { console.error('Error borrando modelo antiguo', e); }
+        }
 
         await pool.query("DELETE FROM archivos_pieza WHERE pieza_id = $1 AND (ruta_archivo ILIKE '%.glb' OR ruta_archivo ILIKE '%.gltf')", [id]);
         await pool.query(
@@ -148,6 +168,23 @@ export const updatePieza = async (req: Request, res: Response) => {
 export const deletePieza = async (req: Request, res: Response) => {
   const { id } = req.params;
   try {
+    // 1. Obtener archivos asociados para borrarlos del disco
+    const archivos = await pool.query('SELECT ruta_archivo FROM archivos_pieza WHERE pieza_id = $1', [id]);
+    
+    archivos.rows.forEach((archivo: any) => {
+      try {
+        if (archivo.ruta_archivo) {
+          // Resolvemos la ruta absoluta y borramos
+          const rutaFisica = path.resolve(archivo.ruta_archivo);
+          if (fs.existsSync(rutaFisica)) {
+            fs.unlinkSync(rutaFisica);
+          }
+        }
+      } catch (e) {
+        console.error('Error borrando archivo al eliminar pieza:', e);
+      }
+    });
+
     // Opcional: Borrar archivos relacionados primero si no tienes ON DELETE CASCADE
     await pool.query('DELETE FROM archivos_pieza WHERE pieza_id = $1', [id]);
     const result = await pool.query('DELETE FROM piezas WHERE id = $1', [id]);
