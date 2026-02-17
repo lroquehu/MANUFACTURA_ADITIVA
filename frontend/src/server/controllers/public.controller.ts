@@ -91,13 +91,24 @@ export const getPiezaById = async (req: Request, res: Response) => {
     const archivosResult = await pool.query('SELECT * FROM archivos_pieza WHERE pieza_id = $1', [id]);
     const archivos = archivosResult.rows;
 
-    const archivoImagen = archivos.find((a: any) => a.tipo_archivo?.includes('image') || a.ruta_archivo.match(/\.(jpg|jpeg|png|webp)$/i));
-    const archivoModelo = archivos.find((a: any) => a.ruta_archivo.match(/\.(glb|gltf)$/i));
+    const archivosProcesados = archivos.map((a: any) => {
+      const rutaLimpia = limpiarRuta(a.ruta_archivo);
+      return {
+        ...a,
+        ruta_archivo: rutaLimpia,
+        es_imagen: !!(a.tipo_archivo?.includes('image') || rutaLimpia?.match(/\.(jpg|jpeg|png|webp)$/i)),
+        es_modelo: !!rutaLimpia?.match(/\.(glb|gltf)$/i)
+      };
+    });
+
+    const archivoImagen = archivosProcesados.find(a => a.es_imagen);
+    const archivoModelo = archivosProcesados.find(a => a.es_modelo);
 
     const respuestaFinal = {
       ...pieza,
-      imagen_url: limpiarRuta(archivoImagen?.ruta_archivo),
-      modelo_url: limpiarRuta(archivoModelo?.ruta_archivo),
+      imagen_url: archivoImagen?.ruta_archivo || null,
+      modelo_url: archivoModelo?.ruta_archivo || null,
+      archivos: archivosProcesados,
       detalles_tecnicos: null 
     };
     return res.json(respuestaFinal);
