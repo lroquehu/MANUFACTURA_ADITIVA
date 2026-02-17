@@ -1,0 +1,28 @@
+<div class="admin-wrapper">
+    <aside class="sidebar">
+    <div class="user-profile-section">
+        <div class="avatar-circle">{{ initial }}</div>
+        <div class="user-details">
+            <span class="user-name">{{ username() }}</span>
+            <span class="user-role">{{ userRole() }}</span>
+        </div>
+    </div>
+
+    <nav class="nav-menu">
+        <a routerLink="/admin/dashboard" routerLinkActive="active" class="nav-item">
+        <div class="nav-dot"></div>
+        Dashboard
+        </a>
+        <a routerLink="/admin/piezas" routerLinkActive="active" class="nav-item">
+        <div class="nav-dot"></div>
+        Piezas
+        </a>
+    </nav>
+    </aside>
+
+    <main class="main-content">
+    <div class="content-container">
+        <router-outlet></router-outlet>
+    </div>
+    </main>
+</div>

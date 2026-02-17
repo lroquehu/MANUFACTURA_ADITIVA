@@ -1,0 +1,120 @@
+<div class="pieces-container">
+    <header class="page-header">
+    <div>
+        <h1>Gestión de Piezas</h1>
+        <p class="subtitle">Administra el catálogo digital ({{ piezas().length }} items)</p>
+    </div>
+    <button class="btn-primary" (click)="openModal(null)">
+        + Nueva Pieza
+    </button>
+    </header>
+
+    <div class="table-card">
+    <table>
+        <thead>
+        <tr>
+            <th>Imagen</th>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Categoría</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        @for (pieza of piezas(); track pieza.id) {
+            <tr>
+            <td class="img-col">
+                <div class="thumb-wrapper">
+                <img [src]="pieza.imagen || 'assets/img/placeholder.jpg'" alt="img" class="thumb">
+                </div>
+            </td>
+            <td class="id-col">#{{ pieza.id }}</td>
+            <td>
+                <div class="name-cell">
+                <strong>{{ pieza.nombre }}</strong>
+                <!-- FECHA ABAJITO DEL NOMBRE -->
+                <small class="date-sub">Subido: {{ pieza.creado_en | date:'shortDate' }}</small>
+                </div>
+            </td>
+            <td>{{ pieza.categoria_nombre || 'Sin Asignar' }}</td>
+            <td>
+                <span class="badge" 
+                [class.published]="pieza.estado === 'PUBLICADO'"
+                [class.hidden]="pieza.estado === 'OCULTO'">
+                {{ pieza.estado }}
+                </span>
+            </td>
+            <td>
+                <div class="actions">
+                <button class="btn-icon edit" (click)="openModal(pieza)" title="Editar">✏️</button>
+                <button class="btn-icon danger" (click)="deletePieza(pieza.id)" title="Eliminar">🗑️</button>
+                </div>
+            </td>
+            </tr>
+        } @empty {
+            <tr>
+            <td colspan="5" class="empty-state">No hay piezas registradas.</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    </div>
+
+    <div class="modal-backdrop" *ngIf="showModal" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+        <h2>{{ editingId ? 'Editar Pieza' : 'Nueva Pieza' }}</h2>
+        <button class="close-btn" (click)="closeModal()">✕</button>
+        </div>
+        
+        <form (ngSubmit)="onSubmit()">
+        <div class="form-group">
+            <label>Nombre de la Pieza</label>
+            <input type="text" [(ngModel)]="newPiece.nombre" name="nombre" required placeholder="Ej: Vasija Ceremonial">
+        </div>
+
+        <div class="form-group">
+            <label>Categoría</label>
+            <select [(ngModel)]="newPiece.categoria_id" name="categoria_id" required>
+            <option [ngValue]="null" disabled>Selecciona una categoría</option>
+            <option *ngFor="let cat of categorias" [ngValue]="cat.id">{{ cat.label }}</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Descripción</label>
+            <textarea [(ngModel)]="newPiece.descripcion" name="descripcion" rows="3" placeholder="Detalles históricos..."></textarea>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+            <label>Imagen Principal (JPG/PNG)</label>
+            <input type="file" (change)="onFileSelected($event, 'imagen')" accept="image/*">
+            </div>
+            
+            <div class="form-group">
+            <label>Modelo 3D (.glb/.gltf)</label>
+            <input type="file" (change)="onFileSelected($event, 'modelo')" accept=".glb,.gltf">
+            <small *ngIf="editingId" class="hint">Deja vacío para mantener el actual</small>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Estado</label>
+            <select [(ngModel)]="newPiece.estado" name="estado">
+            <option value="OCULTO">OCULTO</option>
+            <option value="PUBLICADO">PUBLICADO</option>
+            </select>
+        </div>
+
+        <div class="modal-actions">
+            <button type="button" class="btn-secondary" (click)="closeModal()">Cancelar</button>
+            <button type="submit" class="btn-primary" [disabled]="isSubmitting">
+            {{ isSubmitting ? 'Guardando...' : (editingId ? 'Actualizar' : 'Crear Pieza') }}
+            </button>
+        </div>
+        </form>
+    </div>
+    </div>
+</div>
