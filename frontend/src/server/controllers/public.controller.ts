@@ -65,7 +65,7 @@ export const getPiezas = async (req: Request, res: Response) => {
     const query = `
       SELECT p.id, p.categoria_id, p.nombre, p.descripcion, p.creado_en, p.estado,
         (SELECT ruta_archivo FROM archivos_pieza WHERE pieza_id = p.id AND (tipo_archivo ILIKE 'image/%' OR ruta_archivo ILIKE '%.jpg' OR ruta_archivo ILIKE '%.png') LIMIT 1) as ruta_imagen_cruda
-      FROM piezas p ORDER BY p.id ASC
+      FROM piezas p WHERE p.estado = 'PUBLICADO' ORDER BY p.id ASC
     `;
     const result = await pool.query(query);
     const piezasLimpias = result.rows.map(row => ({
@@ -83,7 +83,7 @@ export const getPiezas = async (req: Request, res: Response) => {
 export const getPiezaById = async (req: Request, res: Response) => {
   try {
     const id = req.params['id'];
-    const piezaResult = await pool.query('SELECT * FROM piezas WHERE id = $1', [id]);
+    const piezaResult = await pool.query("SELECT * FROM piezas WHERE id = $1 AND estado = 'PUBLICADO'", [id]);
     
     if (piezaResult.rows.length === 0) return res.status(404).json({ error: 'Pieza no encontrada' });
 
@@ -120,8 +120,8 @@ export const getHomeData = async (req: Request, res: Response) => {
   try {
     const query = `
       SELECT c.id, c.nombre as label, c.descripcion,
-        (SELECT ruta_archivo FROM archivos_pieza ap JOIN piezas p ON p.id = ap.pieza_id WHERE p.categoria_id = c.id AND (ap.ruta_archivo ILIKE '%.glb' OR ap.ruta_archivo ILIKE '%.gltf') ORDER BY RANDOM() LIMIT 1) as modelo_raw,
-        (SELECT ruta_archivo FROM archivos_pieza ap JOIN piezas p ON p.id = ap.pieza_id WHERE p.categoria_id = c.id AND (ap.tipo_archivo ILIKE 'image/%' OR ap.ruta_archivo ILIKE '%.jpg' OR ap.ruta_archivo ILIKE '%.png') ORDER BY RANDOM() LIMIT 1) as imagen_raw
+        (SELECT ruta_archivo FROM archivos_pieza ap JOIN piezas p ON p.id = ap.pieza_id WHERE p.categoria_id = c.id AND p.estado = 'PUBLICADO' AND (ap.ruta_archivo ILIKE '%.glb' OR ap.ruta_archivo ILIKE '%.gltf') ORDER BY RANDOM() LIMIT 1) as modelo_raw,
+        (SELECT ruta_archivo FROM archivos_pieza ap JOIN piezas p ON p.id = ap.pieza_id WHERE p.categoria_id = c.id AND p.estado = 'PUBLICADO' AND (ap.tipo_archivo ILIKE 'image/%' OR ap.ruta_archivo ILIKE '%.jpg' OR ap.ruta_archivo ILIKE '%.png') ORDER BY RANDOM() LIMIT 1) as imagen_raw
       FROM categorias c ORDER BY c.id ASC
     `;
     const result = await pool.query(query);

@@ -27,59 +27,56 @@
     overflow: hidden;
 }
 
+.model-wrapper {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 1;
+}
+model-viewer { width: 100%; height: 100%; --poster-color: transparent; }
+
+/* Sombra degradada para que el texto se lea bien sin tapar el modelo */
 .visual-side::before {
     content: '';
     position: absolute;
     top: 0; left: 0; right: 0; bottom: 0;
-    background: radial-gradient(circle at 80% 20%, rgba(129, 140, 248, 0.2), transparent 50%),
-                radial-gradient(circle at 20% 80%, rgba(236, 72, 153, 0.2), transparent 50%);
-    z-index: 1;
-}
-
-.glass-card {
-    position: relative;
+    background: linear-gradient(to top, rgba(15, 23, 42, 0.9) 0%, rgba(15, 23, 42, 0.4) 30%, transparent 100%);
     z-index: 2;
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    padding: 50px;
-    border-radius: 30px;
-    max-width: 450px;
+    pointer-events: none;
+}
+
+/* Contenedor de marca en la esquina */
+.brand-corner {
+    position: absolute;
+    bottom: 60px;
+    left: 60px;
+    z-index: 10;
     color: white;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-    animation: float 6s ease-in-out infinite;
+    max-width: 500px;
 }
 
-.brand-large {
-    font-size: 2.8rem;
-    font-weight: 900;
-    letter-spacing: -1px;
-    margin-bottom: 15px;
-    background: linear-gradient(to right, #fff, #94a3b8);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    color: transparent;
+.brand-logo {
+    font-size: 3.5rem;
+    font-weight: 800;
+    letter-spacing: -2px;
+    line-height: 1;
+    margin-bottom: 20px;
+    color: #ffffff;
 }
 
-.brand-tagline {
-    font-size: 1rem;
+.brand-separator {
+    width: 60px;
+    height: 4px;
+    background: var(--primary);
+    margin-bottom: 20px;
+}
+
+.brand-desc {
+    font-size: 1.1rem;
     line-height: 1.6;
     color: #cbd5e1;
-    font-weight: 300;
+    font-weight: 400;
+    opacity: 0.9;
 }
-
-.circle {
-    position: absolute;
-    border-radius: 50%;
-    background: linear-gradient(135deg, var(--primary), #ec4899);
-    filter: blur(40px);
-    opacity: 0.4;
-    z-index: -1;
-}
-.c1 { width: 180px; height: 180px; top: -40px; right: -40px; animation: pulse 8s infinite alternate; }
-.c2 { width: 120px; height: 120px; bottom: -20px; left: -20px; animation: pulse 6s infinite alternate-reverse; }
 
 /* --- DERECHA --- */
 .form-side {
