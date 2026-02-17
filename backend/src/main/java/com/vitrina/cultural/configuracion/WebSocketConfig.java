@@ -1,26 +1,20 @@
 package com.vitrina.cultural.configuracion;
 
+import com.vitrina.cultural.controlador.IotRawHandler;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.messaging.simp.config.MessageBrokerRegistry;
-import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
-import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
-import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
+import org.springframework.web.socket.config.annotation.EnableWebSocket;
+import org.springframework.web.socket.config.annotation.WebSocketConfigurer;
+import org.springframework.web.socket.config.annotation.WebSocketHandlerRegistry;
 
 @Configuration
-@EnableWebSocketMessageBroker
-public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
+@EnableWebSocket // IMPORTANTE: Cambiamos EnableWebSocketMessageBroker por esta
+public class WebSocketConfig implements WebSocketConfigurer { // Aquí estaba el error
 
     @Override
-    public void configureMessageBroker(MessageBrokerRegistry config) {
-        config.enableSimpleBroker("/topic");
-        config.setApplicationDestinationPrefixes("/app");
-    }
-
-    @Override
-    public void registerStompEndpoints(StompEndpointRegistry registry) {
-        registry.addEndpoint("/ws-miculla")
-                .setAllowedOriginPatterns("*")
-                .withSockJS();
-        registry.addEndpoint("/ws-raw").setAllowedOriginPatterns("*");
+    public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
+        // Registramos el handler para el ESP32 y el HTML
+        // El endpoint será: ws://tu_ip:8080/ws-raw
+        registry.addHandler(new IotRawHandler(), "/ws-raw")
+                .setAllowedOrigins("*"); // Permite conexiones desde cualquier IP (importante para Tacna)
     }
 }
