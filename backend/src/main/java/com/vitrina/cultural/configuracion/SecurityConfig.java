@@ -36,6 +36,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/public/**").permitAll() // Vista Pública: PÚBLICO
                         .requestMatchers("/api/archivos/**").permitAll() // Ver imágenes: PÚBLICO
                         .requestMatchers("/ws-miculla/**").permitAll()
+                        .antMatchers("/ws-raw/**").permitAll()
                         .requestMatchers("/api/admin/**").authenticated() // Panel Admin: PRIVADO
                         .anyRequest().authenticated()
                 )
