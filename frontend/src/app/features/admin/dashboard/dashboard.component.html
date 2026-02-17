@@ -1,19 +1,81 @@
-<header class="top-bar">
-  <h1 class="page-title">Resumen General</h1>
-  <button class="btn-logout" [routerLink]="['/admin']">
-    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
-    Salir
-  </button>
-</header>
+<div class="dashboard-container">
+  <h1>Panel de Control</h1>
+  <p class="subtitle">Resumen en tiempo real del catálogo digital</p>
 
-<section class="stats-grid">
-  @for (stat of stats(); track stat.label) {
+  <!-- 1. TARJETAS DE ESTADÍSTICAS -->
+  <div class="stats-grid">
     <div class="stat-card">
-      <div class="stat-header">
-        <span class="stat-label">{{ stat.label }}</span>
-        <span class="stat-change" [class.positive]="stat.change.includes('+')">{{ stat.change }}</span>
+      <div class="icon-box blue">📦</div>
+      <div class="stat-info">
+        <span class="label">Total Piezas</span>
+        <span class="value">{{ data()?.totales?.piezas || 0 }}</span>
       </div>
-      <div class="stat-value">{{ stat.value }}</div>
     </div>
-  }
-</section>
+    <div class="stat-card">
+      <div class="icon-box purple">🏷️</div>
+      <div class="stat-info">
+        <span class="label">Categorías</span>
+        <span class="value">{{ data()?.totales?.categorias || 0 }}</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="icon-box green">👁️</div>
+      <div class="stat-info">
+        <span class="label">Publicadas</span>
+        <span class="value">{{ data()?.totales?.publicadas || 0 }}</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="icon-box orange">🔒</div>
+      <div class="stat-info">
+        <span class="label">Ocultas</span>
+        <span class="value">{{ data()?.totales?.ocultas || 0 }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. SECCIÓN DE GRÁFICOS -->
+  <div class="charts-grid">
+    
+    <!-- GRÁFICO A: Distribución por Categoría (Barras) -->
+    <div class="chart-card">
+      <h3>Piezas por Categoría</h3>
+      <div class="bar-chart">
+        @for (item of data()?.distribucion; track item.nombre) {
+          <div class="bar-group">
+            <div class="bar-header">
+              <span class="bar-label">{{ item.nombre }}</span>
+              <span class="bar-value-text">{{ item.cantidad }}</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" [style.width.%]="(item.cantidad / maxPiezas()) * 100"></div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- GRÁFICO B: Estado del Catálogo (Circular) -->
+    <div class="chart-card">
+      <h3>Visibilidad del Catálogo</h3>
+      <div class="pie-chart-wrapper">
+          <!-- Gráfico circular hecho con CSS Conic Gradient -->
+          <div class="pie-chart" [style.background]="getPieGradient()">
+            <div class="pie-hole"></div>
+          </div>
+          
+          <div class="legend">
+            <div class="legend-item">
+              <span class="dot pub"></span> 
+              Publicado ({{ getPercent('publicadas') }}%)
+            </div>
+            <div class="legend-item">
+              <span class="dot hid"></span> 
+              Oculto ({{ getPercent('ocultas') }}%)
+            </div>
+          </div>
+      </div>
+    </div>
+
+  </div>
+</div>
