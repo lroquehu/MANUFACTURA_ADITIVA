@@ -1,6 +1,6 @@
 import { Component, signal, inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { API_CONFIG } from '../../../core/services/api.config';
 
@@ -13,6 +13,7 @@ import { API_CONFIG } from '../../../core/services/api.config';
 })
 export class DashboardComponent implements OnInit {
   http = inject(HttpClient);
+  router = inject(Router);
   platformId = inject(PLATFORM_ID);
   data = signal<any>(null);
 
@@ -39,5 +40,13 @@ export class DashboardComponent implements OnInit {
     const total = (this.data()?.totales?.publicadas || 0) + (this.data()?.totales?.ocultas || 0);
     if (total === 0) return 0;
     return Math.round((this.data()?.totales[key] / total) * 100);
+  }
+
+  logout() {
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      this.router.navigate(['/admin']);
+    }
   }
 }
