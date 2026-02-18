@@ -55,6 +55,7 @@
   width: 1px;
   background: linear-gradient(to bottom, transparent, var(--border-color), transparent);
   z-index: 0;
+  display: block;
 }
 
 .nav-item {
@@ -67,14 +68,16 @@
   padding: 0;
   position: relative;
   z-index: 1;
+  --cat-color: var(--text-muted); /* Color por defecto si falla la carga */
+  transition: all 0.3s ease;
 }
 
 .dot-indicator {
   width: 15px;
   height: 15px;
   border-radius: 50%;
-  border: 2px solid var(--text-muted);
-  background: var(--bg-main); 
+  border: 2px solid var(--text-muted); /* Borde gris por defecto */
+  background: transparent; 
   transition: all 0.3s ease;
 }
 
@@ -87,19 +90,30 @@
   transition: all 0.3s ease;
 }
 
-.nav-item:hover .dot-indicator { border-color: var(--primary); }
-.nav-item:hover .nav-text { color: var(--text-main); }
+/* Efecto Hover: El punto y el texto toman el color de la categoría */
+.nav-item:hover .dot-indicator { 
+  border-color: var(--cat-color);
+  background: var(--cat-color);
+  box-shadow: 0 0 10px var(--cat-color); /* Pequeño brillo */
+}
 
+.nav-item:hover .nav-text { 
+  color: var(--cat-color);
+  opacity: 1;
+}
+
+/* Estado Activo: Brillo intenso y texto destacado */
 .nav-item.active .dot-indicator {
-  background: var(--primary);
-  border-color: var(--primary);
-  box-shadow: 0 0 15px var(--primary);
-  transform: scale(1.1);
+  background: var(--cat-color);
+  border-color: var(--cat-color);
+  box-shadow: 0 0 15px var(--cat-color); /* Brillo más fuerte */
+  transform: scale(1.2);
 }
 
 .nav-item.active .nav-text {
-  color: var(--text-main);
+  color: var(--cat-color); /* El texto activo también toma el color */
   font-weight: 700;
+  text-shadow: 0 0 20px rgba(0,0,0,0.5);
 }
 
 /* --- CONTENIDO DERECHA --- */
@@ -165,8 +179,10 @@
 /* --- GRID DE TARJETAS --- */
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 30px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-auto-rows: 260px; /* Altura base fija para las filas */
+  gap: 20px;
+  grid-auto-flow: dense; /* CLAVE: Rellena los huecos automáticamente */
 }
 
 .card {
@@ -180,17 +196,37 @@
   box-shadow: 0 4px 6px rgba(0,0,0,0.05);
   text-decoration: none; /* Al ser ahora un enlace <a> */
   cursor: pointer;
+  height: 100%; /* Para que llene la celda asignada por el grid */
 }
 
 .card:hover {
   transform: translateY(-5px);
   border-color: var(--border-hover);
   box-shadow: 0 10px 20px var(--shadow-card);
+  z-index: 5; /* Asegura que al crecer no quede tapada */
+}
+
+/* --- PATRÓN COLLAGE (Solo en pantallas medianas/grandes) --- */
+@media (min-width: 768px) {
+  /* El 1º de cada 8 elementos es GRANDE (2x2) */
+  .card:nth-child(8n + 1) {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+  /* El 5º elemento es ANCHO (2 columnas) */
+  .card:nth-child(8n + 5) {
+    grid-column: span 2;
+  }
+  /* El 7º elemento es ALTO (2 filas) */
+  .card:nth-child(8n + 7) {
+    grid-row: span 2;
+  }
 }
 
 .card-image-container {
   position: relative; /* Necesario para posicionar el overlay */
-  height: 250px; /* Un poco más alto para que luzca el modelo */
+  height: auto; /* Quitamos altura fija */
+  flex: 1; /* CLAVE: Crece para ocupar todo el espacio disponible en la tarjeta */
   padding: 0; /* Quitamos padding para que el modelo ocupe todo */
   background: radial-gradient(circle at center, var(--border-color), transparent);
   display: flex;

@@ -10,16 +10,18 @@
           <button 
             class="nav-item" 
             [class.active]="selectedCategory() === 'all'"
-            (click)="setCategory('all')">
+            (click)="setCategory('all')"
+            style="--cat-color: var(--text-main)"> <!-- Se adapta al tema (Blanco/Oscuro) -->
             <div class="dot-indicator"></div>
             <span class="nav-text">TODO</span>
           </button>
 
-          @for (cat of categories; track cat.id) {
+          @for (cat of categories(); track cat.id) {
             <button 
               class="nav-item" 
               [class.active]="selectedCategory() === cat.id"
-              (click)="setCategory(cat.id)">
+              (click)="setCategory(cat.id)"
+              [style.--cat-color]="cat.color"> <!-- Color dinámico desde la API -->
               <div class="dot-indicator"></div>
               <span class="nav-text">{{ cat.label }}</span>
             </button>

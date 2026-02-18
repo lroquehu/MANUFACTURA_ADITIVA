@@ -124,7 +124,17 @@ export const getPiezaById = async (req: Request, res: Response) => {
 export const getCategorias = async (req: Request, res: Response) => {
   try {
     const result = await pool.query('SELECT * FROM categorias ORDER BY id ASC');
-    return res.json(result.rows);
+    
+    // Asignamos los mismos colores que en el Home para consistencia visual
+    const colores = ['#fb923c', '#f472b6', '#818cf8', '#fbbf24', '#34d399'];
+    
+    const categoriasConEstilo = result.rows.map((cat, index) => ({
+      id: cat.id,
+      label: cat.nombre, // Normalizamos a 'label' para el frontend
+      color: colores[index % colores.length]
+    }));
+    
+    return res.json(categoriasConEstilo);
   } catch (error) {
     return res.status(500).json({ error: 'Error obteniendo categorías' });
   }

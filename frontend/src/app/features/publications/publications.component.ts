@@ -20,17 +20,11 @@ export class PublicationsComponent implements OnInit {
   publications = signal<any[]>([]); 
   searchTerm = signal('');
   selectedCategory = signal<string | number>('all'); 
-
-  // Idealmente, esto también se cargaría desde /api/public/categorias
-  categories = [
-    { id: 1, label: 'Artes y Arqueología' },
-    { id: 2, label: 'Textilería' },
-    { id: 3, label: 'Gastronomía' },
-    { id: 4, label: 'Joyería' }
-  ];
+  categories = signal<any[]>([]); // Ahora es una señal reactiva vacía al inicio
 
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
+      this.cargarCategorias(); // Cargamos las categorías primero
       this.cargarDatos();
       
       this.route.queryParams.subscribe(params => {
@@ -42,6 +36,14 @@ export class PublicationsComponent implements OnInit {
         }
       });
     }
+  }
+
+  cargarCategorias() {
+    this.http.get<any[]>(`${API_CONFIG.baseUrl}/categorias`)
+      .subscribe({
+        next: (data) => this.categories.set(data),
+        error: (err) => console.error('Error cargando categorías:', err)
+      });
   }
 
   cargarDatos() {
@@ -60,7 +62,7 @@ export class PublicationsComponent implements OnInit {
 
   getActiveLabel() {
     if (this.selectedCategory() === 'all') return 'Catálogo Completo';
-    const cat = this.categories.find(c => c.id === this.selectedCategory());
+    const cat = this.categories().find(c => c.id === this.selectedCategory());
     return cat ? cat.label : 'Colección';
   }
 
