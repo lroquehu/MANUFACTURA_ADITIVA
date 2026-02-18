@@ -1,8 +1,9 @@
-import { Component, inject, signal, OnInit, PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, inject, signal, OnInit, PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA, effect } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common'; 
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink, Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { API_CONFIG } from '../../core/services/api.config';
+import { IotService } from '../../core/services/iot.service';
 
 @Component({
   selector: 'app-piece-detail',
@@ -14,8 +15,10 @@ import { API_CONFIG } from '../../core/services/api.config';
 })
 export class PieceDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private http = inject(HttpClient);
   private platformId = inject(PLATFORM_ID); 
+  private iotService = inject(IotService);
   
   piece = signal<any>(null);
   selectedFile = signal<any>(null);
@@ -25,6 +28,17 @@ export class PieceDetailComponent implements OnInit {
   position = signal({ x: 0, y: 0 });
   isDragging = false;
   startMousePos = { x: 0, y: 0 };
+
+  constructor() {
+    // Efecto reactivo: Si tocan OTRA pieza física, navegamos a ella automáticamente
+    effect(() => {
+      const id = this.iotService.ultimoToque();
+      // Si hay un ID nuevo y es diferente al actual, navegamos
+      if (id && (!this.piece() || id !== this.piece().id)) {
+        this.router.navigate(['/pieza', id]);
+      }
+    });
+  }
 
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
@@ -87,5 +101,16 @@ export class PieceDetailComponent implements OnInit {
   downloadModel(url: string) {
     if (!url) return;
     window.open(url, '_blank');
+  }
+
+  controlarPieza(accion: string) {
+    if (!this.piece()) return;
+    
+    const payload = {
+      piezaId: this.piece().id,
+      accion: accion
+    };
+    
+    this.iotService.sendMessage(payload);
   }
 }

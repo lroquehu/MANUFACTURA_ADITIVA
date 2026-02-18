@@ -1,8 +1,9 @@
-import { Component, signal, computed, inject, OnInit, PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, signal, computed, inject, OnInit, PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA, effect } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { RouterLink, ActivatedRoute } from '@angular/router';
+import { RouterLink, ActivatedRoute, Router } from '@angular/router';
 import { API_CONFIG } from '../../core/services/api.config';
+import { IotService } from '../../core/services/iot.service';
 
 @Component({
   selector: 'app-publications',
@@ -16,14 +17,27 @@ export class PublicationsComponent implements OnInit {
   private http = inject(HttpClient);
   private platformId = inject(PLATFORM_ID);
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private iotService = inject(IotService);
   
   publications = signal<any[]>([]); 
   searchTerm = signal('');
   selectedCategory = signal<string | number>('all'); 
   categories = signal<any[]>([]); // Ahora es una señal reactiva vacía al inicio
 
+  constructor() {
+    // Reaccionamos automáticamente cuando se toca una pieza física
+    effect(() => {
+      const idPiezaTocada = this.iotService.ultimoToque();
+      if (idPiezaTocada) {
+        this.router.navigate(['/pieza', idPiezaTocada]);
+      }
+    });
+  }
+
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
+      this.iotService.connect(); // Iniciamos la escucha del WebSocket
       this.cargarCategorias(); // Cargamos las categorías primero
       this.cargarDatos();
       

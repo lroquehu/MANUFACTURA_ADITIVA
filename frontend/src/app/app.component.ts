@@ -1,9 +1,10 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { RouterOutlet, Router, NavigationEnd } from '@angular/router';
 import { NavbarComponent } from './shared/components/navbar.component';
 import { FooterComponent } from './shared/components/footer.component';
 import { filter } from 'rxjs/operators';
-import { CommonModule } from '@angular/common'; // Importante para el *ngIf
+import { CommonModule, isPlatformBrowser } from '@angular/common'; // Importante para el *ngIf
+import { IotService } from './core/services/iot.service';
 
 @Component({
   selector: 'app-root',
@@ -12,8 +13,10 @@ import { CommonModule } from '@angular/common'; // Importante para el *ngIf
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
-export class AppComponent {
+export class AppComponent implements OnInit {
   private router = inject(Router);
+  private iotService = inject(IotService);
+  private platformId = inject(PLATFORM_ID);
   isAdminRoute = false;
 
   constructor() {
@@ -23,5 +26,12 @@ export class AppComponent {
     ).subscribe((event: any) => {
       this.isAdminRoute = event.url.includes('/admin');
     });
+  }
+
+  ngOnInit() {
+    // Conectar al servicio IoT solo en el navegador
+    if (isPlatformBrowser(this.platformId)) {
+      this.iotService.connect();
+    }
   }
 }
