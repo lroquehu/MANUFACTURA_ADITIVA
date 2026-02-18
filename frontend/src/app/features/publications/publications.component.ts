@@ -1,4 +1,4 @@
-import { Component, signal, computed, inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { Component, signal, computed, inject, OnInit, PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink, ActivatedRoute } from '@angular/router';
@@ -8,6 +8,7 @@ import { API_CONFIG } from '../../core/services/api.config';
   selector: 'app-publications',
   standalone: true,
   imports: [CommonModule, RouterLink],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './publications.component.html',
   styleUrl: './publications.component.css'
 })
