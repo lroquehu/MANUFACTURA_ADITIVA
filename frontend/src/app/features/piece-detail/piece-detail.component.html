@@ -9,32 +9,60 @@
     <div class="split-layout">
         
         <div class="visual-panel">
-        
-        <model-viewer 
-            *ngIf="p.modelo_url"
-            [src]="p.modelo_url" 
-            alt="Modelo 3D"
-            auto-rotate
-            camera-controls
-            ar
-            shadow-intensity="1"
-            camera-orbit="45deg 55deg 2.5m"
-            field-of-view="30deg"
-            style="width: 100%; height: 100%; --poster-color: transparent;">
-            
-            <div slot="progress-bar" class="loading-bar"></div>
-        </model-viewer>
+            <div class="main-viewer">
+                @if (selectedFile(); as selected) {
+                    <model-viewer 
+                        *ngIf="selected.es_modelo"
+                        [src]="selected.ruta_archivo" 
+                        alt="Modelo 3D"
+                        auto-rotate
+                        camera-controls
+                        ar
+                        shadow-intensity="1"
+                        style="width: 100%; height: 100%;">
+                    </model-viewer>
 
-        <img 
-            *ngIf="!p.modelo_url"
-            [src]="p.imagen_url || 'assets/img/placeholder.jpg'" 
-            [alt]="p.nombre" 
-            class="main-image"
-            onError="this.src='assets/img/placeholder.jpg'">
+                    <div class="image-interaction-wrapper" 
+                         *ngIf="selected.es_imagen"
+                         (wheel)="onWheel($event)"
+                         (mousedown)="onMouseDown($event)"
+                         (mousemove)="onMouseMove($event)"
+                         (mouseup)="onMouseUp()"
+                         (mouseleave)="onMouseUp()"
+                         [style.cursor]="zoom() > 1 ? (isDragging ? 'grabbing' : 'grab') : 'zoom-in'">
+                        <img 
+                            [src]="selected.ruta_archivo" 
+                            [alt]="p.nombre" 
+                            class="main-image"
+                            [style.transform]="'translate(' + position().x + 'px, ' + position().y + 'px) scale(' + zoom() + ')'"
+                            onError="this.src='assets/img/placeholder.jpg'">
+                    </div>
+                } @else {
+                    <img src="assets/img/placeholder.jpg" class="main-image" alt="Sin vista previa">
+                }
+            </div>
+
+        <!-- Galería de Miniaturas -->
+        <div class="thumbnails-gallery" *ngIf="p.archivos && p.archivos.length > 0">
+            <div *ngFor="let file of p.archivos" 
+                 class="thumb-item" 
+                 [class.active]="selectedFile()?.id === file.id"
+                 (click)="selectFile(file)">
+                
+                <img *ngIf="file.es_imagen" 
+                     [src]="file.ruta_archivo" 
+                     alt="Miniatura"
+                     style="width: 100%; height: 100%; object-fit: cover;">
+                
+                <div *ngIf="file.es_modelo" class="thumb-3d-icon">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"></path></svg>
+                </div>
+            </div>
+        </div>
 
         <div class="viewer-badge">
             <span class="dot"></span>
-            {{ p.modelo_url ? 'Interactivo 3D' : 'Imagen Estática' }}
+            {{ selectedFile()?.es_modelo ? 'Interactivo 3D' : 'Imagen Estática' }}
         </div>
         </div>
 
@@ -68,7 +96,7 @@
         </div>
 
         <div class="actions">
-            <button class="btn-primary" (click)="downloadModel(p.modelo_url)">
+            <button class="btn-primary" (click)="downloadModel(selectedFile()?.es_modelo ? selectedFile()?.ruta_archivo : p.modelo_url)">
             <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
             Descargar Modelo 3D
             </button>
