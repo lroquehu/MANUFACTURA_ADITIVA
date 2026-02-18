@@ -16,12 +16,13 @@
   --primary-hover: #6366f1;
   
   --shadow-card: rgba(0, 0, 0, 0.5);
+  --shadow-card-idle: 0 4px 6px rgba(0, 0, 0, 0.2); /* Sombra base en modo oscuro */
   --backdrop-blur: blur(12px);
 }
 
 /* --- MODO CLARO (Se activa con la clase) --- */
 body.light-theme {
-  --bg-main: #f0f4f8; /* Gris muy claro, casi blanco */
+  --bg-main: #e2e8f0; /* Gris pizarra suave: Mucho mejor contraste con tarjetas blancas */
   --bg-card: #ffffff;
   --bg-nav: rgba(255, 255, 255, 0.85);
   --bg-input: rgba(0, 0, 0, 0.05);
@@ -30,13 +31,14 @@ body.light-theme {
   --text-muted: #64748b;
   --text-inverse: #ffffff;
   
-  --border-color: rgba(0, 0, 0, 0.1);
+  --border-color: rgba(0, 0, 0, 0.15); /* Borde un poco más oscuro para definir límites */
   --border-hover: rgba(129, 140, 248, 0.6);
   
   --primary: #4f46e5; /* Un indigo un poco más fuerte para contraste */
   --primary-hover: #4338ca;
   
-  --shadow-card: rgba(148, 163, 184, 0.2);
+  --shadow-card: rgba(0, 0, 0, 0.2); /* Sombra hover más marcada */
+  --shadow-card-idle: 0 4px 10px rgba(0, 0, 0, 0.08); /* Sombra suave pero visible para el modo claro */
 }
 
 /* Reset y Base */

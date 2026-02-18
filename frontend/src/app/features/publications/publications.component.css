@@ -193,7 +193,7 @@
   transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+  box-shadow: var(--shadow-card-idle); /* Sombra dinámica según el tema */
   text-decoration: none; /* Al ser ahora un enlace <a> */
   cursor: pointer;
   height: 100%; /* Para que llene la celda asignada por el grid */
