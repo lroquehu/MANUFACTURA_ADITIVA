@@ -10,16 +10,18 @@
           <button 
             class="nav-item" 
             [class.active]="selectedCategory() === 'all'"
-            (click)="setCategory('all')">
+            (click)="setCategory('all')"
+            style="--cat-color: var(--text-main)"> <!-- Se adapta al tema (Blanco/Oscuro) -->
             <div class="dot-indicator"></div>
             <span class="nav-text">TODO</span>
           </button>
 
-          @for (cat of categories; track cat.id) {
+          @for (cat of categories(); track cat.id) {
             <button 
               class="nav-item" 
               [class.active]="selectedCategory() === cat.id"
-              (click)="setCategory(cat.id)">
+              (click)="setCategory(cat.id)"
+              [style.--cat-color]="cat.color"> <!-- Color dinámico desde la API -->
               <div class="dot-indicator"></div>
               <span class="nav-text">{{ cat.label }}</span>
             </button>
@@ -47,28 +49,39 @@
 
       <div class="card-grid">
           @for (publication of filteredPublications(); track publication.id) {
-          <article class="card">
+          <a [routerLink]="['/pieza', publication.id]" class="card">
             <div class="card-image-container">
-              <img 
-                [src]="publication.imagen_url || 'assets/img/placeholder.jpg'" 
-                [alt]="publication.nombre"
-                loading="lazy"
-                onError="this.src='assets/img/placeholder.jpg'">
-            </div>
-            
-            <div class="card-badge">
-              {{ publication.modelo_url ? '✦ 3D' : 'Imagen' }}
+              @if (publication.modelo_url) {
+                <model-viewer 
+                  [src]="publication.modelo_url"
+                  poster="assets/img/placeholder.jpg"
+                  shadow-intensity="1"
+                  auto-rotate
+                  rotation-per-second="30deg"
+                  disable-zoom
+                  camera-controls="false"
+                  interaction-prompt="none"
+                  class="card-model">
+                </model-viewer>
+              } @else {
+                <img 
+                  [src]="publication.imagen_url || 'assets/img/placeholder.jpg'" 
+                  [alt]="publication.nombre"
+                  loading="lazy"
+                  onError="this.src='assets/img/placeholder.jpg'">
+              }
+
+              <!-- Nueva capa de vista previa al hacer hover -->
+              <div class="hover-overlay">
+                <p class="overlay-description">{{ publication.descripcion || 'Sin descripción disponible.' }}</p>
+                <span class="overlay-cta">Ver Detalles <i class="fas fa-arrow-right"></i></span>
+              </div>
             </div>
             
             <div class="card-content">
               <h3>{{ publication.nombre }}</h3>
-              <p class="description-preview">{{ publication.descripcion }}</p>
-              
-              <a [routerLink]="['/pieza', publication.id]" class="btn-details">
-                Ver Detalles
-              </a>
             </div>
-          </article>
+          </a>
         } @empty {
           <div class="no-results">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>

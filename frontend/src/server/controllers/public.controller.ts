@@ -64,14 +64,17 @@ export const getPiezas = async (req: Request, res: Response) => {
   try {
     const query = `
       SELECT p.id, p.categoria_id, p.nombre, p.descripcion, p.creado_en, p.estado,
-        (SELECT ruta_archivo FROM archivos_pieza WHERE pieza_id = p.id AND (tipo_archivo ILIKE 'image/%' OR ruta_archivo ILIKE '%.jpg' OR ruta_archivo ILIKE '%.png') LIMIT 1) as ruta_imagen_cruda
+        (SELECT ruta_archivo FROM archivos_pieza WHERE pieza_id = p.id AND (tipo_archivo ILIKE 'image/%' OR ruta_archivo ILIKE '%.jpg' OR ruta_archivo ILIKE '%.png') LIMIT 1) as ruta_imagen_cruda,
+        (SELECT ruta_archivo FROM archivos_pieza WHERE pieza_id = p.id AND (ruta_archivo ILIKE '%.glb' OR ruta_archivo ILIKE '%.gltf') LIMIT 1) as ruta_modelo_cruda
       FROM piezas p WHERE p.estado = 'PUBLICADO' ORDER BY p.id ASC
     `;
     const result = await pool.query(query);
     const piezasLimpias = result.rows.map(row => ({
       ...row,
       imagen_url: limpiarRuta(row.ruta_imagen_cruda),
-      ruta_imagen_cruda: undefined
+      modelo_url: limpiarRuta(row.ruta_modelo_cruda),
+      ruta_imagen_cruda: undefined,
+      ruta_modelo_cruda: undefined
     }));
     return res.json(piezasLimpias);
   } catch (error) {
@@ -121,7 +124,17 @@ export const getPiezaById = async (req: Request, res: Response) => {
 export const getCategorias = async (req: Request, res: Response) => {
   try {
     const result = await pool.query('SELECT * FROM categorias ORDER BY id ASC');
-    return res.json(result.rows);
+    
+    // Asignamos los mismos colores que en el Home para consistencia visual
+    const colores = ['#fb923c', '#f472b6', '#818cf8', '#fbbf24', '#34d399'];
+    
+    const categoriasConEstilo = result.rows.map((cat, index) => ({
+      id: cat.id,
+      label: cat.nombre, // Normalizamos a 'label' para el frontend
+      color: colores[index % colores.length]
+    }));
+    
+    return res.json(categoriasConEstilo);
   } catch (error) {
     return res.status(500).json({ error: 'Error obteniendo categorías' });
   }
