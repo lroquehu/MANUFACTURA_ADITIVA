@@ -41,6 +41,13 @@ export class PublicationsComponent implements OnInit {
       this.cargarCategorias(); // Cargamos las categorías primero
       this.cargarDatos();
       
+      // 1. Recuperar categoría de la sesión (para cuando vuelves de ver una pieza)
+      const savedCategory = sessionStorage.getItem('selectedCategory');
+      if (savedCategory) {
+        this.selectedCategory.set(savedCategory === 'all' ? 'all' : Number(savedCategory));
+      }
+
+      // 2. Si hay parámetro en URL, tiene prioridad (ej: enlace compartido)
       this.route.queryParams.subscribe(params => {
         if (params['q']) {
           const catId = Number(params['q']);
@@ -72,6 +79,17 @@ export class PublicationsComponent implements OnInit {
 
   setCategory(category: string | number) {
     this.selectedCategory.set(category);
+    
+    if (isPlatformBrowser(this.platformId)) {
+      // Guardar en sesión para persistencia
+      sessionStorage.setItem('selectedCategory', String(category));
+
+      // Actualizar URL para reflejar el estado (opcional, pero útil para el historial)
+      this.router.navigate([], {
+        queryParams: { q: category === 'all' ? null : category },
+        queryParamsHandling: 'merge'
+      });
+    }
   }
 
   getActiveLabel() {
