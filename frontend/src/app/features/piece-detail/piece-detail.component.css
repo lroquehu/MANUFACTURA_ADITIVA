@@ -352,3 +352,44 @@ model-viewer {
 @keyframes spin {
     to { transform: rotate(360deg); }
 }
+
+/* Flechas de Navegación */
+.nav-arrow {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 56px;
+    height: 56px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.nav-arrow:hover {
+    color: #fb923c;
+    border-color: #fb923c;
+    transform: translateY(-50%) scale(1.1);
+    box-shadow: 0 10px 25px rgba(251, 146, 60, 0.2);
+}
+
+.nav-arrow.prev { left: 2rem; }
+.nav-arrow.next { right: 2rem; }
+
+@media (max-width: 1024px) {
+    .nav-arrow {
+        width: 44px;
+        height: 44px;
+        background: var(--bg-main); /* Para que no tape contenido si se solapa */
+    }
+    .nav-arrow.prev { left: 0.5rem; }
+    .nav-arrow.next { right: 0.5rem; }
+}

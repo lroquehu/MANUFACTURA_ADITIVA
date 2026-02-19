@@ -6,6 +6,16 @@
     </a>
 
     @if (piece(); as p) {
+    
+    <!-- Flechas de Navegación -->
+    <a *ngIf="p.anterior_id" [routerLink]="['/pieza', p.anterior_id]" class="nav-arrow prev" title="Pieza anterior">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
+    </a>
+
+    <a *ngIf="p.siguiente_id" [routerLink]="['/pieza', p.siguiente_id]" class="nav-arrow next" title="Siguiente pieza">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
+    </a>
+
     <div class="split-layout">
         
         <div class="visual-panel">

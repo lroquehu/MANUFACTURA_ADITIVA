@@ -42,22 +42,27 @@ export class PieceDetailComponent implements OnInit {
 
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
-      const id = this.route.snapshot.paramMap.get('id');
-      if (id) {
-        this.http.get<any>(`${API_CONFIG.baseUrl}/piezas/${id}`)
-          .subscribe({
-            next: (data) => {
-              this.piece.set(data);
-              // Seleccionar el primer archivo por defecto (preferiblemente el modelo 3D si existe)
-              if (data.archivos && data.archivos.length > 0) {
-                const initial = data.archivos.find((a: any) => a.es_modelo) || data.archivos[0];
-                this.selectedFile.set(initial);
-              }
-            },
-            error: (err) => console.error('Error cargando pieza:', err)
-          });
-      }
+      // Suscribirse a los cambios de parámetros para recargar al navegar
+      this.route.paramMap.subscribe(params => {
+        const id = params.get('id');
+        if (id) {
+          this.loadPiece(id);
+        }
+      });
     }
+  }
+
+  loadPiece(id: string) {
+    this.http.get<any>(`${API_CONFIG.baseUrl}/piezas/${id}`).subscribe({
+      next: (data) => {
+        this.piece.set(data);
+        if (data.archivos && data.archivos.length > 0) {
+          const initial = data.archivos.find((a: any) => a.es_modelo) || data.archivos[0];
+          this.selectedFile.set(initial);
+        }
+      },
+      error: (err) => console.error('Error cargando pieza:', err)
+    });
   }
 
   selectFile(file: any) {
