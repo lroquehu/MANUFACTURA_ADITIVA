@@ -1,8 +1,9 @@
-import { Component, signal, computed, inject, OnInit, PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, signal, computed, inject, OnInit, PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA, effect } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { RouterLink, ActivatedRoute } from '@angular/router';
+import { RouterLink, ActivatedRoute, Router } from '@angular/router';
 import { API_CONFIG } from '../../core/services/api.config';
+import { IotService } from '../../core/services/iot.service';
 
 @Component({
   selector: 'app-publications',
@@ -16,17 +17,37 @@ export class PublicationsComponent implements OnInit {
   private http = inject(HttpClient);
   private platformId = inject(PLATFORM_ID);
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private iotService = inject(IotService);
   
   publications = signal<any[]>([]); 
   searchTerm = signal('');
   selectedCategory = signal<string | number>('all'); 
   categories = signal<any[]>([]); // Ahora es una señal reactiva vacía al inicio
 
+  constructor() {
+    // Reaccionamos automáticamente cuando se toca una pieza física
+    effect(() => {
+      const idPiezaTocada = this.iotService.ultimoToque();
+      if (idPiezaTocada) {
+        this.router.navigate(['/pieza', idPiezaTocada]);
+      }
+    });
+  }
+
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
+      this.iotService.connect(); // Iniciamos la escucha del WebSocket
       this.cargarCategorias(); // Cargamos las categorías primero
       this.cargarDatos();
       
+      // 1. Recuperar categoría de la sesión (para cuando vuelves de ver una pieza)
+      const savedCategory = sessionStorage.getItem('selectedCategory');
+      if (savedCategory) {
+        this.selectedCategory.set(savedCategory === 'all' ? 'all' : Number(savedCategory));
+      }
+
+      // 2. Si hay parámetro en URL, tiene prioridad (ej: enlace compartido)
       this.route.queryParams.subscribe(params => {
         if (params['q']) {
           const catId = Number(params['q']);
@@ -58,6 +79,17 @@ export class PublicationsComponent implements OnInit {
 
   setCategory(category: string | number) {
     this.selectedCategory.set(category);
+    
+    if (isPlatformBrowser(this.platformId)) {
+      // Guardar en sesión para persistencia
+      sessionStorage.setItem('selectedCategory', String(category));
+
+      // Actualizar URL para reflejar el estado (opcional, pero útil para el historial)
+      this.router.navigate([], {
+        queryParams: { q: category === 'all' ? null : category },
+        queryParamsHandling: 'merge'
+      });
+    }
   }
 
   getActiveLabel() {

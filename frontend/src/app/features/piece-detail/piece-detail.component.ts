@@ -1,8 +1,9 @@
-import { Component, inject, signal, OnInit, PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, inject, signal, OnInit, PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA, effect } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common'; 
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink, Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { API_CONFIG } from '../../core/services/api.config';
+import { IotService } from '../../core/services/iot.service';
 
 @Component({
   selector: 'app-piece-detail',
@@ -14,8 +15,10 @@ import { API_CONFIG } from '../../core/services/api.config';
 })
 export class PieceDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private http = inject(HttpClient);
   private platformId = inject(PLATFORM_ID); 
+  private iotService = inject(IotService);
   
   piece = signal<any>(null);
   selectedFile = signal<any>(null);
@@ -26,24 +29,40 @@ export class PieceDetailComponent implements OnInit {
   isDragging = false;
   startMousePos = { x: 0, y: 0 };
 
+  constructor() {
+    // Efecto reactivo: Si tocan OTRA pieza física, navegamos a ella automáticamente
+    effect(() => {
+      const id = this.iotService.ultimoToque();
+      // Si hay un ID nuevo y es diferente al actual, navegamos
+      if (id && (!this.piece() || id !== this.piece().id)) {
+        this.router.navigate(['/pieza', id]);
+      }
+    });
+  }
+
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
-      const id = this.route.snapshot.paramMap.get('id');
-      if (id) {
-        this.http.get<any>(`${API_CONFIG.baseUrl}/piezas/${id}`)
-          .subscribe({
-            next: (data) => {
-              this.piece.set(data);
-              // Seleccionar el primer archivo por defecto (preferiblemente el modelo 3D si existe)
-              if (data.archivos && data.archivos.length > 0) {
-                const initial = data.archivos.find((a: any) => a.es_modelo) || data.archivos[0];
-                this.selectedFile.set(initial);
-              }
-            },
-            error: (err) => console.error('Error cargando pieza:', err)
-          });
-      }
+      // Suscribirse a los cambios de parámetros para recargar al navegar
+      this.route.paramMap.subscribe(params => {
+        const id = params.get('id');
+        if (id) {
+          this.loadPiece(id);
+        }
+      });
     }
+  }
+
+  loadPiece(id: string) {
+    this.http.get<any>(`${API_CONFIG.baseUrl}/piezas/${id}`).subscribe({
+      next: (data) => {
+        this.piece.set(data);
+        if (data.archivos && data.archivos.length > 0) {
+          const initial = data.archivos.find((a: any) => a.es_modelo) || data.archivos[0];
+          this.selectedFile.set(initial);
+        }
+      },
+      error: (err) => console.error('Error cargando pieza:', err)
+    });
   }
 
   selectFile(file: any) {
@@ -87,5 +106,16 @@ export class PieceDetailComponent implements OnInit {
   downloadModel(url: string) {
     if (!url) return;
     window.open(url, '_blank');
+  }
+
+  controlarPieza(accion: string) {
+    if (!this.piece()) return;
+    
+    const payload = {
+      piezaId: this.piece().id,
+      accion: accion
+    };
+    
+    this.iotService.sendMessage(payload);
   }
 }

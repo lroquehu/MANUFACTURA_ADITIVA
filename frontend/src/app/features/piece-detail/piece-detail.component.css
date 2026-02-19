@@ -1,7 +1,8 @@
 .detail-container {
     width: 100%;
+    min-height: 100vh; /* Asegura que cubra toda la pantalla */
     background-color: var(--bg-main);
-    padding: 2rem 0;
+    padding: 4rem 0 2rem 0; /* Más espacio arriba para bajar la flecha */
     display: block; /* Cambiamos a block para evitar conflictos de flex con el footer global */
     overflow-x: hidden; /* Evita la línea negra vertical a la derecha */
     position: relative;
@@ -246,8 +247,16 @@ model-viewer {
     color: var(--text-main);
 }
 
+.actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
 .btn-primary {
-    width: 100%;
+    flex: 1; /* Ocupa el espacio disponible */
+    min-width: 200px;
     background: #fb923c;
     color: white;
     padding: 1.25rem;
@@ -257,7 +266,7 @@ model-viewer {
     font-size: 1.1rem;
     cursor: pointer;
     transition: all 0.2s;
-    margin-bottom: 1rem;
+    margin-bottom: 0;
     box-shadow: 0 10px 15px -3px rgba(251, 146, 60, 0.3);
     display: flex;
     align-items: center;
@@ -272,7 +281,7 @@ model-viewer {
 }
 
 .btn-outline {
-    width: 100%;
+    flex: 1;
     background: transparent;
     color: var(--text-main);
     padding: 1.25rem;
@@ -291,6 +300,29 @@ model-viewer {
 .btn-outline:hover {
     background: var(--bg-input);
     border-color: var(--border-hover);
+}
+
+/* Botón Minimalista para IoT */
+.btn-minimal {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-minimal:hover {
+    border-color: #fb923c;
+    color: #fb923c;
+    background: rgba(251, 146, 60, 0.1);
+    transform: translateY(-2px);
 }
 
 .loading-state {
@@ -319,4 +351,45 @@ model-viewer {
 
 @keyframes spin {
     to { transform: rotate(360deg); }
+}
+
+/* Flechas de Navegación */
+.nav-arrow {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 56px;
+    height: 56px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.nav-arrow:hover {
+    color: #fb923c;
+    border-color: #fb923c;
+    transform: translateY(-50%) scale(1.1);
+    box-shadow: 0 10px 25px rgba(251, 146, 60, 0.2);
+}
+
+.nav-arrow.prev { left: 2rem; }
+.nav-arrow.next { right: 2rem; }
+
+@media (max-width: 1024px) {
+    .nav-arrow {
+        width: 44px;
+        height: 44px;
+        background: var(--bg-main); /* Para que no tape contenido si se solapa */
+    }
+    .nav-arrow.prev { left: 0.5rem; }
+    .nav-arrow.next { right: 0.5rem; }
 }

@@ -6,6 +6,16 @@
     </a>
 
     @if (piece(); as p) {
+    
+    <!-- Flechas de Navegación -->
+    <a *ngIf="p.anterior_id" [routerLink]="['/pieza', p.anterior_id]" class="nav-arrow prev" title="Pieza anterior">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
+    </a>
+
+    <a *ngIf="p.siguiente_id" [routerLink]="['/pieza', p.siguiente_id]" class="nav-arrow next" title="Siguiente pieza">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
+    </a>
+
     <div class="split-layout">
         
         <div class="visual-panel">
@@ -99,6 +109,11 @@
             <button class="btn-primary" (click)="downloadModel(selectedFile()?.es_modelo ? selectedFile()?.ruta_archivo : p.modelo_url)">
             <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
             Descargar Modelo 3D
+            </button>
+
+            <!-- Botón de Control IoT Minimalista -->
+            <button class="btn-minimal" (click)="controlarPieza('PLAY_PAUSE')" title="Controlar Pieza (Play/Pause)">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" /></svg>
             </button>
             
             <button class="btn-outline">

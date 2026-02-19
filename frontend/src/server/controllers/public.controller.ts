@@ -107,12 +107,21 @@ export const getPiezaById = async (req: Request, res: Response) => {
     const archivoImagen = archivosProcesados.find(a => a.es_imagen);
     const archivoModelo = archivosProcesados.find(a => a.es_modelo);
 
+    // Obtener ID anterior y siguiente para navegación
+    const prevResult = await pool.query("SELECT id FROM piezas WHERE id < $1 AND estado = 'PUBLICADO' ORDER BY id DESC LIMIT 1", [id]);
+    const nextResult = await pool.query("SELECT id FROM piezas WHERE id > $1 AND estado = 'PUBLICADO' ORDER BY id ASC LIMIT 1", [id]);
+    
+    const prevId = prevResult.rows.length ? prevResult.rows[0].id : null;
+    const nextId = nextResult.rows.length ? nextResult.rows[0].id : null;
+
     const respuestaFinal = {
       ...pieza,
       imagen_url: archivoImagen?.ruta_archivo || null,
       modelo_url: archivoModelo?.ruta_archivo || null,
       archivos: archivosProcesados,
-      detalles_tecnicos: null 
+      detalles_tecnicos: null,
+      anterior_id: prevId,
+      siguiente_id: nextId
     };
     return res.json(respuestaFinal);
   } catch (error) {
