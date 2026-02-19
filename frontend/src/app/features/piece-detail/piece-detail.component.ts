@@ -30,6 +30,7 @@ export class PieceDetailComponent implements OnInit {
   zoom = signal(1);
   position = signal({ x: 0, y: 0 });
   isDragging = false;
+  private volumeTimer: any; // Timer para controlar el envío de datos
   startMousePos = { x: 0, y: 0 };
 
   constructor() {
@@ -230,8 +231,15 @@ export class PieceDetailComponent implements OnInit {
 
   onVolumeChange(event: Event) {
     const value = (event.target as HTMLInputElement).valueAsNumber;
-    this.volume.set(value);
-    this.controlarPieza('SET_VOLUME', value);
+    this.volume.set(value); // Actualiza la UI visualmente al instante
+
+    // Lógica "Debounce": Esperar a que el usuario deje de mover un poco
+    // Si el usuario sigue moviendo antes de 100ms, cancelamos el envío anterior
+    if (this.volumeTimer) clearTimeout(this.volumeTimer);
+
+    this.volumeTimer = setTimeout(() => {
+      this.controlarPieza('SET_VOLUME', value);
+    }, 100); // 100ms de espera es imperceptible para el humano pero salva al ESP32
   }
 
   controlarPieza(accion: string, valor?: number) {
