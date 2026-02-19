@@ -224,15 +224,14 @@ export const convertPieza = async (req: Request, res: Response) => {
     const outputFilename = `temp_${id}_${Date.now()}.${formatStr}`;
     const outputPath = path.join(os.tmpdir(), outputFilename); // Guardar en carpeta temporal del sistema (evita errores de permisos)
     
-    // CAMBIO: Usamos .gltf (Texto) en lugar de .glb.
-    // Esto fuerza a gltf-pipeline a reescribir y expandir todos los buffers, eliminando cualquier compresión compleja que confunda a Assimp.
-    const cleanGlbPath = path.join(os.tmpdir(), `clean_${id}_${Date.now()}.gltf`);
+    // CAMBIO: Usamos .glb de nuevo, pero procesado con @gltf-transform
+    // Esta herramienta es más potente para "sanitizar" archivos y hacerlos compatibles con Assimp
+    const cleanGlbPath = path.join(os.tmpdir(), `clean_${id}_${Date.now()}.glb`);
 
     // 3. Ejecutar conversión en dos pasos:
-    // Paso A: gltf-pipeline descomprime el GLB (quita Draco)
-    // Paso B: assimp convierte el GLB limpio a FBX/3MF
-    // Usamos 'npx' para ejecutar la librería localmente
-    const command = `npx gltf-pipeline -i "${inputPath}" -o "${cleanGlbPath}" && assimp export "${cleanGlbPath}" "${outputPath}"`;
+    // Paso A: @gltf-transform 'cp' lee el archivo, descomprime Draco y expande los accessors (repara el error 'Invalid accessor')
+    // Paso B: assimp convierte el archivo limpio
+    const command = `npx @gltf-transform/cli cp "${inputPath}" "${cleanGlbPath}" && assimp export "${cleanGlbPath}" "${outputPath}"`;
 
     exec(command, (error, stdout, stderr) => {
       // Limpieza del archivo intermedio (el limpio)
