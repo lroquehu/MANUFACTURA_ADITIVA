@@ -223,16 +223,22 @@ export const convertPieza = async (req: Request, res: Response) => {
 
     const outputFilename = `temp_${id}_${Date.now()}.${formatStr}`;
     const outputPath = path.join(os.tmpdir(), outputFilename); // Guardar en carpeta temporal del sistema (evita errores de permisos)
+    
+    // Archivo intermedio "limpio" (sin compresión Draco) para que Assimp pueda leerlo
+    const cleanGlbPath = path.join(os.tmpdir(), `clean_${id}_${Date.now()}.glb`);
 
-    // 3. Ejecutar conversión usando Assimp (Debe estar instalado en el VPS)
-    // Comando: assimp export entrada.glb salida.fbx
-    const command = `assimp export "${inputPath}" "${outputPath}"`;
+    // 3. Ejecutar conversión en dos pasos:
+    // Paso A: gltf-pipeline descomprime el GLB (quita Draco)
+    // Paso B: assimp convierte el GLB limpio a FBX/3MF
+    // Usamos 'npx' para ejecutar la librería localmente
+    const command = `npx gltf-pipeline -i "${inputPath}" -o "${cleanGlbPath}" && assimp export "${cleanGlbPath}" "${outputPath}"`;
 
     exec(command, (error, stdout, stderr) => {
+      // Limpieza del archivo intermedio (el limpio)
+      if (fs.existsSync(cleanGlbPath)) fs.unlinkSync(cleanGlbPath);
+
       if (error) {
         console.error(`Error Assimp: ${stderr} | STDOUT: ${stdout}`);
-        // Devolvemos el error real de Assimp para poder depurar (ej: "Export format not supported")
-        // A veces el error sale en stdout o solo en el mensaje del error
         res.status(500).json({ error: `Error del motor de conversión: ${stderr || stdout || error.message}` });
         return;
       }
