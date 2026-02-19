@@ -22,6 +22,8 @@ export class PieceDetailComponent implements OnInit {
   
   piece = signal<any>(null);
   selectedFile = signal<any>(null);
+  showDownloadMenu = signal(false);
+  isConverting = signal(false);
   
   // Estados para el zoom y movimiento de imagen
   zoom = signal(1);
@@ -103,9 +105,126 @@ export class PieceDetailComponent implements OnInit {
     this.isDragging = false;
   }
 
-  downloadModel(url: string) {
+  toggleDownloadMenu() {
+    this.showDownloadMenu.update(v => !v);
+  }
+
+  async downloadFormat(format: string) {
+    // Obtener la URL del modelo actual (prioriza selección, sino el default de la pieza)
+    const selected = this.selectedFile();
+    const url = (selected && selected.es_modelo) ? selected.ruta_archivo : this.piece()?.modelo_url;
+    
     if (!url) return;
-    window.open(url, '_blank');
+    
+    this.showDownloadMenu.set(false); // Cerrar menú
+    const filename = this.piece()?.nombre || 'modelo_3d';
+
+    // Formatos complejos: Procesamiento en Servidor (VPS)
+    if (['3mf', 'fbx'].includes(format)) {
+      this.isConverting.set(true);
+      
+      // Llamada al endpoint de conversión en el backend
+      this.http.get(`${API_CONFIG.baseUrl}/piezas/${this.piece().id}/convert/${format}`, { responseType: 'blob' })
+        .subscribe({
+          next: (blob) => {
+            const url = window.URL.createObjectURL(blob);
+            this.triggerDownload(url, `${filename}.${format}`);
+            window.URL.revokeObjectURL(url);
+            this.isConverting.set(false);
+          },
+          error: (err) => {
+            this.isConverting.set(false);
+            
+            // Si la respuesta es un Blob (error del servidor en endpoint de descarga), hay que leerlo como texto
+            if (err.error instanceof Blob) {
+              const reader = new FileReader();
+              reader.onload = (e: any) => {
+                try {
+                  const errorObj = JSON.parse(e.target.result);
+                  const msg = errorObj.error || 'Error desconocido en el servidor';
+                  alert(`No se pudo procesar la descarga: ${msg}`);
+                } catch {
+                  alert('Error crítico en el servidor al intentar convertir el archivo.');
+                }
+              };
+              reader.readAsText(err.error);
+            } else {
+              const msg = err.error?.error || 'Error desconocido en el servidor';
+              alert(`No se pudo procesar la descarga: ${msg}`);
+            }
+          }
+        });
+      return;
+    }
+
+    if (format === 'glb') {
+      this.triggerDownload(url, `${filename}.glb`);
+      return;
+    }
+
+    // Lógica de Conversión (Requiere 'three' instalado)
+    this.isConverting.set(true);
+
+    try {
+      // Importaciones dinámicas para no cargar Three.js hasta que sea necesario
+      const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
+      const { DRACOLoader } = await import('three/examples/jsm/loaders/DRACOLoader.js');
+      
+      const loader = new GLTFLoader();
+
+      // Configurar DRACOLoader para descomprimir modelos optimizados (común en web)
+      const dracoLoader = new DRACOLoader();
+      dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
+      loader.setDRACOLoader(dracoLoader);
+      
+      loader.load(url, async (gltf: any) => {
+        const scene = gltf.scene;
+        let blob: Blob | null = null;
+        let finalFilename = `${filename}.${format}`;
+
+        if (format === 'obj') {
+          const { OBJExporter } = await import('three/examples/jsm/exporters/OBJExporter.js');
+          const exporter = new OBJExporter();
+          const result = exporter.parse(scene);
+          blob = new Blob([result], { type: 'text/plain' });
+        } 
+        else if (format === 'stl') {
+          const { STLExporter } = await import('three/examples/jsm/exporters/STLExporter.js');
+          const exporter = new STLExporter();
+          const result = exporter.parse(scene, { binary: true });
+          blob = new Blob([result], { type: 'application/octet-stream' });
+        }
+
+        if (blob) {
+          const blobUrl = URL.createObjectURL(blob);
+          this.triggerDownload(blobUrl, finalFilename);
+          URL.revokeObjectURL(blobUrl);
+        }
+        
+        this.isConverting.set(false);
+        dracoLoader.dispose();
+      }, undefined, (error: any) => {
+        console.error('Error cargando GLB para conversión:', error);
+        this.isConverting.set(false);
+        dracoLoader.dispose();
+        alert('Error al procesar el archivo para conversión.');
+      });
+
+    } catch (error) {
+      console.error('Error importando módulos de Three.js:', error);
+      this.isConverting.set(false);
+      alert('Error: Faltan librerías de conversión (three). Contacte al administrador.');
+    }
+  }
+
+  triggerDownload(url: string, filename: string) {
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.target = '_blank';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   }
 
   controlarPieza(accion: string) {

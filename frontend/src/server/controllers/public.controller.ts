@@ -1,5 +1,8 @@
 import { Request, Response } from 'express';
 import { pool } from '../config/database';
+import { exec } from 'child_process';
+import fs from 'fs';
+import path from 'path';
 
 // Helper para limpiar rutas (VPS)
 function limpiarRuta(rutaSucia: string): string | null {
@@ -127,6 +130,125 @@ export const getPiezaById = async (req: Request, res: Response) => {
   } catch (error) {
     console.error('Error buscando pieza:', error);
     return res.status(500).json({ error: 'Error en el servidor' });
+  }
+};
+
+export const convertPieza = async (req: Request, res: Response) => {
+  const { id, format } = req.params;
+  const formatStr = format as string;
+  
+  // 1. Bloquear STEP explícitamente (Assimp no soporta Mesh -> CAD)
+  if (formatStr === 'step') {
+    res.status(400).json({ error: 'La conversión a STEP (CAD) no es posible desde un modelo de malla (GLB) automáticamente.' });
+    return;
+  }
+
+  // Validación de seguridad para evitar inyección de comandos
+  if (!['3mf', 'fbx'].includes(formatStr)) {
+    res.status(400).json({ error: 'Formato no soportado para conversión servidor' });
+    return;
+  }
+
+  try {
+    // 1. Buscar la ruta física del archivo GLB en la BD
+    const result = await pool.query("SELECT ruta_archivo FROM archivos_pieza WHERE pieza_id = $1 AND (ruta_archivo ILIKE '%.glb' OR ruta_archivo ILIKE '%.gltf') LIMIT 1", [id]);
+    
+    if (result.rows.length === 0) {
+      res.status(404).json({ error: 'Modelo original no encontrado' });
+      return;
+    }
+
+    // 2. Construir rutas de sistema de archivos
+    let dbPath = result.rows[0].ruta_archivo;
+    // LIMPIEZA CRÍTICA: Eliminar comillas si se guardaron por error en la BD
+    dbPath = dbPath.replace(/['"]/g, '').trim();
+    // Normalizar slashes (Windows -> Linux)
+    dbPath = dbPath.replace(/\\/g, '/');
+
+    // Si la ruta contiene 'uploads/', usamos solo la parte relativa para evitar rutas absolutas de Windows/Dev
+    const uploadIndex = dbPath.indexOf('uploads/');
+    if (uploadIndex !== -1) {
+      dbPath = dbPath.substring(uploadIndex);
+    } else if (dbPath.startsWith('/')) {
+      dbPath = dbPath.substring(1);
+    }
+
+    // LÓGICA DE RESOLUCIÓN DE RUTAS (LOCAL vs VPS)
+    // 1. Intentar resolver respecto al directorio de trabajo actual (Local)
+    let inputPath = path.resolve(process.cwd(), dbPath); 
+    
+    // 1.1. FIX LOCAL: Si estamos corriendo desde 'frontend', buscar en el padre '../uploads'
+    // Esto es necesario porque en local el CWD es 'frontend', pero uploads está fuera.
+    if (!fs.existsSync(inputPath)) {
+       const localParentPath = path.resolve(process.cwd(), '..', dbPath);
+       if (fs.existsSync(localParentPath)) {
+         inputPath = localParentPath;
+       }
+    }
+
+    // 2. Si no existe, intentar con la ruta absoluta del VPS proporcionada (/var/www/mafoe/uploads/models)
+    if (!fs.existsSync(inputPath)) {
+        // Intento 2: Ruta compuesta (Base VPS + Ruta DB)
+        let vpsPath = path.join('/var/www/mafoe', dbPath);
+        if (fs.existsSync(vpsPath)) {
+            inputPath = vpsPath;
+        } else {
+            // Intento 3: Búsqueda directa por nombre de archivo en la carpeta de modelos (INFALIBLE)
+            // Esto soluciona casos donde la DB tiene rutas antiguas o diferentes a la estructura actual
+            const filename = path.basename(dbPath);
+            const directPath = path.join('/var/www/mafoe/uploads/models', filename);
+            if (fs.existsSync(directPath)) {
+                inputPath = directPath;
+            }
+        }
+    }
+
+    if (!fs.existsSync(inputPath)) {
+      const filename = path.basename(dbPath);
+      
+      // DIAGNÓSTICO: Listar contenido real de la carpeta para ver por qué falla
+      const debugDir = '/var/www/mafoe/uploads/models';
+      let dirContent = 'No se pudo leer el directorio (¿Permisos?)';
+      try {
+        if (fs.existsSync(debugDir)) {
+            dirContent = fs.readdirSync(debugDir).join(', ');
+        }
+      } catch (e: any) { dirContent = e.message; }
+
+      console.error(`[Error Conversión] Archivo NO encontrado.\nBuscado en: ${inputPath}\nIntento Local (..): ${path.resolve(process.cwd(), '..', dbPath)}\nContenido real de ${debugDir}: [${dirContent}]`);
+      res.status(404).json({ error: 'Archivo físico no encontrado en el servidor' });
+      return;
+    }
+
+    const outputFilename = `temp_${id}_${Date.now()}.${formatStr}`;
+    const outputPath = path.join(path.dirname(inputPath), outputFilename); // Guardar temporalmente junto al original
+
+    // 3. Ejecutar conversión usando Assimp (Debe estar instalado en el VPS)
+    // Comando: assimp export entrada.glb salida.fbx
+    const command = `assimp export "${inputPath}" "${outputPath}"`;
+
+    exec(command, (error, stdout, stderr) => {
+      if (error) {
+        console.error(`Error Assimp: ${stderr}`);
+        // Devolvemos el error real de Assimp para poder depurar (ej: "Export format not supported")
+        res.status(500).json({ error: `Error del motor de conversión: ${stderr || error.message}` });
+        return;
+      }
+
+      if (!fs.existsSync(outputPath)) {
+        res.status(500).json({ error: 'El motor de conversión finalizó pero no generó el archivo de salida (posible incompatibilidad de formato).' });
+        return;
+      }
+
+      // 4. Enviar archivo y borrar el temporal
+      res.download(outputPath, outputFilename, (err) => {
+        if (fs.existsSync(outputPath)) fs.unlinkSync(outputPath); // Limpieza
+      });
+    });
+
+  } catch (error) {
+    console.error('Error interno conversión:', error);
+    res.status(500).json({ error: 'Error interno del servidor' });
   }
 };
 
