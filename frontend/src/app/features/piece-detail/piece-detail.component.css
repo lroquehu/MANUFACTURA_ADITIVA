@@ -254,9 +254,14 @@ model-viewer {
     flex-wrap: wrap;
 }
 
-.btn-primary {
-    flex: 1; /* Ocupa el espacio disponible */
+.download-group {
+    position: relative;
+    flex: 1;
     min-width: 200px;
+}
+
+.btn-primary {
+    width: 100%;
     background: #fb923c;
     color: white;
     padding: 1.25rem;
@@ -270,7 +275,14 @@ model-viewer {
     box-shadow: 0 10px 15px -3px rgba(251, 146, 60, 0.3);
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between; /* Separa texto y flecha */
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+}
+
+.btn-content {
+    display: flex;
+    align-items: center;
     gap: 0.75rem;
 }
 
@@ -278,6 +290,82 @@ model-viewer {
     background: #f97316;
     transform: translateY(-2px);
     box-shadow: 0 20px 25px -5px rgba(251, 146, 60, 0.4);
+}
+
+.btn-primary:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+.chevron {
+    transition: transform 0.2s ease;
+}
+
+.chevron.rotated {
+    transform: rotate(180deg);
+}
+
+/* Dropdown Menu */
+.dropdown-menu {
+    position: absolute;
+    bottom: 110%; /* Aparece arriba del botón */
+    left: 0;
+    width: 100%;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 0.5rem;
+    box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    z-index: 50;
+    animation: slideUp 0.2s cubic-bezier(0.2, 0, 0.2, 1);
+    transform-origin: bottom center;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(10px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.8rem 1rem;
+    background: transparent;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    width: 100%;
+}
+
+.dropdown-item:hover {
+    background: var(--bg-input);
+}
+
+.dropdown-item .ext {
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: var(--text-main);
+}
+
+.dropdown-item .desc {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.spinner-small {
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
 }
 
 .btn-outline {
