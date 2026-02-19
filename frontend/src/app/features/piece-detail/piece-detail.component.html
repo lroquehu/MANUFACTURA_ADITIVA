@@ -148,9 +148,17 @@
                 }
             </div>
 
-            <!-- Botón de Control IoT Minimalista -->
-            <button class="btn-minimal" (click)="controlarPieza('PLAY_PAUSE')" title="Controlar Pieza (Play/Pause)">
-            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" /></svg>
+            <!-- Controles IoT (Volumen y Play) -->
+            <button class="btn-minimal" (click)="controlarPieza('VOL_DOWN')" title="Bajar Volumen (-)">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            </button>
+
+            <button class="btn-minimal" (click)="controlarPieza('PLAY_PAUSE')" title="Reproducir / Pausar">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" /></svg>
+            </button>
+
+            <button class="btn-minimal" (click)="controlarPieza('VOL_UP')" title="Subir Volumen (+)">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             </button>
             
             <button class="btn-outline">
