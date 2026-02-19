@@ -7,7 +7,7 @@ import { authGuard } from './core/guards/auth.guard';
 
 // ADMIN IMPORTS
 import { AdminLayoutComponent } from './features/admin/layout/admin-layout.component';
-import { DashboardComponent } from './features/admin/dashboard/dashboard.component';
+import { AdminDashboardComponent } from './features/admin/dashboard/admin-dashboard.component';
 import { AdminPiecesComponent } from './features/admin/pieces/admin-pieces.component';
 import { AdminCategoriesComponent } from './features/admin/categories/admin-categories.component';
 
@@ -24,7 +24,7 @@ export const routes: Routes = [
     component: AdminLayoutComponent, // Este componente tiene la Sidebar y el <router-outlet>
     canActivate: [authGuard],
     children: [
-      { path: 'dashboard', component: DashboardComponent }, // Se carga DENTRO del layout
+      { path: 'dashboard', component: AdminDashboardComponent }, // Se carga DENTRO del layout
       { path: 'piezas', component: AdminPiecesComponent },  // Se carga DENTRO del layout
       { path: 'categorias', component: AdminCategoriesComponent },
     ]
