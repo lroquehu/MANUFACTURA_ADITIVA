@@ -224,8 +224,9 @@ export const convertPieza = async (req: Request, res: Response) => {
     const outputFilename = `temp_${id}_${Date.now()}.${formatStr}`;
     const outputPath = path.join(os.tmpdir(), outputFilename); // Guardar en carpeta temporal del sistema (evita errores de permisos)
     
-    // Archivo intermedio "limpio" (sin compresión Draco) para que Assimp pueda leerlo
-    const cleanGlbPath = path.join(os.tmpdir(), `clean_${id}_${Date.now()}.glb`);
+    // CAMBIO: Usamos .gltf (Texto) en lugar de .glb.
+    // Esto fuerza a gltf-pipeline a reescribir y expandir todos los buffers, eliminando cualquier compresión compleja que confunda a Assimp.
+    const cleanGlbPath = path.join(os.tmpdir(), `clean_${id}_${Date.now()}.gltf`);
 
     // 3. Ejecutar conversión en dos pasos:
     // Paso A: gltf-pipeline descomprime el GLB (quita Draco)
