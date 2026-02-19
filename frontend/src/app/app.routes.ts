@@ -9,6 +9,7 @@ import { authGuard } from './core/guards/auth.guard';
 import { AdminLayoutComponent } from './features/admin/layout/admin-layout.component';
 import { DashboardComponent } from './features/admin/dashboard/dashboard.component';
 import { AdminPiecesComponent } from './features/admin/pieces/admin-pieces.component';
+import { AdminCategoriesComponent } from './features/admin/categories/admin-categories.component';
 
 export const routes: Routes = [
   // RUTAS PÚBLICAS
@@ -25,7 +26,7 @@ export const routes: Routes = [
     children: [
       { path: 'dashboard', component: DashboardComponent }, // Se carga DENTRO del layout
       { path: 'piezas', component: AdminPiecesComponent },  // Se carga DENTRO del layout
-      // { path: 'categorias', component: CategoriesComponent }, // Futuro
+      { path: 'categorias', component: AdminCategoriesComponent },
     ]
   }
 ];

@@ -284,3 +284,53 @@ export const getDashboardStats = async (req: Request, res: Response) => {
     res.status(500).json({ error: 'Error al obtener estadísticas' });
   }
 };
+
+// 8. CRUD CATEGORÍAS
+export const getAdminCategorias = async (req: Request, res: Response) => {
+  try {
+    const result = await pool.query('SELECT * FROM categorias ORDER BY id ASC');
+    return res.json(result.rows);
+  } catch (error) {
+    return res.status(500).json({ error: 'Error al obtener categorías' });
+  }
+};
+
+export const createCategoria = async (req: Request, res: Response) => {
+  const { nombre, descripcion } = req.body;
+  try {
+    const result = await pool.query(
+      'INSERT INTO categorias (nombre, descripcion) VALUES ($1, $2) RETURNING *',
+      [nombre, descripcion]
+    );
+    return res.status(201).json(result.rows[0]);
+  } catch (error) {
+    return res.status(500).json({ error: 'Error al crear categoría' });
+  }
+};
+
+export const updateCategoria = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const { nombre, descripcion } = req.body;
+  try {
+    const result = await pool.query(
+      'UPDATE categorias SET nombre = $1, descripcion = $2 WHERE id = $3 RETURNING *',
+      [nombre, descripcion, id]
+    );
+    if (result.rowCount === 0) return res.status(404).json({ error: 'Categoría no encontrada' });
+    return res.json(result.rows[0]);
+  } catch (error) {
+    return res.status(500).json({ error: 'Error al actualizar categoría' });
+  }
+};
+
+export const deleteCategoria = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  try {
+    // Nota: Si hay FK constraints, esto fallará si hay piezas asociadas
+    const result = await pool.query('DELETE FROM categorias WHERE id = $1', [id]);
+    if (result.rowCount === 0) return res.status(404).json({ error: 'Categoría no encontrada' });
+    return res.json({ message: 'Categoría eliminada' });
+  } catch (error) {
+    return res.status(500).json({ error: 'Error al eliminar categoría (puede tener piezas asociadas)' });
+  }
+};

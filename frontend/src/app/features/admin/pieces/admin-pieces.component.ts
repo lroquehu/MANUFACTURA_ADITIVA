@@ -20,12 +20,7 @@ export class AdminPiecesComponent implements OnInit {
   isSubmitting = false;
   editingId: number | null = null; // ID de la pieza que se está editando
 
-  categorias = [
-    { id: 1, label: 'Artes y Arqueología' },
-    { id: 2, label: 'Textilería' },
-    { id: 3, label: 'Gastronomía' },
-    { id: 4, label: 'Joyería' }
-  ];
+  categorias = signal<any[]>([]);
 
   newPiece = {
     nombre: '',
@@ -40,6 +35,7 @@ export class AdminPiecesComponent implements OnInit {
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
       this.loadPiezas();
+      this.loadCategorias();
     }
   }
 
@@ -47,6 +43,14 @@ export class AdminPiecesComponent implements OnInit {
     // USAR CONFIGURACIÓN RELATIVA
     this.http.get<any[]>(`${API_CONFIG.adminUrl}/piezas`)
       .subscribe(data => this.piezas.set(data));
+  }
+
+  loadCategorias() {
+    this.http.get<any[]>(`${API_CONFIG.adminUrl}/categorias`)
+      .subscribe({
+        next: (data) => this.categorias.set(data),
+        error: (err) => console.error('Error cargando categorías:', err)
+      });
   }
 
   openModal(pieza: any | null) { 

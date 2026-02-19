@@ -2,7 +2,7 @@ import { Router } from 'express';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
-import { getAdminPiezas, createPieza, updatePieza, deletePieza, login, generarHashAuxiliar, getDashboardStats } from '../controllers/admin.controller';
+import { getAdminPiezas, createPieza, updatePieza, deletePieza, login, generarHashAuxiliar, getDashboardStats, getAdminCategorias, createCategoria, updateCategoria, deleteCategoria } from '../controllers/admin.controller';
 
 const router = Router();
 
@@ -62,6 +62,12 @@ router.put('/piezas/:id', upload.fields([
 ]), updatePieza);
 
 router.delete('/piezas/:id', deletePieza);
+
+// --- RUTAS DE CATEGORÍAS ---
+router.get('/categorias', getAdminCategorias);
+router.post('/categorias', createCategoria);
+router.put('/categorias/:id', updateCategoria);
+router.delete('/categorias/:id', deleteCategoria);
 
 // 2. Autenticación
 router.post('/login', login);
