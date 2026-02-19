@@ -78,7 +78,7 @@
             <label>Categoría</label>
             <select [(ngModel)]="newPiece.categoria_id" name="categoria_id" required>
             <option [ngValue]="null" disabled>Selecciona una categoría</option>
-            <option *ngFor="let cat of categorias" [ngValue]="cat.id">{{ cat.label }}</option>
+            <option *ngFor="let cat of categorias()" [ngValue]="cat.id">{{ cat.nombre }}</option>
             </select>
         </div>
 
