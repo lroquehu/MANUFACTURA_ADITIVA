@@ -24,6 +24,7 @@ export class PieceDetailComponent implements OnInit {
   selectedFile = signal<any>(null);
   showDownloadMenu = signal(false);
   isConverting = signal(false);
+  volume = signal(15); // Volumen inicial (0-30)
   
   // Estados para el zoom y movimiento de imagen
   zoom = signal(1);
@@ -227,13 +228,24 @@ export class PieceDetailComponent implements OnInit {
     document.body.removeChild(link);
   }
 
-  controlarPieza(accion: string) {
+  onVolumeChange(event: Event) {
+    const value = (event.target as HTMLInputElement).valueAsNumber;
+    this.volume.set(value);
+    this.controlarPieza('SET_VOLUME', value);
+  }
+
+  controlarPieza(accion: string, valor?: number) {
     if (!this.piece()) return;
     
-    const payload = {
+    const payload: any = {
       piezaId: this.piece().id,
       accion: accion
     };
+
+    // Si hay un valor (ej: volumen 0-100), lo agregamos al mensaje
+    if (valor !== undefined) {
+      payload.valor = valor;
+    }
     
     this.iotService.sendMessage(payload);
   }
