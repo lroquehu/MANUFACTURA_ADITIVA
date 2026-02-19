@@ -16,7 +16,7 @@ export class IotService {
     if (!isPlatformBrowser(this.platformId)) return;
 
     // Conexión directa a la IP y puerto que confirmaste que funcionan
-    const wsUrl = 'ws://161.132.4.211:8080/ws-raw';
+    const wsUrl = 'wss://sv-nxl3qqrnhdueldczgte4.cloud.elastika.pe/ws-raw';
 
     console.log('🔌 Intentando conectar IoT a:', wsUrl);
     this.socket = new WebSocket(wsUrl);
