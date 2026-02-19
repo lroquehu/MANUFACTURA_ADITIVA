@@ -238,8 +238,16 @@ export const convertPieza = async (req: Request, res: Response) => {
       if (fs.existsSync(cleanGlbPath)) fs.unlinkSync(cleanGlbPath);
 
       if (error) {
-        console.error(`Error Assimp: ${stderr} | STDOUT: ${stdout}`);
-        res.status(500).json({ error: `Error del motor de conversión: ${stderr || stdout || error.message}` });
+        const errorMsg = stderr || stdout || error.message;
+        console.error(`Error Conversión: ${errorMsg}`);
+
+        // Detectar error específico de CPU antigua (Sharp)
+        if (errorMsg.includes('Unsupported CPU') || errorMsg.includes('sharp')) {
+            res.status(500).json({ error: 'Error de compatibilidad en VPS: Tu CPU requiere una versión anterior de Sharp. Ejecuta "npm install sharp@0.32.6" en el servidor.' });
+            return;
+        }
+
+        res.status(500).json({ error: `Error del motor de conversión: ${errorMsg}` });
         return;
       }
 
