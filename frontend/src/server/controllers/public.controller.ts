@@ -3,6 +3,7 @@ import { pool } from '../config/database';
 import { exec } from 'child_process';
 import fs from 'fs';
 import path from 'path';
+import os from 'os';
 
 // Helper para limpiar rutas (VPS)
 function limpiarRuta(rutaSucia: string): string | null {
@@ -221,7 +222,7 @@ export const convertPieza = async (req: Request, res: Response) => {
     }
 
     const outputFilename = `temp_${id}_${Date.now()}.${formatStr}`;
-    const outputPath = path.join(path.dirname(inputPath), outputFilename); // Guardar temporalmente junto al original
+    const outputPath = path.join(os.tmpdir(), outputFilename); // Guardar en carpeta temporal del sistema (evita errores de permisos)
 
     // 3. Ejecutar conversión usando Assimp (Debe estar instalado en el VPS)
     // Comando: assimp export entrada.glb salida.fbx
@@ -229,9 +230,10 @@ export const convertPieza = async (req: Request, res: Response) => {
 
     exec(command, (error, stdout, stderr) => {
       if (error) {
-        console.error(`Error Assimp: ${stderr}`);
+        console.error(`Error Assimp: ${stderr} | STDOUT: ${stdout}`);
         // Devolvemos el error real de Assimp para poder depurar (ej: "Export format not supported")
-        res.status(500).json({ error: `Error del motor de conversión: ${stderr || error.message}` });
+        // A veces el error sale en stdout o solo en el mensaje del error
+        res.status(500).json({ error: `Error del motor de conversión: ${stderr || stdout || error.message}` });
         return;
       }
 
