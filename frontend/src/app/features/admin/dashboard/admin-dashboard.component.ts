@@ -5,13 +5,13 @@ import { HttpClient } from '@angular/common/http';
 import { API_CONFIG } from '../../../core/services/api.config';
 
 @Component({
-  selector: 'app-dashboard',
+  selector: 'app-admin-dashboard',
   standalone: true,
   imports: [CommonModule],
-  templateUrl: './dashboard.component.html',
-  styleUrl: './dashboard.component.css'
+  templateUrl: './admin-dashboard.component.html',
+  styleUrl: './admin-dashboard.component.css'
 })
-export class DashboardComponent implements OnInit {
+export class AdminDashboardComponent implements OnInit {
   http = inject(HttpClient);
   router = inject(Router);
   platformId = inject(PLATFORM_ID);
