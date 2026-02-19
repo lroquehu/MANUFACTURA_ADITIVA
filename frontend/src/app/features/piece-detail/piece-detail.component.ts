@@ -24,11 +24,13 @@ export class PieceDetailComponent implements OnInit {
   selectedFile = signal<any>(null);
   showDownloadMenu = signal(false);
   isConverting = signal(false);
+  volume = signal(15); // Volumen inicial (0-30)
   
   // Estados para el zoom y movimiento de imagen
   zoom = signal(1);
   position = signal({ x: 0, y: 0 });
   isDragging = false;
+  private volumeTimer: any; // Timer para controlar el envío de datos
   startMousePos = { x: 0, y: 0 };
 
   constructor() {
@@ -227,13 +229,31 @@ export class PieceDetailComponent implements OnInit {
     document.body.removeChild(link);
   }
 
-  controlarPieza(accion: string) {
+  onVolumeChange(event: Event) {
+    const value = (event.target as HTMLInputElement).valueAsNumber;
+    this.volume.set(value); // Actualiza la UI visualmente al instante
+
+    // Lógica "Debounce": Esperar a que el usuario deje de mover un poco
+    // Si el usuario sigue moviendo antes de 100ms, cancelamos el envío anterior
+    if (this.volumeTimer) clearTimeout(this.volumeTimer);
+
+    this.volumeTimer = setTimeout(() => {
+      this.controlarPieza('SET_VOLUME', value);
+    }, 100); // 100ms de espera es imperceptible para el humano pero salva al ESP32
+  }
+
+  controlarPieza(accion: string, valor?: number) {
     if (!this.piece()) return;
     
-    const payload = {
+    const payload: any = {
       piezaId: this.piece().id,
       accion: accion
     };
+
+    // Si hay un valor (ej: volumen 0-100), lo agregamos al mensaje
+    if (valor !== undefined) {
+      payload.valor = valor;
+    }
     
     this.iotService.sendMessage(payload);
   }

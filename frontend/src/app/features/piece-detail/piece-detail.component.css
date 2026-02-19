@@ -369,7 +369,9 @@ model-viewer {
 }
 
 .btn-outline {
-    flex: 1;
+    width: 100%;
+    flex: 1 1 100%; /* Fuerza salto de línea ocupando todo el ancho */
+    margin-top: 0.5rem; /* Separación visual del bloque superior */
     background: transparent;
     color: var(--text-main);
     padding: 1.25rem;
@@ -388,6 +390,62 @@ model-viewer {
 .btn-outline:hover {
     background: var(--bg-input);
     border-color: var(--border-hover);
+}
+
+/* Controles IoT Unificados */
+.iot-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    padding: 0.5rem;
+    border-radius: 16px;
+    height: 56px; /* Misma altura que los botones */
+    box-sizing: border-box;
+}
+
+.iot-controls .btn-minimal {
+    border: none;
+    background: transparent;
+    height: 100%;
+    width: 40px;
+}
+
+.volume-slider-group {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-right: 1rem;
+    border-left: 1px solid var(--border-color);
+    padding-left: 1rem;
+}
+
+.vol-icon {
+    color: var(--text-muted);
+}
+
+.volume-range {
+    -webkit-appearance: none;
+    width: 100px;
+    height: 4px;
+    background: var(--bg-input);
+    border-radius: 2px;
+    outline: none;
+}
+
+.volume-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fb923c;
+    cursor: pointer;
+    transition: transform 0.1s;
+}
+
+.volume-range::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
 }
 
 /* Botón Minimalista para IoT */
