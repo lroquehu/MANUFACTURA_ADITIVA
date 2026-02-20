@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit, PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA, effect } from '@angular/core';
+import { Component, inject, signal, OnInit, PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA, effect, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common'; 
 import { ActivatedRoute, RouterLink, Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -20,6 +20,8 @@ export class PieceDetailComponent implements OnInit {
   private platformId = inject(PLATFORM_ID); 
   private iotService = inject(IotService);
   
+  @ViewChild('modelViewer') modelViewer?: ElementRef;
+
   piece = signal<any>(null);
   selectedFile = signal<any>(null);
   showDownloadMenu = signal(false);
@@ -178,6 +180,19 @@ export class PieceDetailComponent implements OnInit {
       console.error('Error importando módulos de Three.js:', error);
       this.isConverting.set(false);
       alert('Error: Faltan librerías de conversión (three). Contacte al administrador.');
+    }
+  }
+
+  activarAR() {
+    const viewer = this.modelViewer?.nativeElement as any;
+    
+    if (viewer && viewer.canActivateAR) {
+      // Intenta activar el modo AR nativo (Android/iOS)
+      viewer.activateAR();
+    } else {
+      // Fallback para PC o si no se detecta soporte
+      // Aquí podrías mostrar un modal con un QR en el futuro
+      alert('Para ver en Realidad Aumentada, abre esta página en tu celular o tablet.');
     }
   }
 
