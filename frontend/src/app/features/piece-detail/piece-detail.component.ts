@@ -220,6 +220,15 @@ export class PieceDetailComponent implements OnInit {
     }
   }
 
+  // Método para capturar errores de carga del modelo (útil para diagnóstico)
+  onModelError(event: any) {
+    console.error('Error en model-viewer:', event);
+    // Solo mostramos alerta si es un error crítico de carga
+    if (event.detail && event.detail.type === 'loadfailure') {
+      alert('Error cargando el modelo 3D. Verifica tu conexión o el archivo.');
+    }
+  }
+
   triggerDownload(url: string, filename: string) {
     const link = document.createElement('a');
     link.href = url;
