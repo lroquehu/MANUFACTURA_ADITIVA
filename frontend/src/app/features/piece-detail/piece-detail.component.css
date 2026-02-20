@@ -322,6 +322,9 @@ model-viewer {
     z-index: 50;
     animation: slideUp 0.2s cubic-bezier(0.2, 0, 0.2, 1);
     transform-origin: bottom center;
+    /* Fix para modo oscuro: efecto cristal para evitar que se mezcle con el fondo */
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
 }
 
 @keyframes slideUp {
@@ -538,4 +541,61 @@ model-viewer {
     }
     .nav-arrow.prev { left: 0.5rem; }
     .nav-arrow.next { right: 0.5rem; }
+}
+
+/* --- OPTIMIZACIÓN MÓVIL (RESPONSIVE) --- */
+@media (max-width: 768px) {
+    .detail-container {
+        /* Aumentamos el padding superior para que el contenido no choque con el navbar del celular */
+        padding-top: calc(10px + 1rem); /* Navbar (90px) + 1rem de aire exacto */
+    }
+
+    .back-link {
+        margin-bottom: 1rem; /* Reducimos a 1rem para que sea IGUAL al espacio de arriba */
+        padding: 0 1rem;
+    }
+
+    .title {
+        font-size: 2rem; /* Reducimos el tamaño del título para evitar saltos de línea excesivos */
+        line-height: 1.2;
+    }
+
+    .split-layout {
+        gap: 2rem;
+        padding: 0 1rem;
+    }
+
+    .main-viewer {
+        /* Ajustamos la proporción para que no ocupe toda la pantalla verticalmente */
+        aspect-ratio: 4/3; 
+    }
+
+    .actions {
+        /* Apilamos los botones verticalmente para que sean fáciles de tocar */
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
+    }
+
+    .download-group, 
+    .iot-controls, 
+    .btn-outline {
+        width: 100%;
+        min-width: 0;
+        margin-top: 0;
+    }
+
+    .iot-controls {
+        justify-content: space-between;
+    }
+
+    .volume-slider-group {
+        flex: 1;
+        justify-content: flex-end;
+    }
+
+    .volume-range {
+        width: 100%;
+        max-width: 120px;
+    }
 }
