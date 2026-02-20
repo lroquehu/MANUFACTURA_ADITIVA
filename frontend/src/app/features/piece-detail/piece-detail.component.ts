@@ -196,14 +196,20 @@ export class PieceDetailComponent implements OnInit {
       }
     }
 
-    if (viewer && viewer.canActivateAR) {
-      viewer.activateAR();
-    } else {
-      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+    if (viewer) {
+      // CAMBIO: En móviles forzamos la activación ignorando 'canActivateAR'.
+      // Esto soluciona el bloqueo cuando se usa HTTP o IPs locales.
       if (isMobile) {
-        alert('Tu dispositivo parece no ser compatible con la Realidad Aumentada de este modelo. Intenta usar Chrome (Android) o Safari (iOS).');
+        viewer.activateAR();
       } else {
-        alert('Para ver en Realidad Aumentada, abre esta página en tu celular o tablet.');
+        // En PC mantenemos la validación para mostrar el mensaje de ayuda
+        if (viewer.canActivateAR) {
+          viewer.activateAR();
+        } else {
+          alert('Para ver en Realidad Aumentada, abre esta página en tu celular o tablet.');
+        }
       }
     }
   }
