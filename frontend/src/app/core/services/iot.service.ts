@@ -33,7 +33,7 @@ export class IotService {
         
         // FIX: Ignoramos el comando TOUCH_RAW para evitar redirecciones constantes por spam del sensor
         // Verificamos tanto 'accion' como 'tipo' ya que el ESP envía 'tipo'
-        if (data.accion === 'TOUCH_RAW' || data.tipo === 'TOUCH_RAW') return;
+        if (data.tipo === 'TOUCH' || data.tipo === 'TOUCH_RAW') return;
 
         if (data && data.piezaId) {
           const id = Number(data.piezaId);
