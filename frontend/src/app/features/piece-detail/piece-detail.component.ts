@@ -186,36 +186,32 @@ export class PieceDetailComponent implements OnInit {
   activarAR() {
     const viewer = this.modelViewer?.nativeElement as any;
     
-    // 1. Si el usuario está viendo una imagen, cambiamos al modelo PERO no forzamos AR inmediatamente
-    // porque perderíamos el "gesto del usuario" (click) necesario para abrir la cámara.
     if (!viewer) {
       const modelo = this.piece()?.archivos?.find((a: any) => a.es_modelo);
       if (modelo) {
         this.selectFile(modelo);
-        // No usamos setTimeout para activarAR() porque los navegadores bloquean la cámara si no es inmediato.
-        // En su lugar, informamos al usuario.
         alert('Vista 3D cargada. Por favor, presiona el botón de "Realidad Aumentada" nuevamente.');
         return;
       }
     }
 
-    // 2. Validación de HTTPS (Requerido para WebXR)
     if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
-      alert('Nota: La Realidad Aumentada requiere una conexión segura (HTTPS) o localhost para activar la cámara.');
+      alert('Nota: La Realidad Aumentada requiere una conexión segura (HTTPS) para activar la cámara.');
+      return; // Detenemos la ejecución si no es seguro
     }
 
     if (viewer) {
-      // Intentamos activar AR
+      // Usamos la propiedad nativa de model-viewer para saber si el cel es compatible
       if (viewer.canActivateAR) {
         try {
           viewer.activateAR();
         } catch (error) {
           console.error('Error al activar AR:', error);
-          alert('No se pudo iniciar la cámara. Asegúrate de que tu dispositivo sea compatible con WebXR.');
+          alert('No se pudo iniciar la cámara. Verifica que el navegador tenga permisos.');
         }
       } else {
-        // Fallback para dispositivos que no reportan soporte directo pero podrían tenerlo
-        viewer.activateAR();
+        // El celular no es compatible. Mostramos un mensaje amable y no forzamos el error.
+        alert('¡Ups! Parece que tu dispositivo actual no es compatible con la Realidad Aumentada. 😔\n\nPero no te preocupes, puedes seguir explorando la pieza en 3D directamente aquí en la pantalla.');
       }
     }
   }
