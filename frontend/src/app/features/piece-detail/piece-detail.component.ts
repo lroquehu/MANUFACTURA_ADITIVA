@@ -186,13 +186,25 @@ export class PieceDetailComponent implements OnInit {
   activarAR() {
     const viewer = this.modelViewer?.nativeElement as any;
     
+    // Si el usuario está viendo una imagen, cambiamos al modelo primero
+    if (!viewer) {
+      const modelo = this.piece()?.archivos?.find((a: any) => a.es_modelo);
+      if (modelo) {
+        this.selectFile(modelo);
+        setTimeout(() => this.activarAR(), 100); // Reintentar tras renderizar
+        return;
+      }
+    }
+
     if (viewer && viewer.canActivateAR) {
-      // Intenta activar el modo AR nativo (Android/iOS)
       viewer.activateAR();
     } else {
-      // Fallback para PC o si no se detecta soporte
-      // Aquí podrías mostrar un modal con un QR en el futuro
-      alert('Para ver en Realidad Aumentada, abre esta página en tu celular o tablet.');
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isMobile) {
+        alert('Tu dispositivo parece no ser compatible con la Realidad Aumentada de este modelo. Intenta usar Chrome (Android) o Safari (iOS).');
+      } else {
+        alert('Para ver en Realidad Aumentada, abre esta página en tu celular o tablet.');
+      }
     }
   }
 
