@@ -5,6 +5,7 @@
   color: var(--text-main);
   font-family: 'Inter', system-ui, sans-serif;
   transition: background-color 0.3s;
+  overflow-x: hidden; /* CLAVE: Evita que la pantalla se mueva a los lados revelando el fondo negro */
 }
 
 /* LAYOUT DE DOS COLUMNAS */
@@ -13,12 +14,13 @@
   min-height: 100vh;
   max-width: 1600px;
   margin: 0 auto;
+  padding-top: 4rem; /* Igual que piece-detail (aprox 64px) para reducir el aire */
 }
 
 /* --- SIDEBAR IZQUIERDA --- */
 .sidebar {
   width: 280px;
-  padding: 40px 0 40px 40px;
+  padding: 20px 0 20px 40px; /* Reducido: Acerca las categorías al navbar */
   border-right: 1px solid var(--border-color);
   flex-shrink: 0;
   display: flex;
@@ -26,7 +28,7 @@
 
 .sidebar-sticky {
   position: sticky;
-  top: 100px;
+  top: 80px; /* Se pega exactamente al borde del navbar de escritorio */
   height: fit-content;
   width: 100%;
 }
@@ -306,7 +308,7 @@
 .card:hover img { transform: scale(1.1); }
 
 .card-content {
-  padding: 15px 20px;
+  padding: 10px 15px; /* Reducido: Menos espacio alrededor del nombre */
   display: flex;
   flex-direction: column;
   align-items: center; /* Centrar el título */
@@ -341,25 +343,108 @@
 
 /* RESPONSIVE */
 @media (max-width: 900px) {
-  .layout-container { flex-direction: column; }
-  .sidebar { 
-    width: 100%; 
-    border-right: none; 
-    border-bottom: 1px solid var(--border-color);
-    padding: 20px;
-    overflow-x: auto;
+  .layout-container { 
+    flex-direction: column;
+    width: 100%;
+    box-sizing: border-box;
+    padding-top: calc(10px + 1rem); /* Mantenemos igual que piece-detail móvil */
   }
-  .sidebar-sticky { position: static; }
+  
+  /* Sidebar transformado en Barra de Navegación Superior (Sticky) */
+  .sidebar {
+    width: 100%;
+    box-sizing: border-box; /* Evita que el padding (15px) sume al ancho y cause desborde */
+    border-right: none;
+    border-bottom: 1px solid var(--border-color);
+    padding: 6px 15px; /* Móvil: Barra de categorías más delgada y pegada arriba */
+    overflow-x: auto;
+    position: sticky;
+    top: 90px; /* Se pega justo debajo del Navbar móvil (que mide 90px) */
+    z-index: 90;
+    background: var(--bg-main); /* Fondo sólido para que no se mezcle al hacer scroll */
+    /* Efecto cristal opcional si tu navegador lo soporta */
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    scrollbar-width: none; /* Ocultar scrollbar en Firefox */
+  }
+  
+  .sidebar::-webkit-scrollbar { display: none; } /* Ocultar scrollbar en Chrome/Safari */
+
+  .sidebar-sticky { position: static; width: 100%; }
+  .sidebar-title { display: none; } /* Ocultamos el título para ganar espacio */
   .nav-line { display: none; }
-  .category-nav { flex-direction: row; gap: 15px; min-width: max-content; }
+  
+  .category-nav { 
+    flex-direction: row; 
+    gap: 10px; 
+    min-width: max-content; /* Permite que los elementos se desborden horizontalmente */
+    padding-right: 20px; /* Espacio al final del scroll */
+  }
+
+  /* Estilo de "Cápsula" (Pill) para los botones */
   .nav-item { 
     background: var(--bg-input);
-    padding: 8px 15px;
-    border-radius: 20px;
+    padding: 8px 16px;
+    border-radius: 100px;
+    border: 1px solid var(--border-color);
+    flex-shrink: 0; /* Evita que se aplasten */
   }
-  .nav-item.active { background: var(--primary); }
+
+  /* Estado Activo en Móvil: Fondo de color y texto blanco */
+  .nav-item.active { 
+    background: var(--cat-color); 
+    border-color: var(--cat-color);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    transform: scale(1.05);
+  }
+  
+  .nav-item.active .nav-text {
+    color: #ffffff;
+    font-weight: 700;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  }
+
   .dot-indicator { display: none; }
-  .main-content { padding: 30px 20px; }
-  .content-header { flex-direction: column; align-items: flex-start; gap: 20px; }
+  
+  .main-content { padding: 20px 15px; }
+  
+  .content-header { 
+    flex-direction: column; 
+    align-items: stretch; 
+    gap: 15px; 
+    margin-bottom: 25px;
+  }
+  
+  .header-text h1 { font-size: 2rem; }
   .search-wrapper { width: 100%; }
+
+  /* Grid optimizado: 2 columnas en lugar de 1 gigante */
+  .card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+    grid-auto-rows: auto; /* Altura flexible */
+  }
+
+  .card {
+    min-height: 220px;
+  }
+
+  .card-image-container {
+    height: 140px; /* Altura controlada para la imagen */
+    flex: none;
+  }
+
+  .card-content { padding: 8px; } /* Móvil: Nombre más compacto */
+  .card h3 { font-size: 0.95rem; line-height: 1.3; }
+
+  /* Desactivar overlay en móvil para que no estorbe */
+  .hover-overlay { display: none; }
+  
+  /* Resetear estilos de collage para móvil */
+  .card:nth-child(8n + 1),
+  .card:nth-child(8n + 5),
+  .card:nth-child(8n + 7) {
+    grid-column: auto;
+    grid-row: auto;
+  }
 }
