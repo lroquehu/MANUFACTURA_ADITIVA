@@ -186,30 +186,36 @@ export class PieceDetailComponent implements OnInit {
   activarAR() {
     const viewer = this.modelViewer?.nativeElement as any;
     
-    // Si el usuario está viendo una imagen, cambiamos al modelo primero
+    // 1. Si el usuario está viendo una imagen, cambiamos al modelo PERO no forzamos AR inmediatamente
+    // porque perderíamos el "gesto del usuario" (click) necesario para abrir la cámara.
     if (!viewer) {
       const modelo = this.piece()?.archivos?.find((a: any) => a.es_modelo);
       if (modelo) {
         this.selectFile(modelo);
-        setTimeout(() => this.activarAR(), 100); // Reintentar tras renderizar
+        // No usamos setTimeout para activarAR() porque los navegadores bloquean la cámara si no es inmediato.
+        // En su lugar, informamos al usuario.
+        alert('Vista 3D cargada. Por favor, presiona el botón de "Realidad Aumentada" nuevamente.');
         return;
       }
     }
 
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    // 2. Validación de HTTPS (Requerido para WebXR)
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+      alert('Nota: La Realidad Aumentada requiere una conexión segura (HTTPS) o localhost para activar la cámara.');
+    }
 
     if (viewer) {
-      // CAMBIO: En móviles forzamos la activación ignorando 'canActivateAR'.
-      // Esto soluciona el bloqueo cuando se usa HTTP o IPs locales.
-      if (isMobile) {
-        viewer.activateAR();
-      } else {
-        // En PC mantenemos la validación para mostrar el mensaje de ayuda
-        if (viewer.canActivateAR) {
+      // Intentamos activar AR
+      if (viewer.canActivateAR) {
+        try {
           viewer.activateAR();
-        } else {
-          alert('Para ver en Realidad Aumentada, abre esta página en tu celular o tablet.');
+        } catch (error) {
+          console.error('Error al activar AR:', error);
+          alert('No se pudo iniciar la cámara. Asegúrate de que tu dispositivo sea compatible con WebXR.');
         }
+      } else {
+        // Fallback para dispositivos que no reportan soporte directo pero podrían tenerlo
+        viewer.activateAR();
       }
     }
   }
