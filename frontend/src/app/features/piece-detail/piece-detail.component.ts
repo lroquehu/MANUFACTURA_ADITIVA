@@ -121,44 +121,6 @@ export class PieceDetailComponent implements OnInit {
     this.showDownloadMenu.set(false); // Cerrar menú
     const filename = this.piece()?.nombre || 'modelo_3d';
 
-    // Formatos complejos: Procesamiento en Servidor (VPS)
-    if (['3mf', 'fbx'].includes(format)) {
-      this.isConverting.set(true);
-      
-      // Llamada al endpoint de conversión en el backend
-      this.http.get(`${API_CONFIG.baseUrl}/piezas/${this.piece().id}/convert/${format}`, { responseType: 'blob' })
-        .subscribe({
-          next: (blob) => {
-            const url = window.URL.createObjectURL(blob);
-            this.triggerDownload(url, `${filename}.${format}`);
-            window.URL.revokeObjectURL(url);
-            this.isConverting.set(false);
-          },
-          error: (err) => {
-            this.isConverting.set(false);
-            
-            // Si la respuesta es un Blob (error del servidor en endpoint de descarga), hay que leerlo como texto
-            if (err.error instanceof Blob) {
-              const reader = new FileReader();
-              reader.onload = (e: any) => {
-                try {
-                  const errorObj = JSON.parse(e.target.result);
-                  const msg = errorObj.error || 'Error desconocido en el servidor';
-                  alert(`No se pudo procesar la descarga: ${msg}`);
-                } catch {
-                  alert('Error crítico en el servidor al intentar convertir el archivo.');
-                }
-              };
-              reader.readAsText(err.error);
-            } else {
-              const msg = err.error?.error || 'Error desconocido en el servidor';
-              alert(`No se pudo procesar la descarga: ${msg}`);
-            }
-          }
-        });
-      return;
-    }
-
     if (format === 'glb') {
       this.triggerDownload(url, `${filename}.glb`);
       return;
