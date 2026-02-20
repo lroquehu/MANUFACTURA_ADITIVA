@@ -127,6 +127,20 @@ import { RouterLink } from '@angular/router';
       font-size: 0.9rem;
       margin: 0;
     }
+
+    /* --- OPTIMIZACIÓN MÓVIL --- */
+    @media (max-width: 768px) {
+      .main-footer {
+        padding-top: 30px; /* Menos espacio arriba */
+      }
+      .footer-content {
+        text-align: center; /* Centrar todo el contenido */
+        gap: 30px;
+      }
+      .footer-contact li {
+        justify-content: center; /* Centrar los iconos con el texto */
+      }
+    }
   `]
 })
 export class FooterComponent {}

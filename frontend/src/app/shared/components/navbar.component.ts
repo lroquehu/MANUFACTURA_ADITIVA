@@ -125,6 +125,28 @@ import { isPlatformBrowser, CommonModule } from '@angular/common';
     }
     
     .admin-btn { border-left: none; }
+
+    /* --- OPTIMIZACIÓN MÓVIL --- */
+    @media (max-width: 768px) {
+      .navbar {
+        height: 90px; /* Aumentamos altura para que el fondo blanco baje más */
+        padding: 0;
+      }
+      .brand {
+        font-size: 1.3rem; /* Un poco más grande */
+      }
+      .nav-icons {
+        padding: 6px 12px; /* Un poco más grande */
+        gap: 5px; /* Un poco más de espacio */
+      }
+      .icon-link, .icon-btn {
+        padding: 6px; /* Área de clic cómoda */
+      }
+      .w-6, .h-6 {
+        width: 22px; /* Iconos un poco más grandes */
+        height: 22px;
+      }
+    }
   `]
 })
 export class NavbarComponent implements OnInit {
