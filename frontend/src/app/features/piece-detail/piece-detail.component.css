@@ -322,6 +322,9 @@ model-viewer {
     z-index: 50;
     animation: slideUp 0.2s cubic-bezier(0.2, 0, 0.2, 1);
     transform-origin: bottom center;
+    /* Fix para modo oscuro: efecto cristal para evitar que se mezcle con el fondo */
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
 }
 
 @keyframes slideUp {
