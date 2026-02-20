@@ -546,8 +546,7 @@ model-viewer {
 /* --- OPTIMIZACIÓN MÓVIL (RESPONSIVE) --- */
 @media (max-width: 768px) {
     .detail-container {
-        /* Aumentamos el padding superior para que el contenido no choque con el navbar del celular */
-        padding-top: calc(10px + 1rem); /* Navbar (90px) + 1rem de aire exacto */
+        padding-top: calc(10px + 1rem);
     }
 
     .back-link {
