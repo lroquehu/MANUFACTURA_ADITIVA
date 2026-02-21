@@ -101,7 +101,7 @@
 }
 
 .timeline-item:hover { opacity: 0.8; }
-.timeline-item.active { opacity: 1; transform: translateX(10px); }
+.timeline-item.active { opacity: 1; transform: none; } /* Eliminamos el desplazamiento */
 
 .dot-wrapper {
     position: relative;
@@ -144,7 +144,8 @@
 .timeline-item.active .category-btn {
     border-color: var(--accent-color);
     background: var(--bg-input); 
-    font-weight: 700;
+    /* Usamos text-shadow para simular negrita sin cambiar el ancho del texto y evitar saltos */
+    text-shadow: 0 0 1px currentColor;
 }
 
 /* --- VISUAL --- */
