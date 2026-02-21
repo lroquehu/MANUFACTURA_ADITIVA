@@ -14,7 +14,7 @@
   min-height: 100vh;
   max-width: 1600px;
   margin: 0 auto;
-  padding-top: 4rem; /* Igual que piece-detail (aprox 64px) para reducir el aire */
+  padding-top: 0; /* Igual que piece-detail (aprox 64px) para reducir el aire */
 }
 
 /* --- SIDEBAR IZQUIERDA --- */
@@ -347,7 +347,7 @@
     flex-direction: column;
     width: 100%;
     box-sizing: border-box;
-    padding-top: calc(10px + 1rem); /* Mantenemos igual que piece-detail móvil */
+    padding-top: 10px; /* Reducimos el espacio superior en móvil */
   }
   
   /* Sidebar transformado en Barra de Navegación Superior (Sticky) */
@@ -359,7 +359,7 @@
     padding: 6px 15px; /* Móvil: Barra de categorías más delgada y pegada arriba */
     overflow-x: auto;
     position: sticky;
-    top: 90px; /* Se pega justo debajo del Navbar móvil (que mide 90px) */
+    top: 20px; /* Ajustamos la altura sticky para reducir la brecha */
     z-index: 90;
     background: var(--bg-main); /* Fondo sólido para que no se mezcle al hacer scroll */
     /* Efecto cristal opcional si tu navegador lo soporta */
