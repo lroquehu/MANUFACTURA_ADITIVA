@@ -64,7 +64,7 @@
             <td class="actions-col">
                 <div class="actions">
                 <button class="btn-icon edit" (click)="openModal(pieza)" title="Editar">✏️</button>
-                <button class="btn-icon danger" (click)="deletePieza(pieza.id)" title="Eliminar">🗑️</button>
+                <button class="btn-icon danger" (click)="openDeleteModal(pieza.id)" title="Eliminar">🗑️</button>
                 </div>
             </td>
             </tr>
@@ -156,5 +156,22 @@
         </div>
         </form>
     </div>
+    </div>
+
+    <!-- MODAL DE CONFIRMACIÓN DE ELIMINACIÓN -->
+    <div class="modal-backdrop" *ngIf="showDeleteModal" (click)="closeDeleteModal()">
+        <div class="modal-content delete-modal" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h2>Confirmar Eliminación</h2>
+                <button class="close-btn" (click)="closeDeleteModal()">✕</button>
+            </div>
+            <p>¿Estás seguro de que deseas eliminar esta pieza?</p>
+            <p class="warning-text">⚠️ Esta acción es irreversible y eliminará todos los archivos asociados.</p>
+            
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" (click)="closeDeleteModal()">Cancelar</button>
+                <button type="button" class="btn-danger" (click)="confirmDelete()">Eliminar</button>
+            </div>
+        </div>
     </div>
 </div>

@@ -19,6 +19,8 @@ export class AdminCategoriesComponent implements OnInit {
   showModal = false;
   isSubmitting = false;
   editingId: number | null = null;
+  showDeleteModal = false;
+  categoryToDeleteId: number | null = null;
 
   newCategory = {
     nombre: '',
@@ -103,13 +105,29 @@ export class AdminCategoriesComponent implements OnInit {
     this.newCategory = { nombre: '', descripcion: '' };
   }
 
-  deleteCategoria(id: number) {
-    if (!confirm('¿Borrar categoría? Las piezas asociadas podrían quedar sin clasificación.')) return;
-    
-    this.http.delete(`${API_CONFIG.adminUrl}/categorias/${id}`)
-      .subscribe({
-        next: () => this.loadCategorias(),
-        error: (err) => alert('Error al eliminar.')
-      });
+  openDeleteModal(id: number) {
+    this.categoryToDeleteId = id;
+    this.showDeleteModal = true;
+  }
+
+  closeDeleteModal() {
+    this.showDeleteModal = false;
+    this.categoryToDeleteId = null;
+  }
+
+  confirmDelete() {
+    if (this.categoryToDeleteId) {
+      this.http.delete(`${API_CONFIG.adminUrl}/categorias/${this.categoryToDeleteId}`)
+        .subscribe({
+          next: () => {
+            this.loadCategorias();
+            this.closeDeleteModal();
+          },
+          error: (err) => {
+            alert('Error al eliminar.');
+            this.closeDeleteModal();
+          }
+        });
+    }
   }
 }

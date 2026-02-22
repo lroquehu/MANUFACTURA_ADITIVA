@@ -54,6 +54,8 @@ export class AdminPiecesComponent implements OnInit {
   showModal = false;
   isSubmitting = false;
   editingId: number | null = null; // ID de la pieza que se está editando
+  showDeleteModal = false;
+  pieceToDeleteId: number | null = null;
 
   categorias = signal<any[]>([]);
 
@@ -169,11 +171,30 @@ export class AdminPiecesComponent implements OnInit {
     this.selectedModel = null;
   }
 
-  deletePieza(id: number) {
-    if (!confirm('¿Borrar pieza?')) return;
-    
-    // USAR CONFIGURACIÓN RELATIVA
-    this.http.delete(`${API_CONFIG.adminUrl}/piezas/${id}`)
-      .subscribe(() => this.loadPiezas());
+  openDeleteModal(id: number) {
+    this.pieceToDeleteId = id;
+    this.showDeleteModal = true;
+  }
+
+  closeDeleteModal() {
+    this.showDeleteModal = false;
+    this.pieceToDeleteId = null;
+  }
+
+  confirmDelete() {
+    if (this.pieceToDeleteId) {
+      this.http.delete(`${API_CONFIG.adminUrl}/piezas/${this.pieceToDeleteId}`)
+        .subscribe({
+          next: () => {
+            this.loadPiezas();
+            this.closeDeleteModal();
+          },
+          error: (err) => {
+            console.error(err);
+            alert('Error al eliminar la pieza.');
+            this.closeDeleteModal();
+          }
+        });
+    }
   }
 }

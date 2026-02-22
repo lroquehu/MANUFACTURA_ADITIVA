@@ -108,6 +108,15 @@ input[type="file"] { color: var(--text-muted); font-size: 0.9rem; }
 .btn-secondary { background: transparent; color: var(--text-muted); border: 1px solid var(--border-color); padding: 10px 20px; border-radius: 8px; cursor: pointer; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
+.btn-danger {
+    background: #ef4444; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: background 0.2s;
+}
+.btn-danger:hover { background: #dc2626; }
+
+.warning-text {
+    color: #f59e0b; font-size: 0.9rem; margin-top: 10px; background: rgba(245, 158, 11, 0.1); padding: 10px; border-radius: 8px; border: 1px solid rgba(245, 158, 11, 0.2);
+}
+
 /* --- RESPONSIVE MOBILE --- */
 @media (max-width: 768px) {
     .page-header {
