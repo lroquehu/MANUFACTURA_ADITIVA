@@ -1,6 +1,6 @@
 /* (Los estilos se quedan IGUAL) */
 :host { display: block; animation: fadeIn 0.5s ease-out; }
-.page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+.page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; gap: 20px; flex-wrap: wrap; }
 h1 { font-size: 2rem; margin: 0; color: var(--text-main); }
 .subtitle { color: var(--text-muted); margin-top: 5px; }
 .btn-primary { background: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 10px; font-weight: bold; cursor: pointer; transition: transform 0.2s; }
@@ -9,6 +9,38 @@ h1 { font-size: 2rem; margin: 0; color: var(--text-main); }
 table { width: 100%; border-collapse: collapse; }
 th { text-align: left; color: var(--text-muted); padding: 20px; border-bottom: 1px solid var(--border-color); }
 td { padding: 15px 20px; color: var(--text-main); border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+
+/* --- BUSCADOR --- */
+.search-wrapper {
+    position: relative;
+    flex: 1;
+    max-width: 400px; /* Ancho máximo en escritorio */
+}
+.search-wrapper input {
+    width: 100%;
+    padding: 12px 15px 12px 40px; /* Espacio para el icono */
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-main);
+    outline: none;
+    transition: border-color 0.2s;
+}
+.search-wrapper input:focus { border-color: var(--primary); }
+.search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); opacity: 0.5; pointer-events: none; }
+
+/* --- FILTRO --- */
+.filter-wrapper select {
+    padding: 12px 20px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-main);
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+.filter-wrapper select:focus { border-color: var(--primary); }
 
 /* Estilos nuevos para Imagen y Fecha */
 .thumb { width: 50px; height: 50px; object-fit: cover; border-radius: 8px; background: #333; }
@@ -49,3 +81,87 @@ input[type="file"] { color: var(--text-muted); font-size: 0.9rem; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 15px; margin-top: 30px; }
 .btn-secondary { background: transparent; color: var(--text-muted); border: 1px solid var(--border-color); padding: 10px 20px; border-radius: 8px; cursor: pointer; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* --- RESPONSIVE MOBILE --- */
+@media (max-width: 768px) {
+    .page-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 15px;
+        text-align: center;
+    }
+
+    .search-wrapper {
+        max-width: 100%; /* Ocupa todo el ancho en móvil */
+        order: 2; /* Lo colocamos entre el título y el botón */
+    }
+    .filter-wrapper {
+        width: 100%;
+        order: 3;
+    }
+    .filter-wrapper select { width: 100%; }
+    .header-info { order: 1; }
+    .btn-primary { width: 100%; justify-content: center; }
+    .btn-primary { order: 4; }
+
+    /* Transformar Tabla en Cards */
+    .table-card { background: transparent; border: none; overflow: visible; }
+    table, tbody, tr, td { display: block; width: 100%; box-sizing: border-box; }
+    thead { display: none; }
+
+    tr {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        margin-bottom: 15px;
+        padding: 15px;
+        position: relative;
+        display: grid;
+        grid-template-columns: 60px 1fr;
+        grid-template-areas: 
+            "img name"
+            "img cat"
+            "status status"
+            "actions actions";
+        gap: 10px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    td { padding: 0; border: none; }
+
+    .img-col { grid-area: img; }
+    .thumb-wrapper { width: 60px; height: 60px; }
+    .thumb { width: 100%; height: 100%; }
+
+    .id-col {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        font-size: 0.75rem;
+        background: var(--bg-input);
+        padding: 2px 8px;
+        border-radius: 6px;
+        color: var(--text-muted);
+        border: 1px solid var(--border-color);
+    }
+
+    .name-col { grid-area: name; padding-right: 40px; /* Espacio para el ID absoluto */ }
+    .cat-col { grid-area: cat; color: var(--text-muted); font-size: 0.85rem; display: flex; align-items: center; }
+
+    .status-col { grid-area: status; margin-top: 5px; }
+    .badge { width: 100%; display: block; box-sizing: border-box; }
+
+    .actions-col { 
+        grid-area: actions; 
+        border-top: 1px solid var(--border-color);
+        padding-top: 12px;
+        margin-top: 5px;
+    }
+    .actions { width: 100%; display: flex; gap: 10px; }
+    .btn-icon { flex: 1; background: var(--bg-input); border-radius: 8px; padding: 10px; border: 1px solid var(--border-color); }
+    .btn-icon:hover { transform: none; background: var(--border-color); }
+
+    /* Modal Responsive */
+    .modal-content { width: 90%; padding: 20px; max-height: 90vh; overflow-y: auto; }
+    .form-row { grid-template-columns: 1fr; gap: 0; }
+}

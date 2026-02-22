@@ -1,4 +1,4 @@
-import { Component, signal, inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { Component, signal, inject, OnInit, PLATFORM_ID, computed } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -16,6 +16,21 @@ export class AdminPiecesComponent implements OnInit {
   platformId = inject(PLATFORM_ID);
   
   piezas = signal<any[]>([]);
+  searchTerm = signal(''); // Término de búsqueda
+  filterStatus = signal('TODOS'); // Filtro de estado
+
+  // Lista filtrada automáticamente
+  filteredPiezas = computed(() => {
+    const term = this.searchTerm().toLowerCase();
+    const status = this.filterStatus();
+
+    return this.piezas().filter(p => {
+      const matchesTerm = p.nombre.toLowerCase().includes(term) || (p.categoria_nombre && p.categoria_nombre.toLowerCase().includes(term));
+      const matchesStatus = status === 'TODOS' || p.estado === status;
+      return matchesTerm && matchesStatus;
+    });
+  });
+
   showModal = false;
   isSubmitting = false;
   editingId: number | null = null; // ID de la pieza que se está editando

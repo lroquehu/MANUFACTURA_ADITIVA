@@ -1,9 +1,25 @@
 <div class="pieces-container">
     <header class="page-header">
-    <div>
+    <div class="header-info">
         <h1>Gestión de Piezas</h1>
         <p class="subtitle">Administra el catálogo digital ({{ piezas().length }} items)</p>
     </div>
+
+    <!-- Buscador -->
+    <div class="search-wrapper">
+        <span class="search-icon">🔍</span>
+        <input type="text" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)" placeholder="Buscar por nombre o categoría...">
+    </div>
+
+    <!-- Filtro Estado -->
+    <div class="filter-wrapper">
+        <select [ngModel]="filterStatus()" (ngModelChange)="filterStatus.set($event)">
+            <option value="TODOS">Todos</option>
+            <option value="PUBLICADO">Publicados</option>
+            <option value="OCULTO">Ocultos</option>
+        </select>
+    </div>
+
     <button class="btn-primary" (click)="openModal(null)">
         + Nueva Pieza
     </button>
@@ -22,7 +38,7 @@
         </tr>
         </thead>
         <tbody>
-        @for (pieza of piezas(); track pieza.id) {
+        @for (pieza of filteredPiezas(); track pieza.id) {
             <tr>
             <td class="img-col">
                 <div class="thumb-wrapper">
@@ -30,22 +46,22 @@
                 </div>
             </td>
             <td class="id-col">#{{ pieza.id }}</td>
-            <td>
+            <td class="name-col">
                 <div class="name-cell">
                 <strong>{{ pieza.nombre }}</strong>
                 <!-- FECHA ABAJITO DEL NOMBRE -->
                 <small class="date-sub">Subido: {{ pieza.creado_en | date:'shortDate' }}</small>
                 </div>
             </td>
-            <td>{{ pieza.categoria_nombre || 'Sin Asignar' }}</td>
-            <td>
+            <td class="cat-col">{{ pieza.categoria_nombre || 'Sin Asignar' }}</td>
+            <td class="status-col">
                 <span class="badge" 
                 [class.published]="pieza.estado === 'PUBLICADO'"
                 [class.hidden]="pieza.estado === 'OCULTO'">
                 {{ pieza.estado }}
                 </span>
             </td>
-            <td>
+            <td class="actions-col">
                 <div class="actions">
                 <button class="btn-icon edit" (click)="openModal(pieza)" title="Editar">✏️</button>
                 <button class="btn-icon danger" (click)="deletePieza(pieza.id)" title="Eliminar">🗑️</button>
