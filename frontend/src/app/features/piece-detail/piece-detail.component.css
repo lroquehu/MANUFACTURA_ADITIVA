@@ -96,7 +96,26 @@ model-viewer {
     width: 100%;
     height: 100%;
     --poster-color: transparent;
+    touch-action: none; /* CLAVE: Evita que el scroll de la página interfiera con mover el modelo */
 }
+
+.btn-reset-view {
+    position: absolute;
+    top: 1.5rem;
+    left: 1.5rem;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--bg-nav);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    transition: all 0.2s;
+}
+.btn-reset-view:hover { transform: scale(1.1); background: var(--bg-input); }
 
 .thumbnails-gallery {
     display: flex;

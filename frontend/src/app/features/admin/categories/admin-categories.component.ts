@@ -21,6 +21,7 @@ export class AdminCategoriesComponent implements OnInit {
   editingId: number | null = null;
   showDeleteModal = false;
   categoryToDeleteId: number | null = null;
+  isAdmin = signal(false);
 
   newCategory = {
     nombre: '',
@@ -30,6 +31,12 @@ export class AdminCategoriesComponent implements OnInit {
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
       this.loadCategorias();
+      
+      const userStr = localStorage.getItem('user');
+      if (userStr) {
+        const user = JSON.parse(userStr);
+        this.isAdmin.set(user.role === 'ADMIN');
+      }
     }
   }
 

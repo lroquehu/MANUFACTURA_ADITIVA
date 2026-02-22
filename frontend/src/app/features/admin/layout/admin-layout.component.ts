@@ -15,6 +15,8 @@ export class AdminLayoutComponent implements OnInit {
   userRole = signal<string>('Panel de Control');
   isMobileMenuOpen = signal(false);
   showMobileButton = signal(true);
+  exhibitionMode = signal(false); // Estado del Modo Exhibición
+  audioMode = signal(false); // Estado de Controles de Audio
   private lastScrollTop = 0;
   private touchStartX = 0;
 
@@ -30,6 +32,28 @@ export class AdminLayoutComponent implements OnInit {
           console.error('Error al leer usuario', e);
         }
       }
+
+      // Cargar estado del Modo Exhibición
+      const exhibitionState = localStorage.getItem('exhibition_mode');
+      this.exhibitionMode.set(exhibitionState === 'true');
+
+      // Cargar estado de Audio
+      const audioState = localStorage.getItem('audio_mode');
+      this.audioMode.set(audioState === 'true');
+    }
+  }
+
+  toggleExhibitionMode() {
+    this.exhibitionMode.update(v => !v);
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem('exhibition_mode', String(this.exhibitionMode()));
+    }
+  }
+
+  toggleAudioMode() {
+    this.audioMode.update(v => !v);
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem('audio_mode', String(this.audioMode()));
     }
   }
 

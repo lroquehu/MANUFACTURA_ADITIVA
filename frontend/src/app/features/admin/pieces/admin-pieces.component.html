@@ -20,9 +20,11 @@
         </select>
     </div>
 
+    @if (isAdmin()) {
     <button class="btn-primary" (click)="openModal(null)">
         + Nueva Pieza
     </button>
+    }
     </header>
 
     <div class="table-card">
@@ -34,7 +36,7 @@
             <th>Nombre</th>
             <th>Categoría</th>
             <th>Estado</th>
-            <th>Acciones</th>
+            <th *ngIf="isAdmin()">Acciones</th>
         </tr>
         </thead>
         <tbody>
@@ -61,7 +63,7 @@
                 {{ pieza.estado }}
                 </span>
             </td>
-            <td class="actions-col">
+            <td class="actions-col" *ngIf="isAdmin()">
                 <div class="actions">
                 <button class="btn-icon edit" (click)="openModal(pieza)" title="Editar">✏️</button>
                 <button class="btn-icon danger" (click)="openDeleteModal(pieza.id)" title="Eliminar">🗑️</button>

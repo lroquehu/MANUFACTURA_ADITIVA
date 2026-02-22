@@ -27,6 +27,7 @@ export class PieceDetailComponent implements OnInit {
   showDownloadMenu = signal(false);
   isConverting = signal(false);
   volume = signal(15); // Volumen inicial (0-30)
+  showAudioControls = signal(false); // NUEVO: Controla visibilidad basada en config
   
   // Estados para el zoom y movimiento de imagen
   zoom = signal(1);
@@ -39,9 +40,15 @@ export class PieceDetailComponent implements OnInit {
     // Efecto reactivo: Si tocan OTRA pieza física, navegamos a ella automáticamente
     effect(() => {
       const id = this.iotService.ultimoToque();
-      // Si hay un ID nuevo y es diferente al actual, navegamos
-      if (id && (!this.piece() || id !== this.piece().id)) {
-        this.router.navigate(['/pieza', id]);
+      
+      // LÓGICA EXHIBICIÓN: Solo navegar si estamos en el navegador y el modo está activo
+      if (isPlatformBrowser(this.platformId)) {
+        const isExhibition = localStorage.getItem('exhibition_mode') === 'true';
+        
+        if (isExhibition && id && (!this.piece() || id !== this.piece().id)) {
+          console.log('🔄 [Exhibición] Navegando a pieza:', id);
+          this.router.navigate(['/pieza', id]);
+        }
       }
     });
   }
@@ -55,6 +62,11 @@ export class PieceDetailComponent implements OnInit {
           this.loadPiece(id);
         }
       });
+
+      // Verificar permisos: Usuario Logueado + Configuración de Audio Activada
+      const isLoggedIn = !!localStorage.getItem('user');
+      const audioEnabled = localStorage.getItem('audio_mode') === 'true';
+      this.showAudioControls.set(isLoggedIn && audioEnabled);
     }
   }
 
@@ -79,6 +91,16 @@ export class PieceDetailComponent implements OnInit {
   resetZoom() {
     this.zoom.set(1);
     this.position.set({ x: 0, y: 0 });
+  }
+
+  resetCamera() {
+    const viewer = this.modelViewer?.nativeElement as any;
+    if (viewer) {
+      // Restablece la cámara a la posición automática calculada por el modelo
+      viewer.cameraOrbit = 'auto auto auto';
+      viewer.fieldOfView = 'auto';
+      viewer.jumpCameraToGoal();
+    }
   }
 
   onWheel(event: WheelEvent) {

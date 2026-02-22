@@ -139,6 +139,30 @@
     transform: scale(1.2);
 }
 
+/* --- SECCIÓN CONFIGURACIÓN --- */
+.settings-section {
+    margin-top: auto; /* Empuja hacia abajo si hay espacio */
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 20px; /* Espacio entre opciones */
+}
+.setting-header {
+    display: flex; justify-content: space-between; align-items: center;
+    color: var(--text-main); font-weight: 600; font-size: 0.9rem;
+}
+.setting-desc {
+    font-size: 0.75rem; color: var(--text-muted); margin: 5px 0 0 0;
+}
+/* Switch Toggle */
+.switch { position: relative; display: inline-block; width: 34px; height: 20px; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--bg-input); transition: .4s; border-radius: 34px; border: 1px solid var(--border-color); }
+.slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 2px; bottom: 2px; background-color: var(--text-muted); transition: .4s; border-radius: 50%; }
+input:checked + .slider { background-color: var(--primary); border-color: var(--primary); }
+input:checked + .slider:before { transform: translateX(14px); background-color: white; }
+
 /* --- CONTENIDO --- */
 .main-content {
     /* Aquí está la magia del encuadre: */

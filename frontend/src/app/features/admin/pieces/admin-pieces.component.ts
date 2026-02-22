@@ -20,6 +20,7 @@ export class AdminPiecesComponent implements OnInit {
   filterStatus = signal('TODOS'); // Filtro de estado
   currentPage = signal(1);
   itemsPerPage = signal(5); // Cantidad de piezas por página
+  isAdmin = signal(false); // Control de permisos
 
   // Lista filtrada automáticamente
   filteredPiezas = computed(() => {
@@ -73,6 +74,13 @@ export class AdminPiecesComponent implements OnInit {
     if (isPlatformBrowser(this.platformId)) {
       this.loadPiezas();
       this.loadCategorias();
+      
+      // Verificar Rol
+      const userStr = localStorage.getItem('user');
+      if (userStr) {
+        const user = JSON.parse(userStr);
+        this.isAdmin.set(user.role === 'ADMIN');
+      }
     }
   }
 

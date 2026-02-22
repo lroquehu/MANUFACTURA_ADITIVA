@@ -4,9 +4,11 @@
         <h1>Gestión de Categorías</h1>
         <p class="subtitle">Organiza las colecciones del museo ({{ categorias().length }} items)</p>
     </div>
+    @if (isAdmin()) {
     <button class="btn-primary" (click)="openModal(null)">
         + Nueva Categoría
     </button>
+    }
     </header>
 
     <div class="table-card">
@@ -16,7 +18,7 @@
             <th>ID</th>
             <th>Nombre</th>
             <th>Descripción</th>
-            <th>Acciones</th>
+            <th *ngIf="isAdmin()">Acciones</th>
         </tr>
         </thead>
         <tbody>
@@ -31,7 +33,7 @@
             <td class="desc-col">
                 {{ cat.descripcion || 'Sin descripción' }}
             </td>
-            <td class="actions-col">
+            <td class="actions-col" *ngIf="isAdmin()">
                 <div class="actions">
                 <button class="btn-icon edit" (click)="openModal(cat)" title="Editar">✏️</button>
                 <button class="btn-icon danger" (click)="openDeleteModal(cat.id)" title="Eliminar">🗑️</button>
