@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, PLATFORM_ID, signal } from '@angular/core';
+import { Component, OnInit, inject, PLATFORM_ID, signal, HostListener } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
@@ -13,6 +13,10 @@ export class AdminLayoutComponent implements OnInit {
   platformId = inject(PLATFORM_ID);
   username = signal<string>('Administrador');
   userRole = signal<string>('Panel de Control');
+  isMobileMenuOpen = signal(false);
+  showMobileButton = signal(true);
+  private lastScrollTop = 0;
+  private touchStartX = 0;
 
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
@@ -26,6 +30,38 @@ export class AdminLayoutComponent implements OnInit {
           console.error('Error al leer usuario', e);
         }
       }
+    }
+  }
+
+  @HostListener('window:scroll')
+  onWindowScroll() {
+    if (!isPlatformBrowser(this.platformId)) return;
+    
+    const scrollTop = window.scrollY || document.documentElement.scrollTop;
+    // Si bajamos más de 50px y la posición actual es mayor a la anterior -> Ocultar
+    // Si subimos -> Mostrar
+    this.showMobileButton.set(scrollTop < this.lastScrollTop || scrollTop < 50);
+    
+    this.lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
+  }
+
+  toggleMobileMenu() {
+    this.isMobileMenuOpen.update(v => !v);
+  }
+
+  closeMobileMenu() {
+    this.isMobileMenuOpen.set(false);
+  }
+
+  onTouchStart(event: TouchEvent) {
+    this.touchStartX = event.changedTouches[0].screenX;
+  }
+
+  onTouchEnd(event: TouchEvent) {
+    const touchEndX = event.changedTouches[0].screenX;
+    // Si el dedo se movió más de 50px a la izquierda, cerramos el menú
+    if (this.touchStartX - touchEndX > 50) {
+      this.closeMobileMenu();
     }
   }
 
