@@ -10,6 +10,32 @@ table { width: 100%; border-collapse: collapse; }
 th { text-align: left; color: var(--text-muted); padding: 20px; border-bottom: 1px solid var(--border-color); }
 td { padding: 15px 20px; color: var(--text-main); border-bottom: 1px solid var(--border-color); vertical-align: middle; }
 
+/* --- PAGINACIÓN --- */
+.pagination-controls {
+    display: flex;
+    justify-content: space-between; /* Separa el selector de los botones */
+    align-items: center;
+    gap: 20px;
+    padding: 20px;
+    border-top: 1px solid var(--border-color);
+    flex-wrap: wrap; /* Permite que se adapte en móviles */
+}
+
+.rows-per-page { display: flex; align-items: center; gap: 10px; }
+.rows-per-page .label { color: var(--text-muted); font-size: 0.9rem; }
+.rows-per-page select {
+    width: auto; /* Sobrescribe el ancho 100% global */
+    padding: 6px 12px;
+    font-size: 0.9rem;
+    background: var(--bg-input);
+}
+
+.page-nav { display: flex; align-items: center; gap: 15px; }
+
+.page-info { color: var(--text-muted); font-size: 0.9rem; font-weight: 500; }
+.pagination-controls .btn-secondary { padding: 8px 16px; font-size: 0.9rem; }
+.pagination-controls .btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+
 /* --- BUSCADOR --- */
 .search-wrapper {
     position: relative;
@@ -137,6 +163,7 @@ input[type="file"] { color: var(--text-muted); font-size: 0.9rem; }
         position: absolute;
         top: 15px;
         right: 15px;
+        width: auto; /* Corrección: Evita que herede el 100% de ancho y se desplace */
         font-size: 0.75rem;
         background: var(--bg-input);
         padding: 2px 8px;
@@ -164,4 +191,9 @@ input[type="file"] { color: var(--text-muted); font-size: 0.9rem; }
     /* Modal Responsive */
     .modal-content { width: 90%; padding: 20px; max-height: 90vh; overflow-y: auto; }
     .form-row { grid-template-columns: 1fr; gap: 0; }
+
+    .pagination-controls {
+        justify-content: center; /* Centramos todo en móvil */
+        flex-direction: column-reverse; /* Botones arriba, selector abajo */
+    }
 }

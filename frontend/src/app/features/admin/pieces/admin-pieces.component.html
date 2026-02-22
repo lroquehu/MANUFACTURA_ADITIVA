@@ -8,12 +8,12 @@
     <!-- Buscador -->
     <div class="search-wrapper">
         <span class="search-icon">🔍</span>
-        <input type="text" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)" placeholder="Buscar por nombre o categoría...">
+        <input type="text" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event); currentPage.set(1)" placeholder="Buscar por nombre o categoría...">
     </div>
 
     <!-- Filtro Estado -->
     <div class="filter-wrapper">
-        <select [ngModel]="filterStatus()" (ngModelChange)="filterStatus.set($event)">
+        <select [ngModel]="filterStatus()" (ngModelChange)="filterStatus.set($event); currentPage.set(1)">
             <option value="TODOS">Todos</option>
             <option value="PUBLICADO">Publicados</option>
             <option value="OCULTO">Ocultos</option>
@@ -38,7 +38,7 @@
         </tr>
         </thead>
         <tbody>
-        @for (pieza of filteredPiezas(); track pieza.id) {
+        @for (pieza of paginatedPiezas(); track pieza.id) {
             <tr>
             <td class="img-col">
                 <div class="thumb-wrapper">
@@ -75,6 +75,30 @@
         }
         </tbody>
     </table>
+
+    <!-- Controles de Paginación -->
+    <div class="pagination-controls" *ngIf="filteredPiezas().length > 0">
+        <!-- Selector de filas -->
+        <div class="rows-per-page">
+            <span class="label">Mostrar:</span>
+            <select [ngModel]="itemsPerPage()" (ngModelChange)="itemsPerPage.set($event); currentPage.set(1)">
+                <option [ngValue]="5">5</option>
+                <option [ngValue]="10">10</option>
+                <option [ngValue]="20">20</option>
+                <option [ngValue]="50">50</option>
+            </select>
+        </div>
+
+        <div class="page-nav">
+            <button class="btn-secondary" [disabled]="currentPage() === 1" (click)="prevPage()">
+                &lt; Anterior
+            </button>
+            <span class="page-info">Página {{ currentPage() }} de {{ totalPages() }}</span>
+            <button class="btn-secondary" [disabled]="currentPage() === totalPages()" (click)="nextPage()">
+                Siguiente &gt;
+            </button>
+        </div>
+    </div>
     </div>
 
     <div class="modal-backdrop" *ngIf="showModal" (click)="closeModal()">

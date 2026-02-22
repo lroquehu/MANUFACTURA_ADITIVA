@@ -18,6 +18,8 @@ export class AdminPiecesComponent implements OnInit {
   piezas = signal<any[]>([]);
   searchTerm = signal(''); // Término de búsqueda
   filterStatus = signal('TODOS'); // Filtro de estado
+  currentPage = signal(1);
+  itemsPerPage = signal(5); // Cantidad de piezas por página
 
   // Lista filtrada automáticamente
   filteredPiezas = computed(() => {
@@ -30,6 +32,24 @@ export class AdminPiecesComponent implements OnInit {
       return matchesTerm && matchesStatus;
     });
   });
+
+  // Lista PAGINADA (Subconjunto de la filtrada)
+  paginatedPiezas = computed(() => {
+    const start = (this.currentPage() - 1) * this.itemsPerPage();
+    return this.filteredPiezas().slice(start, start + this.itemsPerPage());
+  });
+
+  totalPages = computed(() => {
+    return Math.ceil(this.filteredPiezas().length / this.itemsPerPage()) || 1;
+  });
+
+  nextPage() {
+    if (this.currentPage() < this.totalPages()) this.currentPage.update(c => c + 1);
+  }
+
+  prevPage() {
+    if (this.currentPage() > 1) this.currentPage.update(c => c - 1);
+  }
 
   showModal = false;
   isSubmitting = false;
