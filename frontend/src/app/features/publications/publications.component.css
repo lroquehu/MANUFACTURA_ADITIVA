@@ -276,6 +276,7 @@
   color: #e2e8f0;
   font-size: 1.1rem;
   margin-bottom: 15px;
+  line-clamp: 5;
   display: -webkit-box;
   -webkit-line-clamp: 5; /* Limita a 5 líneas de texto */
   -webkit-box-orient: vertical;
