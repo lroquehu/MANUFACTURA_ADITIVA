@@ -1,4 +1,4 @@
-import { Component, signal, inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { Component, signal, inject, OnInit, PLATFORM_ID, computed } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -16,9 +16,46 @@ export class AdminPiecesComponent implements OnInit {
   platformId = inject(PLATFORM_ID);
   
   piezas = signal<any[]>([]);
+  searchTerm = signal(''); // Término de búsqueda
+  filterStatus = signal('TODOS'); // Filtro de estado
+  currentPage = signal(1);
+  itemsPerPage = signal(5); // Cantidad de piezas por página
+
+  // Lista filtrada automáticamente
+  filteredPiezas = computed(() => {
+    const term = this.searchTerm().toLowerCase();
+    const status = this.filterStatus();
+
+    return this.piezas().filter(p => {
+      const matchesTerm = p.nombre.toLowerCase().includes(term) || (p.categoria_nombre && p.categoria_nombre.toLowerCase().includes(term));
+      const matchesStatus = status === 'TODOS' || p.estado === status;
+      return matchesTerm && matchesStatus;
+    });
+  });
+
+  // Lista PAGINADA (Subconjunto de la filtrada)
+  paginatedPiezas = computed(() => {
+    const start = (this.currentPage() - 1) * this.itemsPerPage();
+    return this.filteredPiezas().slice(start, start + this.itemsPerPage());
+  });
+
+  totalPages = computed(() => {
+    return Math.ceil(this.filteredPiezas().length / this.itemsPerPage()) || 1;
+  });
+
+  nextPage() {
+    if (this.currentPage() < this.totalPages()) this.currentPage.update(c => c + 1);
+  }
+
+  prevPage() {
+    if (this.currentPage() > 1) this.currentPage.update(c => c - 1);
+  }
+
   showModal = false;
   isSubmitting = false;
   editingId: number | null = null; // ID de la pieza que se está editando
+  showDeleteModal = false;
+  pieceToDeleteId: number | null = null;
 
   categorias = signal<any[]>([]);
 
@@ -134,11 +171,30 @@ export class AdminPiecesComponent implements OnInit {
     this.selectedModel = null;
   }
 
-  deletePieza(id: number) {
-    if (!confirm('¿Borrar pieza?')) return;
-    
-    // USAR CONFIGURACIÓN RELATIVA
-    this.http.delete(`${API_CONFIG.adminUrl}/piezas/${id}`)
-      .subscribe(() => this.loadPiezas());
+  openDeleteModal(id: number) {
+    this.pieceToDeleteId = id;
+    this.showDeleteModal = true;
+  }
+
+  closeDeleteModal() {
+    this.showDeleteModal = false;
+    this.pieceToDeleteId = null;
+  }
+
+  confirmDelete() {
+    if (this.pieceToDeleteId) {
+      this.http.delete(`${API_CONFIG.adminUrl}/piezas/${this.pieceToDeleteId}`)
+        .subscribe({
+          next: () => {
+            this.loadPiezas();
+            this.closeDeleteModal();
+          },
+          error: (err) => {
+            console.error(err);
+            alert('Error al eliminar la pieza.');
+            this.closeDeleteModal();
+          }
+        });
+    }
   }
 }

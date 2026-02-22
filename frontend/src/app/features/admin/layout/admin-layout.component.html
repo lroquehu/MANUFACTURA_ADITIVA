@@ -1,5 +1,9 @@
 <div class="admin-wrapper">
-    <aside class="sidebar">
+    <!-- Botón Menú Móvil y Overlay -->
+    <button class="mobile-toggle" [class.hidden]="!showMobileButton()" (click)="toggleMobileMenu()">☰</button>
+    <div class="sidebar-overlay" [class.active]="isMobileMenuOpen()" (click)="closeMobileMenu()"></div>
+
+    <aside class="sidebar" [class.active]="isMobileMenuOpen()" (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event)">
     <div class="user-profile-section">
         <div class="avatar-circle">{{ initial }}</div>
         <div class="user-details">
@@ -9,15 +13,15 @@
     </div>
 
     <nav class="nav-menu">
-        <a routerLink="/admin/dashboard" routerLinkActive="active" class="nav-item">
+        <a routerLink="/admin/dashboard" routerLinkActive="active" class="nav-item" (click)="closeMobileMenu()">
         <div class="nav-dot"></div>
         Dashboard
         </a>
-        <a routerLink="/admin/piezas" routerLinkActive="active" class="nav-item">
+        <a routerLink="/admin/piezas" routerLinkActive="active" class="nav-item" (click)="closeMobileMenu()">
         <div class="nav-dot"></div>
         Piezas
         </a>
-        <a routerLink="/admin/categorias" routerLinkActive="active" class="nav-item">
+        <a routerLink="/admin/categorias" routerLinkActive="active" class="nav-item" (click)="closeMobileMenu()">
         <div class="nav-dot"></div>
         Categorías
         </a>
