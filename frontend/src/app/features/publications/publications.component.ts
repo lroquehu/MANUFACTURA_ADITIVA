@@ -1,4 +1,4 @@
-import { Component, signal, computed, inject, OnInit, PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA, effect } from '@angular/core';
+import { Component, signal, computed, inject, OnInit, PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA, effect, HostListener } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink, ActivatedRoute, Router } from '@angular/router';
@@ -24,6 +24,7 @@ export class PublicationsComponent implements OnInit {
   searchTerm = signal('');
   selectedCategory = signal<string | number>('all'); 
   categories = signal<any[]>([]); // Ahora es una señal reactiva vacía al inicio
+  showBackToTop = signal(false);
 
   constructor() {
     // Reaccionamos automáticamente cuando se toca una pieza física
@@ -81,6 +82,9 @@ export class PublicationsComponent implements OnInit {
     this.selectedCategory.set(category);
     
     if (isPlatformBrowser(this.platformId)) {
+      // Scroll suave hacia arriba al cambiar de categoría
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
       // Guardar en sesión para persistencia
       sessionStorage.setItem('selectedCategory', String(category));
 
@@ -114,5 +118,28 @@ export class PublicationsComponent implements OnInit {
   updateSearch(event: Event) {
     const input = event.target as HTMLInputElement;
     this.searchTerm.set(input.value);
+  }
+
+  @HostListener('window:scroll')
+  onWindowScroll() {
+    if (isPlatformBrowser(this.platformId)) {
+      this.showBackToTop.set(window.scrollY > 400);
+    }
+  }
+
+  scrollToTop() {
+    if (isPlatformBrowser(this.platformId)) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  highlightMatch(text: string): string {
+    const term = this.searchTerm();
+    if (!term || term.length < 1) return text;
+    
+    // Escapar caracteres especiales para evitar errores en Regex
+    const cleanTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(`(${cleanTerm})`, 'gi');
+    return text.replace(regex, '<span class="highlight">$1</span>');
   }
 }

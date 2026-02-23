@@ -29,12 +29,18 @@
                         auto-rotate
                         camera-controls
                         ar
-                        ar-modes="webxr scene-viewer quick-look"
+                        ar-modes="scene-viewer webxr quick-look"
                         ar-scale="auto"
+                        ar-placement="floor"
                         shadow-intensity="1"
                         (error)="onModelError($event)"
                         style="width: 100%; height: 100%;">
                     </model-viewer>
+
+                    <!-- Botón para Restablecer Cámara -->
+                    <button *ngIf="selected.es_modelo" class="btn-reset-view" (click)="resetCamera()" title="Centrar Modelo">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" /></svg>
+                    </button>
 
                     <div class="image-interaction-wrapper" 
                          *ngIf="selected.es_imagen"
@@ -145,6 +151,7 @@
             </div>
 
             <!-- Controles IoT: Barra Unificada -->
+            @if (showAudioControls()) {
             <div class="iot-controls">
                 <button class="btn-minimal" (click)="controlarPieza('PLAY_PAUSE')" title="Reproducir / Pausar">
                     <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" /></svg>
@@ -155,6 +162,7 @@
                     <input type="range" min="0" max="30" [value]="volume()" (input)="onVolumeChange($event)" class="volume-range" title="Ajustar Volumen (0-30)">
                 </div>
             </div>
+            }
             
             <button class="btn-outline" (click)="activarAR()">
             <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"></path></svg>

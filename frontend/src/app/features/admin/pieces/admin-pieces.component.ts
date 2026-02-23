@@ -3,6 +3,8 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { API_CONFIG } from '../../../core/services/api.config'; // <--- 1. IMPORTAR
+import { AuthService } from '../../../core/services/auth.service';
+import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-admin-pieces',
@@ -14,12 +16,15 @@ import { API_CONFIG } from '../../../core/services/api.config'; // <--- 1. IMPOR
 export class AdminPiecesComponent implements OnInit {
   http = inject(HttpClient);
   platformId = inject(PLATFORM_ID);
+  authService = inject(AuthService);
+  toastService = inject(ToastService);
   
   piezas = signal<any[]>([]);
   searchTerm = signal(''); // Término de búsqueda
   filterStatus = signal('TODOS'); // Filtro de estado
   currentPage = signal(1);
   itemsPerPage = signal(5); // Cantidad de piezas por página
+  isAdmin = this.authService.isAdmin; // Conectamos directamente a la señal del servicio
 
   // Lista filtrada automáticamente
   filteredPiezas = computed(() => {
@@ -122,7 +127,7 @@ export class AdminPiecesComponent implements OnInit {
 
   onSubmit() {
     if (!this.newPiece.nombre || !this.newPiece.categoria_id) {
-      alert('Nombre y Categoría son obligatorios');
+      this.toastService.show('Nombre y Categoría son obligatorios', 'error');
       return;
     }
 
@@ -155,13 +160,14 @@ export class AdminPiecesComponent implements OnInit {
 
   handleSuccess() {
     this.loadPiezas();
+    this.toastService.show(this.editingId ? 'Pieza actualizada correctamente' : 'Pieza creada con éxito', 'success');
     this.closeModal();
     this.isSubmitting = false;
   }
 
   handleError(err: any) {
     console.error(err);
-    alert('Error al guardar la pieza');
+    this.toastService.show('Error al guardar la pieza', 'error');
     this.isSubmitting = false;
   }
 
@@ -191,7 +197,7 @@ export class AdminPiecesComponent implements OnInit {
           },
           error: (err) => {
             console.error(err);
-            alert('Error al eliminar la pieza.');
+            this.toastService.show('Error al eliminar la pieza', 'error');
             this.closeDeleteModal();
           }
         });

@@ -1,4 +1,7 @@
 <div class="admin-wrapper">
+    <!-- Notificaciones Globales -->
+    <app-toast></app-toast>
+
     <!-- Botón Menú Móvil y Overlay -->
     <button class="mobile-toggle" [class.hidden]="!showMobileButton()" (click)="toggleMobileMenu()">☰</button>
     <div class="sidebar-overlay" [class.active]="isMobileMenuOpen()" (click)="closeMobileMenu()"></div>
@@ -25,6 +28,33 @@
         <div class="nav-dot"></div>
         Categorías
         </a>
+
+        <!-- SECCIÓN CONFIGURACIÓN DISPOSITIVO -->
+        <div class="settings-section">
+            <!-- Modo Exhibición -->
+            <div class="setting-item">
+                <div class="setting-header">
+                    <span>📡 Modo Exhibición</span>
+                    <label class="switch">
+                        <input type="checkbox" [checked]="exhibitionMode()" (change)="toggleExhibitionMode()">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <p class="setting-desc">Sincronizar con sensores IoT</p>
+            </div>
+
+            <!-- Controles de Audio -->
+            <div class="setting-item">
+                <div class="setting-header">
+                    <span>🎛️ Audio / IoT</span>
+                    <label class="switch">
+                        <input type="checkbox" [checked]="audioMode()" (change)="toggleAudioMode()">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <p class="setting-desc">Habilitar control de música</p>
+            </div>
+        </div>
     </nav>
     </aside>
 

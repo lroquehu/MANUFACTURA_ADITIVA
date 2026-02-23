@@ -1,4 +1,4 @@
-import { Injectable, inject, PLATFORM_ID, signal } from '@angular/core';
+import { Injectable, inject, PLATFORM_ID, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
 import { API_CONFIG } from './api.config';
@@ -15,6 +15,7 @@ export class AuthService {
 
   // Señal para saber si hay usuario activo
   currentUser = signal<any>(null);
+  isAdmin = computed(() => this.currentUser()?.role === 'ADMIN');
 
   constructor() {
     // Al iniciar, si estamos en navegador, intentamos recuperar la sesión

@@ -2,7 +2,7 @@
     
     <aside class="sidebar">
       <div class="sidebar-sticky">
-        <h2 class="sidebar-title">COLECCIONES</h2>
+        <h2 class="sidebar-title">CATEGORÍAS</h2>
         
         <div class="category-nav">
           <div class="nav-line"></div>
@@ -48,13 +48,12 @@
       </header>
 
       <div class="card-grid">
-          @for (publication of filteredPublications(); track publication.id) {
-          <a [routerLink]="['/pieza', publication.id]" class="card">
+          @for (publication of filteredPublications(); track publication.id; let i = $index) {
+          <a [routerLink]="['/pieza', publication.id]" class="card" [style.--i]="i">
             <div class="card-image-container">
               @if (publication.modelo_url) {
                 <model-viewer 
                   [src]="publication.modelo_url"
-                  poster="assets/img/placeholder.jpg"
                   shadow-intensity="1"
                   auto-rotate
                   rotation-per-second="30deg"
@@ -62,13 +61,17 @@
                   camera-controls="false"
                   interaction-prompt="none"
                   class="card-model">
+                  <div slot="poster" class="model-loader">
+                    <div class="loader-spinner"></div>
+                    <span class="loader-text">Cargando 3D</span>
+                  </div>
                 </model-viewer>
               } @else {
                 <img 
-                  [src]="publication.imagen_url || 'assets/img/placeholder.jpg'" 
+                  [src]="publication.imagen_url || 'https://placehold.co/600x400?text=Sin+Imagen'" 
                   [alt]="publication.nombre"
                   loading="lazy"
-                  onError="this.src='assets/img/placeholder.jpg'">
+                  onError="this.src='https://placehold.co/600x400?text=Error+Imagen'">
               }
 
               <!-- Nueva capa de vista previa al hacer hover -->
@@ -79,7 +82,7 @@
             </div>
             
             <div class="card-content">
-              <h3>{{ publication.nombre }}</h3>
+              <h3 [innerHTML]="highlightMatch(publication.nombre)"></h3>
             </div>
           </a>
         } @empty {
@@ -91,4 +94,9 @@
         }
       </div>
     </main>
+
+    <!-- Botón Volver Arriba -->
+    <button class="back-to-top" [class.visible]="showBackToTop()" (click)="scrollToTop()" title="Volver arriba">
+      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+    </button>
 </div>
