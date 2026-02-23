@@ -31,6 +31,11 @@ export class PieceDetailComponent implements OnInit {
   volume = signal(15); // Volumen inicial (0-30)
   showAudioControls = signal(false); // NUEVO: Controla visibilidad basada en config
   
+  // NUEVO: Escala del modelo 3D para corregir tamaño "gigante" en AR.
+  // '0.05 0.05 0.05' reduce el modelo al 5% de su tamaño original.
+  // Si sigue muy grande o muy pequeño, puedes ajustar este número (ej: 0.01 o 0.1).
+  modelScale = signal('0.05 0.05 0.05');
+  
   // Estados para el zoom y movimiento de imagen
   zoom = signal(1);
   position = signal({ x: 0, y: 0 });
