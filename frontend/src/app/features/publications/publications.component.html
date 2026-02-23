@@ -2,7 +2,7 @@
     
     <aside class="sidebar">
       <div class="sidebar-sticky">
-        <h2 class="sidebar-title">COLECCIONES</h2>
+        <h2 class="sidebar-title">CATEGORÍAS</h2>
         
         <div class="category-nav">
           <div class="nav-line"></div>
@@ -82,7 +82,7 @@
             </div>
             
             <div class="card-content">
-              <h3>{{ publication.nombre }}</h3>
+              <h3 [innerHTML]="highlightMatch(publication.nombre)"></h3>
             </div>
           </a>
         } @empty {

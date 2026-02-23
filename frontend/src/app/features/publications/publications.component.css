@@ -5,31 +5,36 @@
   color: var(--text-main);
   font-family: 'Inter', system-ui, sans-serif;
   transition: background-color 0.3s;
-  overflow-x: hidden; /* CLAVE: Evita que la pantalla se mueva a los lados revelando el fondo negro */
+  width: 100%;
+  box-sizing: border-box;
 }
 
 /* LAYOUT DE DOS COLUMNAS */
 .layout-container {
-  display: flex;
+  display: block; /* Cambiamos a block para soportar la sidebar fija */
   min-height: 100vh;
-  max-width: 1600px;
-  margin: 0 auto;
   padding-top: 0; /* Igual que piece-detail (aprox 64px) para reducir el aire */
 }
 
 /* --- SIDEBAR IZQUIERDA --- */
 .sidebar {
   width: 280px;
-  padding: 20px 0 20px 40px; /* Reducido: Acerca las categorías al navbar */
+  padding: 40px 0 20px 40px; /* Ajustamos el padding interno */
   border-right: 1px solid var(--border-color);
-  flex-shrink: 0;
-  display: flex;
+  
+  /* Posición FIJA (Stay with me) */
+  position: fixed;
+  top: 80px; /* Se ancla justo debajo del navbar */
+  bottom: 0;
+  left: 0;
+  overflow-y: auto; /* Permite scroll solo en la barra si es muy alta */
+  background-color: var(--bg-main);
+  z-index: 40;
 }
 
 .sidebar-sticky {
-  position: sticky;
-  top: 80px; /* Se pega exactamente al borde del navbar de escritorio */
-  height: fit-content;
+  position: static; /* Ya no necesitamos sticky aquí */
+  height: auto;
   width: 100%;
 }
 
@@ -120,8 +125,9 @@
 
 /* --- CONTENIDO DERECHA --- */
 .main-content {
-  flex: 1;
+  margin-left: 280px; /* Empujamos el contenido para no tapar la sidebar fija */
   padding: 40px 60px;
+  box-sizing: border-box;
 }
 
 .content-header {
@@ -156,6 +162,7 @@
   padding: 8px 15px;
   width: 300px;
   transition: all 0.3s;
+  box-sizing: border-box;
 }
 
 .search-wrapper:focus-within {
@@ -418,8 +425,10 @@
 /* RESPONSIVE */
 @media (max-width: 900px) {
   .layout-container { 
+    display: flex; /* Restauramos flex para móvil */
     flex-direction: column;
     width: 100%;
+    max-width: 100vw; /* Asegura que no exceda el ancho de la pantalla */
     box-sizing: border-box;
     padding-top: 10px; /* Reducimos el espacio superior en móvil */
   }
@@ -433,6 +442,9 @@
     padding: 6px 15px; /* Móvil: Barra de categorías más delgada y pegada arriba */
     overflow-x: auto;
     position: sticky;
+    bottom: auto;
+    left: auto;
+    height: auto;
     top: 20px; /* Ajustamos la altura sticky para reducir la brecha */
     z-index: 90;
     background: var(--bg-main); /* Fondo sólido para que no se mezcle al hacer scroll */
@@ -480,7 +492,7 @@
 
   .dot-indicator { display: none; }
   
-  .main-content { padding: 20px 15px; }
+  .main-content { padding: 20px 15px; margin-left: 0; }
   
   .content-header { 
     flex-direction: column; 
@@ -494,7 +506,7 @@
 
   /* Grid optimizado: 2 columnas en lugar de 1 gigante */
   .card-grid {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); /* Reducido para evitar desborde en pantallas pequeñas */
     gap: 12px;
     grid-auto-rows: auto; /* Altura flexible */
   }
@@ -523,4 +535,12 @@
   }
 
   .back-to-top { bottom: 20px; right: 20px; width: 45px; height: 45px; }
+}
+
+/* Resaltado de texto en búsqueda (innerHTML) */
+::ng-deep .highlight {
+  background-color: rgba(251, 146, 60, 0.4); /* Naranja semitransparente */
+  color: inherit;
+  border-radius: 4px;
+  padding: 0 2px;
 }
