@@ -1,18 +1,26 @@
-import { Component, OnInit, inject, PLATFORM_ID, signal, HostListener } from '@angular/core';
+import { Component, OnInit, inject, PLATFORM_ID, signal, HostListener, computed } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AuthService } from '../../../core/services/auth.service';
+import { ToastComponent } from '../../../shared/components/toast/toast.component';
+import { IotService } from '../../../core/services/iot.service';
 
 @Component({
   selector: 'app-admin-layout',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [CommonModule, RouterLink, RouterLinkActive, RouterOutlet, ToastComponent],
   templateUrl: './admin-layout.component.html',
   styleUrl: './admin-layout.component.css'
 })
 export class AdminLayoutComponent implements OnInit {
   platformId = inject(PLATFORM_ID);
-  username = signal<string>('Administrador');
-  userRole = signal<string>('Panel de Control');
+  authService = inject(AuthService);
+  iotService = inject(IotService);
+
+  // Datos derivados del servicio de autenticación
+  username = computed(() => this.authService.currentUser()?.username || 'Usuario');
+  userRole = computed(() => this.authService.currentUser()?.role || 'Panel de Control');
+
   isMobileMenuOpen = signal(false);
   showMobileButton = signal(true);
   exhibitionMode = signal(false); // Estado del Modo Exhibición
@@ -22,20 +30,14 @@ export class AdminLayoutComponent implements OnInit {
 
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
-      const userStr = localStorage.getItem('user');
-      if (userStr) {
-        try {
-          const user = JSON.parse(userStr);
-          if (user.username) this.username.set(user.username);
-          if (user.role) this.userRole.set(user.role);
-        } catch (e) {
-          console.error('Error al leer usuario', e);
-        }
-      }
-
       // Cargar estado del Modo Exhibición
       const exhibitionState = localStorage.getItem('exhibition_mode');
       this.exhibitionMode.set(exhibitionState === 'true');
+      
+      // Si recargamos la página y el modo está activo, aseguramos la conexión
+      if (this.exhibitionMode()) {
+        this.iotService.connect();
+      }
 
       // Cargar estado de Audio
       const audioState = localStorage.getItem('audio_mode');
@@ -47,6 +49,13 @@ export class AdminLayoutComponent implements OnInit {
     this.exhibitionMode.update(v => !v);
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem('exhibition_mode', String(this.exhibitionMode()));
+      
+      // Activar o desactivar conexión IoT en tiempo real
+      if (this.exhibitionMode()) {
+        this.iotService.connect();
+      } else {
+        this.iotService.disconnect();
+      }
     }
   }
 

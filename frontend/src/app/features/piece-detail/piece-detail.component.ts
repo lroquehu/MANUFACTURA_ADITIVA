@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterLink, Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { API_CONFIG } from '../../core/services/api.config';
 import { IotService } from '../../core/services/iot.service';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-piece-detail',
@@ -19,6 +20,7 @@ export class PieceDetailComponent implements OnInit {
   private http = inject(HttpClient);
   private platformId = inject(PLATFORM_ID); 
   private iotService = inject(IotService);
+  private authService = inject(AuthService);
   
   @ViewChild('modelViewer') modelViewer?: ElementRef;
 
@@ -64,7 +66,7 @@ export class PieceDetailComponent implements OnInit {
       });
 
       // Verificar permisos: Usuario Logueado + Configuración de Audio Activada
-      const isLoggedIn = !!localStorage.getItem('user');
+      const isLoggedIn = this.authService.isAuthenticated();
       const audioEnabled = localStorage.getItem('audio_mode') === 'true';
       this.showAudioControls.set(isLoggedIn && audioEnabled);
     }

@@ -3,6 +3,8 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { API_CONFIG } from '../../../core/services/api.config';
+import { AuthService } from '../../../core/services/auth.service';
+import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-admin-categories',
@@ -14,6 +16,8 @@ import { API_CONFIG } from '../../../core/services/api.config';
 export class AdminCategoriesComponent implements OnInit {
   http = inject(HttpClient);
   platformId = inject(PLATFORM_ID);
+  authService = inject(AuthService);
+  toastService = inject(ToastService);
   
   categorias = signal<any[]>([]);
   showModal = false;
@@ -21,7 +25,7 @@ export class AdminCategoriesComponent implements OnInit {
   editingId: number | null = null;
   showDeleteModal = false;
   categoryToDeleteId: number | null = null;
-  isAdmin = signal(false);
+  isAdmin = this.authService.isAdmin;
 
   newCategory = {
     nombre: '',
@@ -31,12 +35,6 @@ export class AdminCategoriesComponent implements OnInit {
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
       this.loadCategorias();
-      
-      const userStr = localStorage.getItem('user');
-      if (userStr) {
-        const user = JSON.parse(userStr);
-        this.isAdmin.set(user.role === 'ADMIN');
-      }
     }
   }
 
@@ -72,7 +70,7 @@ export class AdminCategoriesComponent implements OnInit {
 
   onSubmit() {
     if (!this.newCategory.nombre) {
-      alert('El nombre es obligatorio');
+      this.toastService.show('El nombre es obligatorio', 'error');
       return;
     }
 
@@ -98,13 +96,14 @@ export class AdminCategoriesComponent implements OnInit {
 
   handleSuccess() {
     this.loadCategorias();
+    this.toastService.show(this.editingId ? 'Categoría actualizada' : 'Categoría creada', 'success');
     this.closeModal();
     this.isSubmitting = false;
   }
 
   handleError(err: any) {
     console.error(err);
-    alert('Error al guardar la categoría');
+    this.toastService.show('Error al guardar la categoría', 'error');
     this.isSubmitting = false;
   }
 
@@ -131,7 +130,7 @@ export class AdminCategoriesComponent implements OnInit {
             this.closeDeleteModal();
           },
           error: (err) => {
-            alert('Error al eliminar.');
+            this.toastService.show('Error al eliminar. Puede tener piezas asociadas.', 'error');
             this.closeDeleteModal();
           }
         });

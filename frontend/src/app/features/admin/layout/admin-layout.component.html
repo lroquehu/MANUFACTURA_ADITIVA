@@ -1,4 +1,7 @@
 <div class="admin-wrapper">
+    <!-- Notificaciones Globales -->
+    <app-toast></app-toast>
+
     <!-- Botón Menú Móvil y Overlay -->
     <button class="mobile-toggle" [class.hidden]="!showMobileButton()" (click)="toggleMobileMenu()">☰</button>
     <div class="sidebar-overlay" [class.active]="isMobileMenuOpen()" (click)="closeMobileMenu()"></div>

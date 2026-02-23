@@ -15,6 +15,13 @@ export class IotService {
     // Solo nos conectamos si estamos en el navegador (no en el servidor)
     if (!isPlatformBrowser(this.platformId)) return;
 
+    // CHECK: Solo conectar si el modo exhibición está activo
+    const isExhibition = localStorage.getItem('exhibition_mode') === 'true';
+    if (!isExhibition) return;
+
+    // Evitar múltiples conexiones si ya está conectado o conectando
+    if (this.socket && (this.socket.readyState === WebSocket.OPEN || this.socket.readyState === WebSocket.CONNECTING)) return;
+
     // Conexión directa a la IP y puerto que confirmaste que funcionan
     const wsUrl = 'wss://sv-nxl3qqrnhdueldczgte4.cloud.elastika.pe/ws-raw';
 
@@ -62,6 +69,15 @@ export class IotService {
       console.log('📤 Mensaje enviado:', msg);
     } else {
       console.warn('⚠️ No hay conexión WebSocket para enviar mensaje.');
+    }
+  }
+
+  disconnect() {
+    if (this.socket) {
+      this.socket.onclose = null; // Importante: Evitar que intente reconectar automáticamente
+      this.socket.close();
+      this.socket = null;
+      console.log('🔌 IoT Desconectado (Modo Exhibición OFF).');
     }
   }
 }
