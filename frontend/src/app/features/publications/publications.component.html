@@ -48,8 +48,8 @@
       </header>
 
       <div class="card-grid">
-          @for (publication of filteredPublications(); track publication.id) {
-          <a [routerLink]="['/pieza', publication.id]" class="card">
+          @for (publication of filteredPublications(); track publication.id; let i = $index) {
+          <a [routerLink]="['/pieza', publication.id]" class="card" [style.--i]="i">
             <div class="card-image-container">
               @if (publication.modelo_url) {
                 <model-viewer 

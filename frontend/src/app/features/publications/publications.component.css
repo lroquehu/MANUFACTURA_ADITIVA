@@ -199,6 +199,9 @@
   text-decoration: none; /* Al ser ahora un enlace <a> */
   cursor: pointer;
   height: 100%; /* Para que llene la celda asignada por el grid */
+  opacity: 0; /* Inicialmente oculto para la animación */
+  animation: fadeInUp 0.5s ease-out forwards;
+  animation-delay: calc(var(--i) * 0.1s); /* Retraso escalonado basado en el índice */
 }
 
 .card:hover {
@@ -373,6 +376,16 @@
 }
 
 @keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 
 /* RESPONSIVE */
 @media (max-width: 900px) {
