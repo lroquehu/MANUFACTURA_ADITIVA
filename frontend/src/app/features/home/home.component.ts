@@ -1,4 +1,4 @@
-import { Component, signal, inject, OnInit, PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, signal, inject, OnInit, OnDestroy, PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -22,12 +22,15 @@ interface CategoryData {
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
 })
-export class HomeComponent implements OnInit {
+export class HomeComponent implements OnInit, OnDestroy {
   private http = inject(HttpClient);
   private platformId = inject(PLATFORM_ID);
 
   categories = signal<CategoryData[]>([]);
   activeCategory = signal<CategoryData | undefined>(undefined);
+  hasError = signal<boolean>(false);
+  
+  private autoSlideInterval: any;
 
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
@@ -35,20 +38,74 @@ export class HomeComponent implements OnInit {
     }
   }
 
+  ngOnDestroy() {
+    this.stopAutoSlide();
+  }
+
   fetchCategories() {
+    this.hasError.set(false);
     this.http.get<CategoryData[]>(`${API_CONFIG.baseUrl}/categorias/home`)
       .subscribe({
         next: (data) => {
           if (data && data.length > 0) {
             this.categories.set(data);
             this.activeCategory.set(data[0]); 
+            this.startAutoSlide();
+          } else {
+            this.hasError.set(true); // O manejar lista vacía
           }
         },
-        error: (err) => console.error('Error cargando categorías:', err)
+        error: (err) => {
+          console.error('Error cargando categorías:', err);
+          this.hasError.set(true);
+        }
       });
+  }
+
+  startAutoSlide() {
+    this.stopAutoSlide(); // Limpiar existente por si acaso
+    if (isPlatformBrowser(this.platformId)) {
+      this.autoSlideInterval = setInterval(() => {
+        this.nextCategory();
+      }, 5000);
+    }
+  }
+
+  stopAutoSlide() {
+    if (this.autoSlideInterval) {
+      clearInterval(this.autoSlideInterval);
+      this.autoSlideInterval = null;
+    }
+  }
+
+  // Reinicia el timer cuando el usuario interactúa manualmente
+  resetTimer() {
+    this.stopAutoSlide();
+    this.startAutoSlide();
+  }
+
+  nextCategory() {
+    const current = this.activeCategory();
+    const list = this.categories();
+    if (!current || list.length === 0) return;
+
+    const currentIndex = list.findIndex(c => c.id === current.id);
+    const nextIndex = (currentIndex + 1) % list.length;
+    this.activeCategory.set(list[nextIndex]);
+  }
+
+  prevCategory() {
+    const current = this.activeCategory();
+    const list = this.categories();
+    if (!current || list.length === 0) return;
+
+    const currentIndex = list.findIndex(c => c.id === current.id);
+    const prevIndex = (currentIndex - 1 + list.length) % list.length;
+    this.activeCategory.set(list[prevIndex]);
   }
 
   selectCategory(cat: CategoryData) {
     this.activeCategory.set(cat);
+    this.resetTimer();
   }
 }

@@ -1,78 +1,95 @@
 <div class="home-container" [style.--accent-color]="activeCategory()?.accentColor || '#818cf8'">
 
-    <main class="main-content" *ngIf="activeCategory(); else loading">
-    <div class="info-section">
+    <main class="immersive-hero" *ngIf="activeCategory(); else loadingOrError">
         
-        <div class="text-content">
-        <h1 class="hero-title">
-            {{ activeCategory()!.title }}
-            <span class="outline-text">3D</span>
-        </h1>
-        <p class="hero-desc">{{ activeCategory()!.description }}</p>
-        
-        <a [routerLink]="['/publicaciones']" [queryParams]="{q: activeCategory()!.id}" class="cta-button">
-            EXPLORAR COLECCIÓN
-            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
-        </a>
-        </div>
-
-        <div class="timeline-nav">
-        <div class="timeline-line"></div>
-        
-        @for (cat of categories(); track cat.id) {
-            <div 
-            class="timeline-item" 
-            [class.active]="activeCategory()!.id === cat.id"
-            (click)="selectCategory(cat)">
+        <!-- CAPA 1: VISUAL (FONDO INTERACTIVO) -->
+        <div class="visual-layer">
+            <div class="bg-glow"></div>
             
-            <div class="dot-wrapper">
-                <div class="dot"></div>
-            </div>
+            @if (activeCategory()!.model) {
+                <model-viewer
+                [src]="activeCategory()!.model"
+                class="hero-3d"
+                camera-controls
+                disable-zoom
+                auto-rotate
+                shadow-intensity="2"
+                shadow-softness="1"
+                camera-orbit="45deg 55deg auto"
+                field-of-view="30deg"
+                environment-image="neutral"
+                interaction-prompt="none"
+                alt="Modelo 3D destacado">
+                </model-viewer>
+            } @else {
+                <img 
+                [src]="activeCategory()!.image" 
+                [alt]="activeCategory()!.title" 
+                class="hero-image"
+                [class.animate-float]="true">
+            }
+        </div>
+
+        <!-- CAPA 2: CONTENIDO (TEXTO FLOTANTE) -->
+        <div class="content-layer">
             
-            <button class="category-btn">
-                {{ cat.label }}
-            </button>
-            </div>
-        }
-        </div>
-    </div>
+            <!-- SECCIÓN SUPERIOR: TÍTULO -->
+            <header class="header-section">
+                <h1 class="hero-title">
+                    MANUFACTURA ADITIVA
+                </h1>
+                <span class="outline-text">{{ activeCategory()!.title }}</span>
+            </header>
+            
+            <!-- SECCIÓN INFERIOR: DESCRIPCIÓN Y CONTROLES -->
+            <footer class="footer-section">
+                
+                <!-- Descripción con animación key (se reinicia al cambiar texto) -->
+                <div class="desc-container">
+                    <p class="hero-desc">{{ activeCategory()!.description }}</p>
+                </div>
 
-    <div class="visual-section">
-        <div class="image-wrapper">
-        <div class="bg-circle"></div>
-        
-        @if (activeCategory()!.model) {
-            <model-viewer
-            [src]="activeCategory()!.model"
-            class="hero-3d"
-            camera-controls
-            disable-zoom
-            auto-rotate
-            shadow-intensity="1"
-            camera-orbit="45deg 55deg auto"
-            min-camera-orbit="auto auto auto"
-            max-camera-orbit="auto auto auto"
-            field-of-view="30deg"
-            environment-image="neutral"
-            interaction-prompt="none"
-            alt="Modelo 3D destacado">
-            </model-viewer>
-        } @else {
-            <img 
-            [src]="activeCategory()!.image" 
-            [alt]="activeCategory()!.title" 
-            class="hero-image"
-            [class.animate-float]="true">
-        }
+                <!-- Botón de acción -->
+                <div class="action-area">
+                    <a [routerLink]="['/publicaciones']" [queryParams]="{q: activeCategory()!.id}" class="cta-button">
+                        EXPLORAR COLECCIÓN
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                    </a>
+                </div>
 
+                <!-- Navegación Carrusel -->
+                <div class="carousel-nav">
+                    <button class="nav-arrow prev" (click)="prevCategory(); resetTimer()">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
+                    </button>
+
+                    <div class="dots-container">
+                        @for (cat of categories(); track cat.id) {
+                            <button 
+                                class="dot" 
+                                [class.active]="activeCategory()!.id === cat.id"
+                                (click)="selectCategory(cat)">
+                            </button>
+                        }
+                    </div>
+
+                    <button class="nav-arrow next" (click)="nextCategory(); resetTimer()">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+                </div>
+            </footer>
         </div>
-    </div>
     </main>
 
-    <ng-template #loading>
+    <ng-template #loadingOrError>
     <div class="loading-screen">
-        <div class="spinner"></div>
-        <p>Cargando Vitrina 3D...</p>
+        @if (hasError()) {
+            <p style="color: #ef4444; font-size: 1.2rem;">No se pudo cargar la colección.</p>
+            <button (click)="fetchCategories()" class="cta-button" style="margin-top: 20px; cursor: pointer;">Reintentar</button>
+        } @else {
+            <div class="spinner"></div>
+            <p>Cargando Vitrina 3D...</p>
+        }
     </div>
     </ng-template>
 

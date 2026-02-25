@@ -1,223 +1,248 @@
 :host {
     display: block;
-    /* Variables dinámicas */
-    --bg-dark: var(--bg-main);
-    --text-white: var(--text-main);
-    --text-gray: var(--text-muted);
+    /* Enlazamos con las variables globales del styles.css */
+    --bg-dark: var(--bg-main, #050511);
+    --text-white: var(--text-main, #ffffff);
+    --text-gray: var(--text-muted, rgba(255, 255, 255, 0.6));
+    
+    /* Variables locales para los gradientes y transparencias */
+    --grad-center: #1a1a2e;
+    --grad-edge: #050511;
+    --footer-bg: linear-gradient(to top, rgba(5,5,17, 1) 0%, rgba(5,5,17, 0.8) 50%, transparent 100%);
+    --btn-bg: rgba(255, 255, 255, 0.1);
+    --btn-border: rgba(255, 255, 255, 0.2);
+    
     font-family: 'Inter', system-ui, sans-serif;
 }
 
+/* Cuando el body tiene la clase light-theme, cambiamos las variables locales */
+:host-context(.light-theme) {
+    --grad-center: #f8fafc;
+    --grad-edge: #e2e8f0;
+    --footer-bg: linear-gradient(to top, rgba(226, 232, 240, 1) 0%, rgba(226, 232, 240, 0.8) 50%, transparent 100%);
+    --btn-bg: rgba(0, 0, 0, 0.05);
+    --btn-border: rgba(0, 0, 0, 0.15);
+}
+
 .home-container {
-    background-color: var(--bg-main);
-    min-height: calc(100vh - 80px); /* Ajuste para evitar scroll innecesario */
-    color: var(--text-main);
-    padding: 0 5%;
+    background-color: var(--bg-dark);
+    height: calc(100vh - 80px);
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    color: var(--text-white);
+}
+
+/* --- LAYOUT INMERSIVO --- */
+.immersive-hero {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* CAPA 1: VISUAL (FONDO) */
+.visual-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at center, var(--grad-center) 0%, var(--grad-edge) 70%);
+}
+
+.bg-glow {
+    position: absolute;
+    width: 60vw;
+    height: 60vw;
+    background: radial-gradient(circle, var(--accent-color) 0%, transparent 70%);
+    opacity: 0.15;
+    filter: blur(80px);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 0;
+    transition: background 0.5s ease;
+}
+
+.hero-3d {
+    width: 100vw;
+    height: 55vh;
+    max-height: 55vh;
+    position: relative;
+    z-index: 2;
+    --poster-color: transparent;
+    outline: none !important;
+    animation: floatModel 6s ease-in-out infinite;
+}
+
+.hero-image {
+    max-height: 55vh;
+    z-index: 2;
+    filter: drop-shadow(0 30px 50px rgba(0,0,0,0.5));
+}
+
+model-viewer::part(default-progress-bar) {
+    display: none !important;
+}
+
+/* CAPA 2: CONTENIDO (TEXTO) */
+.content-layer {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    height: 100%;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
-    transition: --accent-color 0.5s ease, background-color 0.3s;
-}
-
-.main-content {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    flex: 1;
+    justify-content: space-between;
     align-items: center;
-    gap: 40px;
-    height: 100%; 
-    animation: fadeIn 0.8s ease-out;
+    pointer-events: none;
+    padding-top: 40px;
+    padding-bottom: 0;
+    box-sizing: border-box;
 }
 
-/* --- TEXTO HERO --- */
+/* --- HEADER SUPERIOR --- */
+.header-section {
+    text-align: center;
+    pointer-events: none;
+    z-index: 10;
+    animation: slideDown 0.8s ease-out;
+}
+
 .hero-title {
-    font-size: 3.5rem;
-    line-height: 0.9;
+    font-size: 4.5rem; 
+    line-height: 1;
     font-weight: 900;
     text-transform: uppercase;
-    margin-bottom: 20px;
-    color: var(--text-main);
+    margin: 0;
+    color: var(--text-white);
+    letter-spacing: -2px;
+    text-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    transition: color 0.5s ease;
 }
 
 .outline-text {
-    color: transparent;
-    -webkit-text-stroke: 2px var(--accent-color);
     display: block;
-    font-size: 4.5rem;
-    opacity: 0.8;
-    transition: -webkit-text-stroke 0.5s;
+    font-size: 2rem; /* Más pequeño para que quepa "MANUFACTURA ADITIVA" */
+    letter-spacing: 8px;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--accent-color);
+    margin-top: 10px;
+    opacity: 1;
+    font-weight: 700;
+}
+
+/* --- FOOTER INFERIOR --- */
+.footer-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 60px;
+    padding-bottom: 20px;
+    background: var(--footer-bg);
+    pointer-events: auto;
+    gap: 15px;
 }
 
 .hero-desc {
+    font-size: 1.1rem;
+    max-width: 600px;
+    text-align: center;
     color: var(--text-gray);
-    font-size: 1rem;
     line-height: 1.6;
-    max-width: 450px;
-    margin-bottom: 30px;
-    border-left: 3px solid var(--accent-color);
-    padding-left: 20px;
-    transition: border-color 0.5s;
+    margin: 0;
+    animation: fadeInSlide 0.5s ease-out; /* Animación al cambiar */
 }
 
 .cta-button {
+    pointer-events: auto; /* Reactivamos clicks solo para el botón */
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    background: var(--text-main); 
-    color: var(--bg-main);
-    padding: 12px 28px;
-    border-radius: 30px;
-    font-weight: 700;
+    background: var(--btn-bg);
+    border: 1px solid var(--btn-border);
+    color: var(--text-white);
+    padding: 15px 35px;
+    border-radius: 50px;
+    font-weight: 600;
     text-decoration: none;
-    transition: transform 0.2s, box-shadow 0.2s;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.9rem;
 }
+
 .cta-button:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.3);
 }
 
-/* --- TIMELINE --- */
-.timeline-nav {
-    margin-top: 40px;
-    position: relative;
-    padding-left: 20px;
-}
-
-.timeline-line {
-    position: absolute;
-    left: 6px;
-    top: 15px;
-    bottom: 15px;
-    width: 2px;
-    background: linear-gradient(to bottom, transparent, var(--text-gray), transparent);
-}
-
-.timeline-item {
+/* --- CONTROLES CARRUSEL --- */
+.carousel-nav {
     display: flex;
     align-items: center;
-    margin-bottom: 20px;
-    cursor: pointer;
-    opacity: 0.5;
-    transition: all 0.3s ease;
+    justify-content: center;
+    gap: 30px;
+    margin-top: 5px;
+    pointer-events: auto;
 }
 
-.timeline-item:hover { opacity: 0.8; }
-.timeline-item.active { opacity: 1; transform: none; } /* Eliminamos el desplazamiento */
-
-.dot-wrapper {
-    position: relative;
-    width: 14px;
+.nav-arrow {
+    background: transparent;
+    border: 1px solid var(--btn-border);
+    color: var(--text-white);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
     display: flex;
+    align-items: center;
     justify-content: center;
-    margin-right: 25px;
-    z-index: 2;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.nav-arrow:hover {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    transform: scale(1.1);
+}
+
+.dots-container {
+    display: flex;
+    gap: 12px;
 }
 
 .dot {
     width: 10px;
     height: 10px;
-    background-color: var(--bg-main);
-    border: 2px solid var(--text-gray);
+    background-color: rgba(255,255,255,0.3);
+    border: none;
     border-radius: 50%;
-    transition: all 0.3s;
-}
-
-.timeline-item.active .dot {
-    background-color: var(--accent-color);
-    border-color: var(--accent-color);
-    box-shadow: 0 0 15px var(--accent-color);
-    transform: scale(1.3);
-}
-
-.category-btn {
-    background: transparent;
-    border: 1px solid transparent;
-    color: var(--text-main);
-    font-size: 0.85rem;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    padding: 8px 15px;
-    border-radius: 20px;
     cursor: pointer;
     transition: all 0.3s;
+    padding: 0;
 }
 
-.timeline-item.active .category-btn {
-    border-color: var(--accent-color);
-    background: var(--bg-input); 
-    /* Usamos text-shadow para simular negrita sin cambiar el ancho del texto y evitar saltos */
-    text-shadow: 0 0 1px currentColor;
+.dot:hover {
+    background-color: rgba(255,255,255,0.6);
 }
 
-/* --- VISUAL --- */
-.visual-section {
-    display: flex;
-    justify-content: center;
-    position: relative;
-    height: 60vh;
-    width: 100%;
+.dot.active {
+    background-color: var(--accent-color);
+    transform: scale(1.2);
+    box-shadow: 0 0 10px var(--accent-color);
 }
 
-.image-wrapper {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.bg-circle {
-    position: absolute;
-    width: 500px;
-    height: 500px;
-    border-radius: 50%;
-    background: radial-gradient(circle, var(--accent-color) 0%, transparent 70%);
-    opacity: 0.20;
-    filter: blur(60px);
-    transition: background 0.5s ease;
-    z-index: 0;
-}
-
-/* --- CORRECCIÓN DEFINITIVA DE LA LÍNEA NEGRA --- */
-.hero-3d {
-    width: 100%;
-    height: 100%;
-    z-index: 2;
-    --poster-color: transparent;
-    /* Eliminar cualquier borde o outline por defecto */
-    outline: none !important;
-    border: none !important;
-    box-shadow: none !important;
-}
-
-/* Regla global para el componente web para asegurar que no tenga foco visible */
-model-viewer {
-    outline: none !important;
-    border: none !important;
-    --progress-bar-height: 0px; /* Ocultar barra de carga si causa líneas */
-}
-
-model-viewer:focus, 
-model-viewer:focus-visible, 
-model-viewer:active,
-model-viewer:target {
-    outline: none !important;
-    border: none !important;
-    box-shadow: none !important;
-}
-
-.hero-image {
-    width: 100%;
-    max-width: 500px;
-    height: auto;
-    object-fit: contain;
-    z-index: 2;
-    filter: drop-shadow(0 20px 30px rgba(0,0,0,0.3));
-}
-
-.animate-float {
-    animation: float 6s ease-in-out infinite;
-}
 
 .loading-screen {
     height: 100vh;
@@ -226,58 +251,55 @@ model-viewer:target {
     align-items: center;
     justify-content: center;
     color: var(--text-gray);
+    background: var(--bg-dark);
 }
 .spinner {
     width: 40px;
     height: 40px;
     border: 3px solid rgba(255,255,255,0.1);
-    border-top-color: #818cf8;
+    border-top-color: var(--accent-color, #818cf8);
     border-radius: 50%;
     animation: spin 1s linear infinite;
     margin-bottom: 20px;
+    border: 3px solid var(--btn-border);
 }
 
 @keyframes spin { to { transform: rotate(360deg); } }
-@keyframes float {
+
+@keyframes floatModel {
     0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-20px); }
+    50% { transform: translateY(-25px); }
 }
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+@keyframes fadeInSlide {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
 
 /* RESPONSIVE */
-@media (max-width: 1100px) {
-    .main-content {
-    grid-template-columns: 1fr;
-    height: auto;
-    padding: 10px 0; /* Reducido para evitar espacio excesivo entre navbar y contenido */
-    }
-    .visual-section {
-        height: 400px;
-    }
-    .bg-circle { width: 300px; height: 300px; }
+@media (max-width: 1024px) {
+    .hero-title { font-size: 3.5rem; }
+    .outline-text { font-size: 1.5rem; }
+    .hero-3d { height: 55vh; }
+}
+
+@media (max-width: 768px) {
+    .content-layer { padding-top: 20px; }
+    .hero-title { font-size: 2.2rem; }
+    .outline-text { font-size: 1rem; letter-spacing: 4px; }
+    .hero-desc { font-size: 0.95rem; padding: 0 15px; }
     
-    .info-section { 
-        order: 2; 
-        text-align: center;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        width: 100%; /* Asegura que ocupe todo el ancho para centrar correctamente */
+    .footer-section { 
+        padding-top: 40px; 
+        padding-bottom: 15px; 
+        gap: 10px; 
     }
-    .visual-section { order: 1; }
-
-    /* Reducimos fuentes en móvil para evitar desbordes que descentran el diseño */
-    .hero-title { font-size: 2.5rem; }
-    .outline-text { font-size: 3rem; }
-
-    .hero-desc { border-left: none; padding-left: 0; margin: 0 auto 30px; }
-    .timeline-nav {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        padding-left: 0;
-        gap: 10px;
-    }
-    .timeline-item { margin-bottom: 0; } /* Usamos gap en lugar de margin para el centrado */
-    .timeline-line, .dot-wrapper { display: none; }
+    
+    .visual-layer { align-items: center; padding-top: 0; }
+    .hero-3d { height: 45vh; max-height: 45vh; }
 }
