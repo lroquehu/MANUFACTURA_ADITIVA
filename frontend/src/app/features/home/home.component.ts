@@ -29,6 +29,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   categories = signal<CategoryData[]>([]);
   activeCategory = signal<CategoryData | undefined>(undefined);
   hasError = signal<boolean>(false);
+  isExiting = signal<boolean>(false);
   
   private autoSlideInterval: any;
 
@@ -85,27 +86,48 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   nextCategory() {
+    if (this.isExiting()) return; // Evitar doble clic durante animación
+
     const current = this.activeCategory();
     const list = this.categories();
     if (!current || list.length === 0) return;
 
-    const currentIndex = list.findIndex(c => c.id === current.id);
-    const nextIndex = (currentIndex + 1) % list.length;
-    this.activeCategory.set(list[nextIndex]);
+    this.isExiting.set(true);
+
+    setTimeout(() => {
+      const currentIndex = list.findIndex(c => c.id === current.id);
+      const nextIndex = (currentIndex + 1) % list.length;
+      this.activeCategory.set(list[nextIndex]);
+      this.isExiting.set(false);
+    }, 600); // Debe coincidir con la duración de la animación CSS
   }
 
   prevCategory() {
+    if (this.isExiting()) return;
+
     const current = this.activeCategory();
     const list = this.categories();
     if (!current || list.length === 0) return;
 
-    const currentIndex = list.findIndex(c => c.id === current.id);
-    const prevIndex = (currentIndex - 1 + list.length) % list.length;
-    this.activeCategory.set(list[prevIndex]);
+    this.isExiting.set(true);
+
+    setTimeout(() => {
+      const currentIndex = list.findIndex(c => c.id === current.id);
+      const prevIndex = (currentIndex - 1 + list.length) % list.length;
+      this.activeCategory.set(list[prevIndex]);
+      this.isExiting.set(false);
+    }, 600);
   }
 
   selectCategory(cat: CategoryData) {
-    this.activeCategory.set(cat);
+    if (this.isExiting() || this.activeCategory()?.id === cat.id) return;
+    
+    this.isExiting.set(true);
     this.resetTimer();
+
+    setTimeout(() => {
+      this.activeCategory.set(cat);
+      this.isExiting.set(false);
+    }, 600);
   }
 }

@@ -12,6 +12,11 @@
     --btn-bg: rgba(255, 255, 255, 0.1);
     --btn-border: rgba(255, 255, 255, 0.2);
     
+    /* Variables para efecto esmerilado (Dark Mode) */
+    --desc-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.01) 100%);
+    --desc-border: rgba(255, 255, 255, 0.08);
+    --pulse-color: rgba(255, 255, 255, 0.3);
+    
     font-family: 'Inter', system-ui, sans-serif;
 }
 
@@ -22,6 +27,12 @@
     --footer-bg: linear-gradient(to top, rgba(226, 232, 240, 1) 0%, rgba(226, 232, 240, 0.8) 50%, transparent 100%);
     --btn-bg: rgba(0, 0, 0, 0.05);
     --btn-border: rgba(0, 0, 0, 0.15);
+    
+    /* Variables para efecto esmerilado (Light Mode) */
+    --desc-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.3) 100%);
+    --desc-border: rgba(255, 255, 255, 0.8);
+    --text-gray: rgba(0, 0, 0, 0.7); /* Aseguramos legibilidad */
+    --pulse-color: rgba(0, 0, 0, 0.15);
 }
 
 .home-container {
@@ -55,35 +66,88 @@
     align-items: center;
     justify-content: center;
     background: radial-gradient(circle at center, var(--grad-center) 0%, var(--grad-edge) 70%);
+    overflow: hidden; /* Asegura que el tinte no se salga */
+}
+
+/* Capa de tinte suave para transición de color de fondo */
+.visual-layer::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: var(--accent-color);
+    opacity: 0.05; /* Reducido para que sea más sutil */
+    transition: background-color 1s ease;
+    z-index: 0;
+    mix-blend-mode: screen; /* Mezcla suave con el fondo oscuro */
 }
 
 .bg-glow {
     position: absolute;
-    width: 60vw;
-    height: 60vw;
+    width: 75vw;
+    height: 75vw;
     background: radial-gradient(circle, var(--accent-color) 0%, transparent 70%);
     opacity: 0.15;
     filter: blur(80px);
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    z-index: 0;
+    z-index: 1;
     transition: background 0.5s ease;
 }
 
+/* --- PARTÍCULAS FLOTANTES --- */
+.particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    overflow: hidden;
+}
+
+.particle {
+    position: absolute;
+    bottom: -20px;
+    background: var(--accent-color);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--accent-color);
+    opacity: 0;
+    animation: floatParticle linear infinite;
+    transition: background 1s ease, box-shadow 1s ease;
+}
+
+/* Variaciones de partículas (tamaño, posición, velocidad) */
+.particle:nth-child(1) { left: 10%; width: 4px; height: 4px; animation-duration: 15s; animation-delay: 0s; }
+.particle:nth-child(2) { left: 25%; width: 6px; height: 6px; animation-duration: 25s; animation-delay: -5s; }
+.particle:nth-child(3) { left: 40%; width: 3px; height: 3px; animation-duration: 18s; animation-delay: -10s; }
+.particle:nth-child(4) { left: 60%; width: 5px; height: 5px; animation-duration: 22s; animation-delay: -2s; }
+.particle:nth-child(5) { left: 75%; width: 4px; height: 4px; animation-duration: 16s; animation-delay: -8s; }
+.particle:nth-child(6) { left: 90%; width: 7px; height: 7px; animation-duration: 28s; animation-delay: -15s; }
+
 .hero-3d {
     width: 100vw;
-    height: 55vh;
-    max-height: 55vh;
+    height: 75vh;
+    max-height: 80vh;
     position: relative;
-    z-index: 2;
+    z-index: 5;
     --poster-color: transparent;
     outline: none !important;
-    animation: floatModel 6s ease-in-out infinite;
+    animation: zoomInModel 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) backwards, floatModel 6s ease-in-out infinite 1.5s;
+}
+
+.hero-3d.exiting, .hero-image.exiting {
+    animation: zoomOutModel 0.6s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+
+.outline-text.exiting, .hero-desc.exiting {
+    animation: fadeOutSlideUp 0.5s ease-in forwards;
+}
+
+.outline-text.entering, .hero-desc.entering {
+    animation: fadeInUp 0.8s ease-out backwards;
 }
 
 .hero-image {
-    max-height: 55vh;
+    max-height: 75vh;
     z-index: 2;
     filter: drop-shadow(0 30px 50px rgba(0,0,0,0.5));
 }
@@ -132,8 +196,8 @@ model-viewer::part(default-progress-bar) {
     display: block;
     font-size: 2rem; /* Más pequeño para que quepa "MANUFACTURA ADITIVA" */
     letter-spacing: 8px;
-    color: transparent;
-    -webkit-text-stroke: 1px var(--accent-color);
+    color: var(--accent-color);
+    text-shadow: 0 0 20px var(--accent-color);
     margin-top: 10px;
     opacity: 1;
     font-weight: 700;
@@ -156,10 +220,15 @@ model-viewer::part(default-progress-bar) {
     font-size: 1.1rem;
     max-width: 600px;
     text-align: center;
-    color: var(--text-gray);
+    color: var(--text-white);
     line-height: 1.6;
     margin: 0;
     animation: fadeInSlide 0.5s ease-out; /* Animación al cambiar */
+    text-shadow: 0 2px 4px rgba(0,0,0,0.9), 0 0 30px rgba(0,0,0,0.8);
+}
+
+.action-area {
+    animation: fadeInUp 0.8s ease-out 0.2s backwards;
 }
 
 .cta-button {
@@ -184,7 +253,7 @@ model-viewer::part(default-progress-bar) {
     background: var(--accent-color);
     border-color: var(--accent-color);
     transform: translateY(-2px);
-    box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+    box-shadow: 0 0 25px var(--accent-color);
 }
 
 /* --- CONTROLES CARRUSEL --- */
@@ -195,6 +264,7 @@ model-viewer::part(default-progress-bar) {
     gap: 30px;
     margin-top: 5px;
     pointer-events: auto;
+    animation: fadeInUp 0.8s ease-out 0.4s backwards;
 }
 
 .nav-arrow {
@@ -209,6 +279,7 @@ model-viewer::part(default-progress-bar) {
     justify-content: center;
     cursor: pointer;
     transition: all 0.3s;
+    animation: pulseGlow 3s infinite;
 }
 
 .nav-arrow:hover {
@@ -281,16 +352,49 @@ model-viewer::part(default-progress-bar) {
     to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes zoomInModel {
+    from { opacity: 0; transform: scale(0.6) translateY(50px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes zoomOutModel {
+    from { opacity: 1; transform: scale(1) translateY(0); }
+    to { opacity: 0; transform: scale(0.8) translateY(-50px); }
+}
+
+@keyframes fadeOutSlideUp {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(-30px); }
+}
+
+@keyframes floatParticle {
+    0% { transform: translateY(0) translateX(0); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.6; }
+    100% { transform: translateY(-100vh) translateX(20px); opacity: 0; }
+}
+
+@keyframes pulseGlow {
+    0% { box-shadow: 0 0 0 0 var(--pulse-color); }
+    70% { box-shadow: 0 0 0 12px transparent; }
+    100% { box-shadow: 0 0 0 0 transparent; }
+}
+
 /* RESPONSIVE */
 @media (max-width: 1024px) {
     .hero-title { font-size: 3.5rem; }
     .outline-text { font-size: 1.5rem; }
-    .hero-3d { height: 55vh; }
+    .hero-3d { height: 65vh; }
 }
 
 @media (max-width: 768px) {
     .content-layer { padding-top: 20px; }
-    .hero-title { font-size: 2.2rem; }
+    .hero-title { font-size: 1.8rem; }
     .outline-text { font-size: 1rem; letter-spacing: 4px; }
     .hero-desc { font-size: 0.95rem; padding: 0 15px; }
     
@@ -301,5 +405,5 @@ model-viewer::part(default-progress-bar) {
     }
     
     .visual-layer { align-items: center; padding-top: 0; }
-    .hero-3d { height: 45vh; max-height: 45vh; }
+    .hero-3d { height: 55vh; max-height: 55vh; }
 }
