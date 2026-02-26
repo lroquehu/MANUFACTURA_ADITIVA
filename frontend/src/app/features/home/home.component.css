@@ -12,6 +12,10 @@
     --btn-bg: rgba(255, 255, 255, 0.1);
     --btn-border: rgba(255, 255, 255, 0.2);
     
+    /* Variables para efecto esmerilado (Dark Mode) */
+    --desc-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.01) 100%);
+    --desc-border: rgba(255, 255, 255, 0.08);
+    
     font-family: 'Inter', system-ui, sans-serif;
 }
 
@@ -22,6 +26,11 @@
     --footer-bg: linear-gradient(to top, rgba(226, 232, 240, 1) 0%, rgba(226, 232, 240, 0.8) 50%, transparent 100%);
     --btn-bg: rgba(0, 0, 0, 0.05);
     --btn-border: rgba(0, 0, 0, 0.15);
+    
+    /* Variables para efecto esmerilado (Light Mode) */
+    --desc-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.3) 100%);
+    --desc-border: rgba(255, 255, 255, 0.8);
+    --text-gray: rgba(0, 0, 0, 0.7); /* Aseguramos legibilidad */
 }
 
 .home-container {
@@ -59,8 +68,8 @@
 
 .bg-glow {
     position: absolute;
-    width: 60vw;
-    height: 60vw;
+    width: 75vw;
+    height: 75vw;
     background: radial-gradient(circle, var(--accent-color) 0%, transparent 70%);
     opacity: 0.15;
     filter: blur(80px);
@@ -73,8 +82,8 @@
 
 .hero-3d {
     width: 100vw;
-    height: 55vh;
-    max-height: 55vh;
+    height: 75vh;
+    max-height: 80vh;
     position: relative;
     z-index: 2;
     --poster-color: transparent;
@@ -83,7 +92,7 @@
 }
 
 .hero-image {
-    max-height: 55vh;
+    max-height: 75vh;
     z-index: 2;
     filter: drop-shadow(0 30px 50px rgba(0,0,0,0.5));
 }
@@ -132,8 +141,8 @@ model-viewer::part(default-progress-bar) {
     display: block;
     font-size: 2rem; /* Más pequeño para que quepa "MANUFACTURA ADITIVA" */
     letter-spacing: 8px;
-    color: transparent;
-    -webkit-text-stroke: 1px var(--accent-color);
+    color: var(--accent-color);
+    text-shadow: 0 0 20px var(--accent-color);
     margin-top: 10px;
     opacity: 1;
     font-weight: 700;
@@ -156,10 +165,11 @@ model-viewer::part(default-progress-bar) {
     font-size: 1.1rem;
     max-width: 600px;
     text-align: center;
-    color: var(--text-gray);
+    color: var(--text-white);
     line-height: 1.6;
     margin: 0;
     animation: fadeInSlide 0.5s ease-out; /* Animación al cambiar */
+    text-shadow: 0 2px 4px rgba(0,0,0,0.9), 0 0 30px rgba(0,0,0,0.8);
 }
 
 .cta-button {
@@ -184,7 +194,7 @@ model-viewer::part(default-progress-bar) {
     background: var(--accent-color);
     border-color: var(--accent-color);
     transform: translateY(-2px);
-    box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+    box-shadow: 0 0 25px var(--accent-color);
 }
 
 /* --- CONTROLES CARRUSEL --- */
@@ -285,12 +295,12 @@ model-viewer::part(default-progress-bar) {
 @media (max-width: 1024px) {
     .hero-title { font-size: 3.5rem; }
     .outline-text { font-size: 1.5rem; }
-    .hero-3d { height: 55vh; }
+    .hero-3d { height: 65vh; }
 }
 
 @media (max-width: 768px) {
     .content-layer { padding-top: 20px; }
-    .hero-title { font-size: 2.2rem; }
+    .hero-title { font-size: 1.8rem; }
     .outline-text { font-size: 1rem; letter-spacing: 4px; }
     .hero-desc { font-size: 0.95rem; padding: 0 15px; }
     
@@ -301,5 +311,5 @@ model-viewer::part(default-progress-bar) {
     }
     
     .visual-layer { align-items: center; padding-top: 0; }
-    .hero-3d { height: 45vh; max-height: 45vh; }
+    .hero-3d { height: 55vh; max-height: 55vh; }
 }
