@@ -1,4 +1,4 @@
-import { Component, signal, inject, OnInit, OnDestroy, PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, signal, inject, OnInit, OnDestroy, PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA, ViewChildren, QueryList, ElementRef, HostListener } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -30,6 +30,8 @@ export class HomeComponent implements OnInit, OnDestroy {
   activeCategory = signal<CategoryData | undefined>(undefined);
   hasError = signal<boolean>(false);
   isExiting = signal<boolean>(false);
+
+  @ViewChildren('particle') particleElements!: QueryList<ElementRef>;
   
   private autoSlideInterval: any;
 
@@ -129,5 +131,35 @@ export class HomeComponent implements OnInit, OnDestroy {
       this.activeCategory.set(cat);
       this.isExiting.set(false);
     }, 600);
+  }
+
+  @HostListener('document:mousemove', ['$event'])
+  onMouseMove(e: MouseEvent) {
+    if (!isPlatformBrowser(this.platformId) || !this.particleElements) return;
+
+    const mouseX = e.clientX;
+    const mouseY = e.clientY;
+    const radius = 250; // Radio de repulsión en píxeles
+
+    this.particleElements.forEach(el => {
+      const rect = el.nativeElement.getBoundingClientRect();
+      const particleX = rect.left + rect.width / 2;
+      const particleY = rect.top + rect.height / 2;
+
+      const dx = mouseX - particleX;
+      const dy = mouseY - particleY;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+
+      if (distance < radius) {
+        const force = (radius - distance) / radius; // 0 a 1
+        const moveX = -dx * force * 0.8; // Invertimos dirección para repeler
+        const moveY = -dy * force * 0.8;
+        
+        // Usamos 'translate' para no sobrescribir la animación 'transform' del CSS
+        el.nativeElement.style.translate = `${moveX}px ${moveY}px`;
+      } else {
+        el.nativeElement.style.translate = '0px 0px';
+      }
+    });
   }
 }

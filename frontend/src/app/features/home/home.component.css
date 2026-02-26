@@ -112,7 +112,7 @@
     box-shadow: 0 0 10px var(--accent-color);
     opacity: 0;
     animation: floatParticle linear infinite;
-    transition: background 1s ease, box-shadow 1s ease;
+    transition: background 1s ease, box-shadow 1s ease, translate 0.1s ease-out; /* Suaviza la repulsión */
 }
 
 /* Variaciones de partículas (tamaño, posición, velocidad) */
@@ -122,6 +122,13 @@
 .particle:nth-child(4) { left: 60%; width: 5px; height: 5px; animation-duration: 22s; animation-delay: -2s; }
 .particle:nth-child(5) { left: 75%; width: 4px; height: 4px; animation-duration: 16s; animation-delay: -8s; }
 .particle:nth-child(6) { left: 90%; width: 7px; height: 7px; animation-duration: 28s; animation-delay: -15s; }
+/* Nuevas partículas */
+.particle:nth-child(7) { left: 15%; width: 3px; height: 3px; animation-duration: 20s; animation-delay: -3s; }
+.particle:nth-child(8) { left: 35%; width: 6px; height: 6px; animation-duration: 24s; animation-delay: -12s; }
+.particle:nth-child(9) { left: 55%; width: 4px; height: 4px; animation-duration: 19s; animation-delay: -6s; }
+.particle:nth-child(10) { left: 80%; width: 2px; height: 2px; animation-duration: 14s; animation-delay: -9s; }
+.particle:nth-child(11) { left: 5%; width: 5px; height: 5px; animation-duration: 26s; animation-delay: -18s; }
+.particle:nth-child(12) { left: 95%; width: 4px; height: 4px; animation-duration: 21s; animation-delay: -1s; }
 
 .hero-3d {
     width: 100vw;
