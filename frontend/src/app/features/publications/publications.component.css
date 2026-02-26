@@ -82,9 +82,21 @@
   letter-spacing: -1px;
   text-transform: uppercase;
   margin: 0;
-  transition: color 0.5s ease;
+  color: var(--title-color); /* Color dinámico de la categoría */
+  transition: color 0.5s ease, text-shadow 0.5s ease;
   text-shadow: 0 0 30px rgba(0,0,0,0.2); /* Sutil resplandor en el texto */
   line-height: 1;
+}
+
+/* --- AJUSTES MODO CLARO --- */
+:host-context(.light-theme) .page-title {
+  color: var(--text-main); /* Forzar color oscuro para legibilidad */
+  /* Usamos el color de la categoría para un resplandor sutil */
+  text-shadow: 0 0 20px var(--title-color);
+}
+
+:host-context(.light-theme) .filter-pill.active {
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2); /* Sombra oscura para el botón activo */
 }
 
 /* --- BARRA DE FILTROS (Píldoras) --- */
@@ -129,8 +141,20 @@
 
 /* Ajuste para modo claro */
 :host-context(.light-theme) .filter-pill {
-  background: rgba(0, 0, 0, 0.03);
+  background: rgba(0, 0, 0, 0.05);
   border-color: rgba(0, 0, 0, 0.1);
+  color: var(--text-muted);
+}
+
+:host-context(.light-theme) .filter-pill:hover {
+  background: rgba(0, 0, 0, 0.1);
+  color: var(--text-main);
+}
+
+:host-context(.light-theme) .filter-pill.active {
+  background: var(--text-main);
+  color: #ffffff; /* Texto blanco forzado para contraste con fondo oscuro */
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
 }
 
 .filter-pill:hover {

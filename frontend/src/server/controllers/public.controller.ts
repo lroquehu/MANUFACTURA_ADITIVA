@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import { pool } from '../config/database';
 
 // Helper para limpiar rutas (VPS)
-function limpiarRuta(rutaSucia: string): string | null {
+/* function limpiarRuta(rutaSucia: string): string | null {
   if (!rutaSucia) return null;
   
   // 1. Convertir barras invertidas de Windows a normales
@@ -26,10 +26,10 @@ function limpiarRuta(rutaSucia: string): string | null {
   }
 
   return ruta;
-}
+} */
 
 // Helper para limpiar rutas (LOCAL)
-/* function limpiarRuta(rutaSucia: string): string | null {
+function limpiarRuta(rutaSucia: string): string | null {
   if (!rutaSucia) return null;
 
   const ruta = rutaSucia.replace(/\\/g, '/');
@@ -58,7 +58,7 @@ function limpiarRuta(rutaSucia: string): string | null {
   }
 
   return `/uploads/${nombreArchivo}`;
-} */
+}
 
 export const getPiezas = async (req: Request, res: Response) => {
   try {
