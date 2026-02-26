@@ -6,10 +6,21 @@
         <div class="visual-layer">
             <div class="bg-glow"></div>
             
+            <!-- Partículas flotantes -->
+            <div class="particles">
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+            </div>
+            
             @if (activeCategory()!.model) {
                 <model-viewer
                 [src]="activeCategory()!.model"
                 class="hero-3d"
+                [class.exiting]="isExiting()"
                 camera-controls
                 disable-zoom
                 auto-rotate
@@ -26,6 +37,7 @@
                 [src]="activeCategory()!.image" 
                 [alt]="activeCategory()!.title" 
                 class="hero-image"
+                [class.exiting]="isExiting()"
                 [class.animate-float]="true">
             }
         </div>
@@ -38,7 +50,7 @@
                 <h1 class="hero-title">
                     MANUFACTURA ADITIVA
                 </h1>
-                <span class="outline-text">{{ activeCategory()!.title }}</span>
+                <span class="outline-text" [class.exiting]="isExiting()" [class.entering]="!isExiting()">{{ activeCategory()!.title }}</span>
             </header>
             
             <!-- SECCIÓN INFERIOR: DESCRIPCIÓN Y CONTROLES -->
@@ -46,7 +58,7 @@
                 
                 <!-- Descripción con animación key (se reinicia al cambiar texto) -->
                 <div class="desc-container">
-                    <p class="hero-desc">{{ activeCategory()!.description }}</p>
+                    <p class="hero-desc" [class.exiting]="isExiting()" [class.entering]="!isExiting()">{{ activeCategory()!.description }}</p>
                 </div>
 
                 <!-- Botón de acción -->
