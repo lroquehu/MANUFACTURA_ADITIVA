@@ -73,6 +73,7 @@
   flex-wrap: wrap;
   gap: 20px;
   pointer-events: auto; /* Reactivamos clicks en el buscador y título */
+  width: 100%; /* Asegura que ocupe todo el ancho disponible para alinear con las cards */
 }
 
 .page-title {
@@ -119,6 +120,11 @@
   align-items: center;
   gap: 10px;
   backdrop-filter: blur(5px);
+
+  /* Animación de entrada en cascada */
+  opacity: 1;
+  animation: slideInPill 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) backwards;
+  animation-delay: calc(var(--i) * 0.05s); /* Retraso basado en el índice */
 }
 
 /* Ajuste para modo claro */
@@ -142,7 +148,8 @@
   border-color: transparent;
   box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
   transform: scale(1.05);
-  font-weight: 800;
+  /* Quitamos font-weight: 800 para evitar que el botón cambie de tamaño y empuje a los demás */
+  text-shadow: 0 0 1px currentColor; /* Simula negrita sin cambiar el ancho */
 }
 
 /* Indicador de color en la píldora */
@@ -358,6 +365,17 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes slideInPill {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
   }
 }
 

@@ -23,15 +23,17 @@
       <button 
         class="filter-pill" 
         [class.active]="selectedCategory() === 'all'"
-        (click)="setCategory('all')">
+        (click)="setCategory('all')"
+        style="--i: 0"> <!-- Índice 0 para la primera píldora -->
         <span>TODO</span>
       </button>
 
-      @for (cat of categories(); track cat.id) {
+      @for (cat of categories(); track cat.id; let i = $index) {
         <button 
           class="filter-pill" 
           [class.active]="selectedCategory() === cat.id"
-          (click)="setCategory(cat.id)">
+          (click)="setCategory(cat.id)"
+          [style.--i]="i + 1"> <!-- Índices siguientes (1, 2, 3...) -->
           <span class="pill-dot" [style.color]="cat.color"></span>
           <span>{{ cat.label }}</span>
         </button>
