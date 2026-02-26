@@ -83,7 +83,7 @@ export class PublicationsComponent implements OnInit {
     
     if (isPlatformBrowser(this.platformId)) {
       // Scroll suave hacia arriba al cambiar de categoría
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'instant' }); // Instantáneo para que no maree al cambiar contenido
 
       // Guardar en sesión para persistencia
       sessionStorage.setItem('selectedCategory', String(category));
@@ -96,11 +96,15 @@ export class PublicationsComponent implements OnInit {
     }
   }
 
-  getActiveLabel() {
-    if (this.selectedCategory() === 'all') return 'Catálogo Completo';
-    const cat = this.categories().find(c => c.id === this.selectedCategory());
-    return cat ? cat.label : 'Colección';
-  }
+  // Computamos la información de la categoría activa para la UI
+  activeCategoryInfo = computed(() => {
+    const catId = this.selectedCategory();
+    const foundCat = this.categories().find(c => c.id === catId);
+    
+    return foundCat 
+      ? { label: foundCat.label, color: foundCat.color }
+      : { label: 'CATÁLOGO DIGITAL', color: 'var(--text-main)' }; // Default
+  });
 
   filteredPublications = computed(() => {
     const term = this.searchTerm().toLowerCase();
@@ -110,6 +114,15 @@ export class PublicationsComponent implements OnInit {
       const matchesSearch = p.nombre.toLowerCase().includes(term) || (p.descripcion && p.descripcion.toLowerCase().includes(term));
       
       const matchesCategory = currentCat === 'all' || p.categoria_id === currentCat;
+      
+      // Enriquecemos el objeto con el nombre de la categoría para mostrarlo en la tarjeta
+      if (matchesCategory) {
+        const cat = this.categories().find(c => c.id === p.categoria_id);
+        if (cat) {
+          p.categoria_nombre = cat.label;
+          p.categoria_color = cat.color;
+        }
+      }
 
       return matchesSearch && matchesCategory;
     });
@@ -141,5 +154,38 @@ export class PublicationsComponent implements OnInit {
     const cleanTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const regex = new RegExp(`(${cleanTerm})`, 'gi');
     return text.replace(regex, '<span class="highlight">$1</span>');
+  }
+
+  // --- EFECTO TILT 3D ---
+  handleTilt(event: MouseEvent) {
+    const card = event.currentTarget as HTMLElement;
+    const rect = card.getBoundingClientRect();
+    
+    // Coordenadas relativas dentro de la tarjeta
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+    
+    // Intensidad de la rotación (grados)
+    const maxRotate = 10;
+    
+    // Calcular rotación (Invertimos Y para que se sienta natural)
+    const rotateX = ((y - centerY) / centerY) * -maxRotate; 
+    const rotateY = ((x - centerX) / centerX) * maxRotate;
+
+    // Variables CSS para la rotación y la posición del brillo
+    card.style.setProperty('--rx', `${rotateX}deg`);
+    card.style.setProperty('--ry', `${rotateY}deg`);
+    card.style.setProperty('--mx', `${(x / rect.width) * 100}%`);
+    card.style.setProperty('--my', `${(y / rect.height) * 100}%`);
+  }
+
+  resetTilt(event: MouseEvent) {
+    const card = event.currentTarget as HTMLElement;
+    // Reseteamos a la posición original
+    card.style.setProperty('--rx', `0deg`);
+    card.style.setProperty('--ry', `0deg`);
   }
 }

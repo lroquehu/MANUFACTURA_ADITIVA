@@ -1,102 +1,93 @@
-<div class="layout-container">
-    
-    <aside class="sidebar">
-      <div class="sidebar-sticky">
-        <h2 class="sidebar-title">CATEGORÍAS</h2>
-        
-        <div class="category-nav">
-          <div class="nav-line"></div>
+<div class="gallery-container">
+  
+  <!-- Luz Ambiental de Fondo (Dinámica) -->
+  <div class="ambient-light" 
+       [style.background]="activeCategoryInfo().color === 'var(--text-main)' ? '#818cf8' : activeCategoryInfo().color">
+  </div>
 
-          <button 
-            class="nav-item" 
-            [class.active]="selectedCategory() === 'all'"
-            (click)="setCategory('all')"
-            style="--cat-color: var(--text-main)"> <!-- Se adapta al tema (Blanco/Oscuro) -->
-            <div class="dot-indicator"></div>
-            <span class="nav-text">TODO</span>
-          </button>
+  <!-- Header Flotante con Filtros -->
+  <header class="sticky-header">
+    <div class="header-top">
+      <h1 class="page-title" [style.--title-color]="activeCategoryInfo().color">{{ activeCategoryInfo().label }}</h1>
+      
+      <div class="search-modern">
+        <svg xmlns="http://www.w3.org/2000/svg" class="search-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input type="text" placeholder="Buscar pieza..." (input)="updateSearch($event)">
+      </div>
+    </div>
 
-          @for (cat of categories(); track cat.id) {
-            <button 
-              class="nav-item" 
-              [class.active]="selectedCategory() === cat.id"
-              (click)="setCategory(cat.id)"
-              [style.--cat-color]="cat.color"> <!-- Color dinámico desde la API -->
-              <div class="dot-indicator"></div>
-              <span class="nav-text">{{ cat.label }}</span>
-            </button>
+    <!-- Navegación tipo Píldora -->
+    <nav class="filters-bar">
+      <button 
+        class="filter-pill" 
+        [class.active]="selectedCategory() === 'all'"
+        (click)="setCategory('all')"
+        style="--i: 0"> <!-- Índice 0 para la primera píldora -->
+        <span>TODO</span>
+      </button>
+
+      @for (cat of categories(); track cat.id; let i = $index) {
+        <button 
+          class="filter-pill" 
+          [class.active]="selectedCategory() === cat.id"
+          (click)="setCategory(cat.id)"
+          [style.--i]="i + 1"> <!-- Índices siguientes (1, 2, 3...) -->
+          <span class="pill-dot" [style.color]="cat.color"></span>
+          <span>{{ cat.label }}</span>
+        </button>
+      }
+    </nav>
+  </header>
+
+  <!-- Grid Masonry -->
+  <div class="masonry-grid">
+    @for (publication of filteredPublications(); track publication.id; let i = $index) {
+      <a [routerLink]="['/pieza', publication.id]" 
+         class="card" 
+         [style.--i]="i"
+         (mousemove)="handleTilt($event)"
+         (mouseleave)="resetTilt($event)">
+        <div class="card-image-container">
+          @if (publication.modelo_url) {
+            <model-viewer 
+              [src]="publication.modelo_url"
+              shadow-intensity="1"
+              auto-rotate
+              rotation-per-second="30deg"
+              disable-zoom
+              camera-controls="false"
+              interaction-prompt="none"
+              class="card-model">
+            </model-viewer>
+          } @else {
+            <img 
+              [src]="publication.imagen_url || 'https://placehold.co/600x400?text=Sin+Imagen'" 
+              [alt]="publication.nombre"
+              loading="lazy"
+              onError="this.src='https://placehold.co/600x400?text=Error+Imagen'">
           }
         </div>
-      </div>
-    </aside>
-
-    <main class="main-content">
-      <header class="content-header">
-        <div class="header-text">
-          <h1>{{ getActiveLabel() }}</h1>
-          <p class="subtitle">Explora nuestra colección digitalizada en 3D</p>
-        </div>
-
-        <div class="search-box">
-          <div class="search-wrapper">
-            <svg xmlns="http://www.w3.org/2000/svg" class="search-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            <input type="text" placeholder="Buscar pieza..." (input)="updateSearch($event)">
+        
+        <div class="card-content">
+          <div class="card-category" [style.color]="publication.categoria_color">
+            {{ publication.categoria_nombre || 'Pieza' }}
           </div>
+          <h3 [innerHTML]="highlightMatch(publication.nombre)"></h3>
         </div>
-      </header>
-
-      <div class="card-grid">
-          @for (publication of filteredPublications(); track publication.id; let i = $index) {
-          <a [routerLink]="['/pieza', publication.id]" class="card" [style.--i]="i">
-            <div class="card-image-container">
-              @if (publication.modelo_url) {
-                <model-viewer 
-                  [src]="publication.modelo_url"
-                  shadow-intensity="1"
-                  auto-rotate
-                  rotation-per-second="30deg"
-                  disable-zoom
-                  camera-controls="false"
-                  interaction-prompt="none"
-                  class="card-model">
-                  <div slot="poster" class="model-loader">
-                    <div class="loader-spinner"></div>
-                    <span class="loader-text">Cargando 3D</span>
-                  </div>
-                </model-viewer>
-              } @else {
-                <img 
-                  [src]="publication.imagen_url || 'https://placehold.co/600x400?text=Sin+Imagen'" 
-                  [alt]="publication.nombre"
-                  loading="lazy"
-                  onError="this.src='https://placehold.co/600x400?text=Error+Imagen'">
-              }
-
-              <!-- Nueva capa de vista previa al hacer hover -->
-              <div class="hover-overlay">
-                <p class="overlay-description">{{ publication.descripcion || 'Sin descripción disponible.' }}</p>
-                <span class="overlay-cta">Ver Detalles <i class="fas fa-arrow-right"></i></span>
-              </div>
-            </div>
-            
-            <div class="card-content">
-              <h3 [innerHTML]="highlightMatch(publication.nombre)"></h3>
-            </div>
-          </a>
-        } @empty {
-          <div class="no-results">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-            <h3>Sin resultados</h3>
-            <p>No hay piezas en esta categoría.</p>
-          </div>
-        }
+      </a>
+    } @empty {
+      <div class="no-results">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        <h3>Sin resultados</h3>
+        <p>No hay piezas en esta categoría.</p>
       </div>
-    </main>
+    }
+  </div>
 
-    <!-- Botón Volver Arriba -->
-    <button class="back-to-top" [class.visible]="showBackToTop()" (click)="scrollToTop()" title="Volver arriba">
-      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
-    </button>
+  <!-- Botón Volver Arriba -->
+  <button class="back-to-top" [class.visible]="showBackToTop()" (click)="scrollToTop()" title="Volver arriba">
+    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+  </button>
 </div>

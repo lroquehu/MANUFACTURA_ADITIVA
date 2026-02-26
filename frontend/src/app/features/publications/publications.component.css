@@ -1,366 +1,365 @@
 :host {
   display: block;
   min-height: 100vh;
-  background-color: var(--bg-main);
+  /* Fondo con un degradado sutil para resaltar el efecto cristal */
+  background: var(--bg-main);
   color: var(--text-main);
   font-family: 'Inter', system-ui, sans-serif;
-  transition: background-color 0.3s;
   width: 100%;
   box-sizing: border-box;
-}
-
-/* LAYOUT DE DOS COLUMNAS */
-.layout-container {
-  display: block; /* Cambiamos a block para soportar la sidebar fija */
-  min-height: 100vh;
-  padding-top: 0; /* Igual que piece-detail (aprox 64px) para reducir el aire */
-}
-
-/* --- SIDEBAR IZQUIERDA --- */
-.sidebar {
-  width: 280px;
-  padding: 40px 0 20px 40px; /* Ajustamos el padding interno */
-  border-right: 1px solid var(--border-color);
-  
-  /* Posición FIJA (Stay with me) */
-  position: fixed;
-  top: 80px; /* Se ancla justo debajo del navbar */
-  bottom: 0;
-  left: 0;
-  overflow-y: auto; /* Permite scroll solo en la barra si es muy alta */
-  background-color: var(--bg-main);
-  z-index: 40;
-}
-
-.sidebar-sticky {
-  position: static; /* Ya no necesitamos sticky aquí */
-  height: auto;
-  width: 100%;
-}
-
-.sidebar-title {
-  color: var(--text-main);
-  font-size: 0.9rem;
-  letter-spacing: 2px;
-  margin-bottom: 40px;
-  opacity: 0.5;
-}
-
-/* Navegación Vertical */
-.category-nav {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 30px;
+  overflow-x: hidden; /* Evitar scroll horizontal por el glow */
 }
 
-.nav-line {
-  position: absolute;
-  left: 7px;
-  top: 10px;
-  bottom: 10px;
-  width: 1px;
-  background: linear-gradient(to bottom, transparent, var(--border-color), transparent);
+/* --- LUZ AMBIENTAL DE FONDO --- */
+.ambient-light {
+  position: fixed;
+  top: -20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80vw;
+  height: 80vw;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0.15;
   z-index: 0;
-  display: block;
+  pointer-events: none;
+  transition: background 0.8s ease; /* Transición suave de color */
 }
 
-.nav-item {
-  background: none;
-  border: none;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  cursor: pointer;
-  padding: 0;
+/* --- CONTENEDOR PRINCIPAL --- */
+.gallery-container {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 40px 40px 60px;
   position: relative;
   z-index: 1;
-  --cat-color: var(--text-muted); /* Color por defecto si falla la carga */
+}
+
+/* --- HEADER FLOTANTE (Sticky) --- */
+.sticky-header {
+  position: sticky;
+  top: 30px;
+  z-index: 50;
+  margin: 0 -40px 20px -40px; /* Desborde negativo para cubrir todo el ancho */
+  padding: 10px 40px;
+  
+  /* Fondo transparente (eliminamos la caja negra) */
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: none;
+  
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
   transition: all 0.3s ease;
+  pointer-events: none; /* Permite hacer clic en lo que haya detrás del hueco vacío */
 }
 
-.dot-indicator {
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  border: 2px solid var(--text-muted); /* Borde gris por defecto */
-  background: transparent; 
-  transition: all 0.3s ease;
+/* Ajuste para modo oscuro/claro manual si no tenemos var(--bg-rgb) */
+:host-context(.light-theme) .sticky-header {
+  background: transparent;
+  border-bottom: none;
+}
+:host-context(:not(.light-theme)) .sticky-header {
+  background: transparent;
 }
 
-.nav-text {
-  color: var(--text-muted);
-  font-size: 0.9rem;
-  font-weight: 500;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  transition: all 0.3s ease;
-}
-
-/* Efecto Hover: El punto y el texto toman el color de la categoría */
-.nav-item:hover .dot-indicator { 
-  border-color: var(--cat-color);
-  background: var(--cat-color);
-  box-shadow: 0 0 10px var(--cat-color); /* Pequeño brillo */
-}
-
-.nav-item:hover .nav-text { 
-  color: var(--cat-color);
-  opacity: 1;
-}
-
-/* Estado Activo: Brillo intenso y texto destacado */
-.nav-item.active .dot-indicator {
-  background: var(--cat-color);
-  border-color: var(--cat-color);
-  box-shadow: 0 0 15px var(--cat-color); /* Brillo más fuerte */
-  transform: scale(1.2);
-}
-
-.nav-item.active .nav-text {
-  color: var(--cat-color); /* El texto activo también toma el color */
-  font-weight: 700;
-  text-shadow: 0 0 20px rgba(0,0,0,0.5);
-}
-
-/* --- CONTENIDO DERECHA --- */
-.main-content {
-  margin-left: 280px; /* Empujamos el contenido para no tapar la sidebar fija */
-  padding: 40px 60px;
-  box-sizing: border-box;
-}
-
-.content-header {
+.header-top {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
-  margin-bottom: 50px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--border-color);
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  pointer-events: auto; /* Reactivamos clicks en el buscador y título */
+  width: 100%; /* Asegura que ocupe todo el ancho disponible para alinear con las cards */
 }
 
-.header-text h1 {
-  font-size: 3rem;
-  font-weight: 800;
-  color: var(--text-main);
-  margin: 0 0 10px 0;
+.page-title {
+  font-size: 3rem; /* Mucho más grande */
+  font-weight: 900;
   letter-spacing: -1px;
+  text-transform: uppercase;
+  margin: 0;
+  color: var(--title-color); /* Color dinámico de la categoría */
+  transition: color 0.5s ease, text-shadow 0.5s ease;
+  text-shadow: 0 0 30px rgba(0,0,0,0.2); /* Sutil resplandor en el texto */
+  line-height: 1;
 }
 
-.subtitle {
+/* --- AJUSTES MODO CLARO --- */
+:host-context(.light-theme) .page-title {
+  color: var(--text-main); /* Forzar color oscuro para legibilidad */
+  /* Usamos el color de la categoría para un resplandor sutil */
+  text-shadow: 0 0 20px var(--title-color);
+}
+
+:host-context(.light-theme) .filter-pill.active {
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2); /* Sombra oscura para el botón activo */
+}
+
+/* --- BARRA DE FILTROS (Píldoras) --- */
+.filters-bar {
+  display: flex;
+  gap: 15px;
+  overflow-x: auto;
+  padding: 5px 5px 15px 5px; /* Espacio para la sombra */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE */
+  mask-image: linear-gradient(to right, black 95%, transparent 100%); /* Desvanecimiento al final */
+  pointer-events: auto; /* Reactivamos clicks en los filtros */
+}
+.filters-bar::-webkit-scrollbar { display: none; }
+
+.filter-pill {
+  /* Fondo transparente/glass en lugar de negro sólido */
+  background: rgba(255, 255, 255, 0.03); 
+  border: 1px solid rgba(255, 255, 255, 0.1);
   color: var(--text-muted);
-  font-size: 1.1rem;
-}
-
-/* Buscador */
-.search-wrapper {
-  background: var(--bg-input);
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
+  
+  /* Más grandes */
+  padding: 12px 28px;
+  border-radius: 100px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
   display: flex;
   align-items: center;
-  padding: 8px 15px;
-  width: 300px;
-  transition: all 0.3s;
-  box-sizing: border-box;
+  gap: 10px;
+  backdrop-filter: blur(5px);
+
+  /* Animación de entrada en cascada */
+  opacity: 1;
+  animation: slideInPill 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) backwards;
+  animation-delay: calc(var(--i) * 0.05s); /* Retraso basado en el índice */
 }
 
-.search-wrapper:focus-within {
-  border-color: var(--primary);
-  background: var(--bg-input);
-  box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.1);
-}
-
-.search-icon {
-  width: 20px;
+/* Ajuste para modo claro */
+:host-context(.light-theme) .filter-pill {
+  background: rgba(0, 0, 0, 0.05);
+  border-color: rgba(0, 0, 0, 0.1);
   color: var(--text-muted);
-  margin-right: 10px;
 }
 
-.search-wrapper input {
-  background: transparent;
-  border: none;
+:host-context(.light-theme) .filter-pill:hover {
+  background: rgba(0, 0, 0, 0.1);
   color: var(--text-main);
+}
+
+:host-context(.light-theme) .filter-pill.active {
+  background: var(--text-main);
+  color: #ffffff; /* Texto blanco forzado para contraste con fondo oscuro */
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.filter-pill:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-3px);
+  color: var(--text-main);
+  border-color: var(--text-main);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.filter-pill.active {
+  /* Estilo activo más impactante */
+  background: var(--text-main); /* Blanco en dark mode */
+  color: var(--bg-main); /* Negro en dark mode */
+  border-color: transparent;
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+  transform: scale(1.05);
+  /* Quitamos font-weight: 800 para evitar que el botón cambie de tamaño y empuje a los demás */
+  text-shadow: 0 0 1px currentColor; /* Simula negrita sin cambiar el ancho */
+}
+
+/* Indicador de color en la píldora */
+.pill-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: currentColor;
+  box-shadow: 0 0 8px currentColor; /* El punto ahora brilla */
+}
+
+/* --- BUSCADOR MODERNO --- */
+.search-modern {
+  position: relative;
   width: 100%;
+  max-width: 300px;
+}
+
+.search-modern input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color);
+  padding: 10px 15px 10px 40px;
+  border-radius: 12px;
+  color: var(--text-main);
+  font-size: 0.9rem;
+  transition: all 0.3s;
   outline: none;
 }
 
-/* --- GRID DE TARJETAS --- */
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  grid-auto-rows: 260px; /* Altura base fija para las filas */
-  gap: 20px;
-  grid-auto-flow: dense; /* CLAVE: Rellena los huecos automáticamente */
+.search-modern input:focus {
+  background: var(--bg-input);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.15);
 }
 
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  width: 18px;
+  pointer-events: none;
+}
+
+/* --- MASONRY LAYOUT (CSS COLUMNS) --- */
+.masonry-grid {
+  column-count: 4; /* 4 Columnas en pantallas grandes */
+  column-gap: 25px;
+  width: 100%;
+}
+
+/* --- TARJETA GLASSMORPHISM --- */
 .card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: 20px;
+  break-inside: avoid; /* Evita que la tarjeta se parta entre columnas */
+  margin-bottom: 25px; /* Espacio vertical entre tarjetas */
+  
+  background: rgba(255, 255, 255, 0.03); /* Muy transparente */
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  
   overflow: hidden;
-  transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
   display: flex;
   flex-direction: column;
-  box-shadow: var(--shadow-card-idle); /* Sombra dinámica según el tema */
-  text-decoration: none; /* Al ser ahora un enlace <a> */
+  text-decoration: none;
   cursor: pointer;
-  height: 100%; /* Para que llene la celda asignada por el grid */
-  opacity: 0; /* Inicialmente oculto para la animación */
-  animation: fadeInUp 0.5s ease-out forwards;
-  animation-delay: calc(var(--i) * 0.1s); /* Retraso escalonado basado en el índice */
+  position: relative;
+  
+  /* --- CONFIGURACIÓN 3D TILT --- */
+  transform-style: preserve-3d;
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 50%;
+  
+  /* Estado base: Transición suave para el retorno */
+  transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry)) scale(1) translateY(0);
+  transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.5s, border-color 0.5s;
+  will-change: transform;
+
+  /* Animación de entrada */
+  opacity: 1;
+  /* Quitamos 'forwards' para que al terminar la animación, el control pase a la propiedad transform de la clase */
+  animation: fadeInUp 0.8s ease-out backwards;
+  animation-delay: calc(var(--i) * 0.05s);
+}
+
+/* Ajuste para modo claro */
+:host-context(.light-theme) .card {
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.05);
 }
 
 .card:hover {
-  transform: translateY(-5px);
-  border-color: var(--border-hover);
-  box-shadow: 0 10px 20px var(--shadow-card);
-  z-index: 5; /* Asegura que al crecer no quede tapada */
-}
-
-/* --- PATRÓN COLLAGE (Solo en pantallas medianas/grandes) --- */
-@media (min-width: 768px) {
-  /* El 1º de cada 8 elementos es GRANDE (2x2) */
-  .card:nth-child(8n + 1) {
-    grid-column: span 2;
-    grid-row: span 2;
-  }
-  /* El 5º elemento es ANCHO (2 columnas) */
-  .card:nth-child(8n + 5) {
-    grid-column: span 2;
-  }
-  /* El 7º elemento es ALTO (2 filas) */
-  .card:nth-child(8n + 7) {
-    grid-row: span 2;
-  }
+  /* Estado Hover: Escala + Rotación dinámica */
+  transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry)) scale(1.05) translateY(-10px);
+  
+  /* Transición muy rápida para seguir al mouse sin lag */
+  transition: transform 0.1s linear, box-shadow 0.3s, border-color 0.3s;
+  
+  border-color: rgba(129, 140, 248, 0.5);
+  box-shadow: 
+    0 20px 40px rgba(0,0,0,0.4),
+    0 0 20px rgba(129, 140, 248, 0.2); /* Glow externo */
+  z-index: 10;
 }
 
 .card-image-container {
-  position: relative; /* Necesario para posicionar el overlay */
-  height: auto; /* Quitamos altura fija */
-  flex: 1; /* CLAVE: Crece para ocupar todo el espacio disponible en la tarjeta */
-  padding: 0; /* Quitamos padding para que el modelo ocupe todo */
-  background: radial-gradient(circle at center, var(--border-color), transparent);
+  position: relative;
+  width: 100%;
+  /* Altura dinámica o fija según prefieras, para Masonry mejor dejar auto si hay img, 
+     pero model-viewer necesita altura. Usaremos aspect-ratio */
+  aspect-ratio: 1 / 1; 
+  background: radial-gradient(circle at center, rgba(255,255,255,0.05), transparent 70%);
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
 }
 
 .card-image-container img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 5px 10px rgba(0,0,0,0.3));
-  transition: transform 0.3s;
+  object-fit: cover;
+  transition: transform 0.5s ease;
 }
 
-/* Nuevo estilo para el modelo 3D */
 .card-model {
   width: 100%;
   height: 100%;
-  pointer-events: none; /* CLAVE: Permite que el clic pase al enlace <a> */
+  pointer-events: none;
   --poster-color: transparent;
 }
 
-/* --- LOADER PERSONALIZADO PARA MODEL-VIEWER --- */
-.model-loader {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  background: var(--bg-card); /* Fondo sólido que cubre mientras carga */
-  color: var(--text-muted);
-}
-
-.loader-spinner {
-  width: 32px;
-  height: 32px;
-  border: 3px solid rgba(129, 140, 248, 0.2); /* Color suave de fondo del spinner */
-  border-top-color: #fb923c; /* Color primario (naranja) */
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-  margin-bottom: 12px;
-}
-
-.loader-text {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  opacity: 0.8;
-}
-
-/* --- VISTA PREVIA (OVERLAY) --- */
-.hover-overlay {
-  position: absolute;
-  inset: 0; /* Ocupa todo el espacio del contenedor */
-  background: rgba(15, 23, 42, 0.4); /* Fondo más transparente (40%) */
-  backdrop-filter: blur(2px); /* Menos borroso para distinguir el modelo */
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
-  opacity: 0; /* Oculto por defecto */
-  transition: opacity 0.3s ease;
-  text-align: center;
-}
-
-.card:hover .hover-overlay {
-  opacity: 1; /* Visible al hacer hover en la card */
-}
-
-.overlay-description {
-  color: #e2e8f0;
-  font-size: 1.1rem;
-  margin-bottom: 15px;
-  line-clamp: 5;
-  display: -webkit-box;
-  -webkit-line-clamp: 5; /* Limita a 5 líneas de texto */
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-shadow: 0 2px 4px rgba(0,0,0,0.8); /* Sombra para legibilidad */
-}
-
-.overlay-cta {
-  margin-top: 15px;
-  background-color: var(--primary);
-  border: none;
-  color: #fff;
-  padding: 12px 28px;
-  border-radius: 30px;
-  font-weight: 800;
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 1.5px;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-  transition: all 0.3s ease;
-  text-shadow: none;
-  display: inline-block;
-}
-
-.overlay-cta:hover {
-  transform: scale(1.05);
-  box-shadow: 0 6px 20px rgba(0,0,0,0.4);
-}
-
-.card:hover img { transform: scale(1.1); }
-
+/* Info de la tarjeta (Parte inferior) */
 .card-content {
-  padding: 10px 15px; /* Reducido: Menos espacio alrededor del nombre */
-  display: flex;
-  flex-direction: column;
-  align-items: center; /* Centrar el título */
-  background: var(--bg-card);
+  padding: 15px 20px;
+  background: rgba(0,0,0,0.02); /* Sutil diferencia */
+  border-top: 1px solid rgba(255,255,255,0.05);
 }
 
 .card h3 {
   color: var(--text-main);
-  font-size: 1.2rem;
+  font-size: 1.1rem;
+  font-weight: 600;
   margin: 0;
-  text-align: center;
+  margin-bottom: 5px;
+}
+
+.card-category {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+/* Efecto Hover en Imagen */
+.card:hover img {
+  transform: scale(1.1);
+}
+
+/* --- EFECTO DE BRILLO (GLARE) --- */
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* Gradiente radial que sigue al mouse */
+  background: radial-gradient(
+    circle at var(--mx) var(--my), 
+    rgba(255, 255, 255, 0.15), 
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  z-index: 5;
+}
+
+.card:hover::after {
+  opacity: 1;
 }
 
 /* --- ESTILO CORREGIDO DE NO RESULTS (LUPA) --- */
@@ -375,11 +374,10 @@
   gap: 15px;
 }
 
-/* Limitamos el tamaño del SVG para que no sea gigante */
 .no-results svg {
   width: 80px; 
   height: 80px;
-  opacity: 0.3;
+  opacity: 0.2;
 }
 
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -391,6 +389,17 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes slideInPill {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
   }
 }
 
@@ -422,119 +431,23 @@
 .back-to-top:hover { transform: translateY(-5px); background: #f97316; box-shadow: 0 6px 20px rgba(251, 146, 60, 0.6); }
 
 
-/* RESPONSIVE */
+/* RESPONSIVE MASONRY */
+@media (max-width: 1200px) {
+  .masonry-grid { column-count: 3; }
+}
+
 @media (max-width: 900px) {
-  .layout-container { 
-    display: flex; /* Restauramos flex para móvil */
-    flex-direction: column;
-    width: 100%;
-    max-width: 100vw; /* Asegura que no exceda el ancho de la pantalla */
-    box-sizing: border-box;
-    padding-top: 10px; /* Reducimos el espacio superior en móvil */
-  }
-  
-  /* Sidebar transformado en Barra de Navegación Superior (Sticky) */
-  .sidebar {
-    width: 100%;
-    box-sizing: border-box; /* Evita que el padding (15px) sume al ancho y cause desborde */
-    border-right: none;
-    border-bottom: 1px solid var(--border-color);
-    padding: 6px 15px; /* Móvil: Barra de categorías más delgada y pegada arriba */
-    overflow-x: auto;
-    position: sticky;
-    bottom: auto;
-    left: auto;
-    height: auto;
-    top: 20px; /* Ajustamos la altura sticky para reducir la brecha */
-    z-index: 90;
-    background: var(--bg-main); /* Fondo sólido para que no se mezcle al hacer scroll */
-    /* Efecto cristal opcional si tu navegador lo soporta */
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    scrollbar-width: none; /* Ocultar scrollbar en Firefox */
-  }
-  
-  .sidebar::-webkit-scrollbar { display: none; } /* Ocultar scrollbar en Chrome/Safari */
+  .masonry-grid { column-count: 2; }
+  .gallery-container { padding: 40px 20px 60px; }
+  .sticky-header { margin: 0 -20px 20px -20px; padding: 15px 20px; top: 30px; }
+}
 
-  .sidebar-sticky { position: static; width: 100%; }
-  .sidebar-title { display: none; } /* Ocultamos el título para ganar espacio */
-  .nav-line { display: none; }
-  
-  .category-nav { 
-    flex-direction: row; 
-    gap: 10px; 
-    min-width: max-content; /* Permite que los elementos se desborden horizontalmente */
-    padding-right: 20px; /* Espacio al final del scroll */
-  }
-
-  /* Estilo de "Cápsula" (Pill) para los botones */
-  .nav-item { 
-    background: var(--bg-input);
-    padding: 8px 16px;
-    border-radius: 100px;
-    border: 1px solid var(--border-color);
-    flex-shrink: 0; /* Evita que se aplasten */
-  }
-
-  /* Estado Activo en Móvil: Fondo de color y texto blanco */
-  .nav-item.active { 
-    background: var(--cat-color); 
-    border-color: var(--cat-color);
-    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
-    transform: scale(1.05);
-  }
-  
-  .nav-item.active .nav-text {
-    color: #ffffff;
-    font-weight: 700;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.2);
-  }
-
-  .dot-indicator { display: none; }
-  
-  .main-content { padding: 20px 15px; margin-left: 0; }
-  
-  .content-header { 
-    flex-direction: column; 
-    align-items: stretch; 
-    gap: 15px; 
-    margin-bottom: 25px;
-  }
-  
-  .header-text h1 { font-size: 2rem; }
-  .search-wrapper { width: 100%; }
-
-  /* Grid optimizado: 2 columnas en lugar de 1 gigante */
-  .card-grid {
-    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); /* Reducido para evitar desborde en pantallas pequeñas */
-    gap: 12px;
-    grid-auto-rows: auto; /* Altura flexible */
-  }
-
-  .card {
-    min-height: 220px;
-  }
-
-  .card-image-container {
-    height: 140px; /* Altura controlada para la imagen */
-    flex: none;
-  }
-
-  .card-content { padding: 8px; } /* Móvil: Nombre más compacto */
-  .card h3 { font-size: 0.95rem; line-height: 1.3; }
-
-  /* Desactivar overlay en móvil para que no estorbe */
-  .hover-overlay { display: none; }
-  
-  /* Resetear estilos de collage para móvil */
-  .card:nth-child(8n + 1),
-  .card:nth-child(8n + 5),
-  .card:nth-child(8n + 7) {
-    grid-column: auto;
-    grid-row: auto;
-  }
-
-  .back-to-top { bottom: 20px; right: 20px; width: 45px; height: 45px; }
+@media (max-width: 600px) {
+  .masonry-grid { column-count: 1; } /* En móvil muy pequeño, 1 columna */
+  .header-top { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .search-modern { max-width: 100%; }
+  .page-title { font-size: 2rem; } /* Ajuste de título en móvil */
+  .filter-pill { padding: 10px 20px; font-size: 0.85rem; }
 }
 
 /* Resaltado de texto en búsqueda (innerHTML) */
