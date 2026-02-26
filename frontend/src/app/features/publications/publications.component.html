@@ -1,9 +1,14 @@
 <div class="gallery-container">
   
+  <!-- Luz Ambiental de Fondo (Dinámica) -->
+  <div class="ambient-light" 
+       [style.background]="activeCategoryInfo().color === 'var(--text-main)' ? '#818cf8' : activeCategoryInfo().color">
+  </div>
+
   <!-- Header Flotante con Filtros -->
   <header class="sticky-header">
     <div class="header-top">
-      <h1 class="page-title">CATÁLOGO DIGITAL</h1>
+      <h1 class="page-title" [style.color]="activeCategoryInfo().color">{{ activeCategoryInfo().label }}</h1>
       
       <div class="search-modern">
         <svg xmlns="http://www.w3.org/2000/svg" class="search-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">

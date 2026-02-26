@@ -2,11 +2,29 @@
   display: block;
   min-height: 100vh;
   /* Fondo con un degradado sutil para resaltar el efecto cristal */
-  background: radial-gradient(circle at 50% -20%, rgba(129, 140, 248, 0.15), transparent 70%), var(--bg-main);
+  background: var(--bg-main);
   color: var(--text-main);
   font-family: 'Inter', system-ui, sans-serif;
   width: 100%;
   box-sizing: border-box;
+  position: relative;
+  overflow-x: hidden; /* Evitar scroll horizontal por el glow */
+}
+
+/* --- LUZ AMBIENTAL DE FONDO --- */
+.ambient-light {
+  position: fixed;
+  top: -20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80vw;
+  height: 80vw;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0.15;
+  z-index: 0;
+  pointer-events: none;
+  transition: background 0.8s ease; /* Transición suave de color */
 }
 
 /* --- CONTENEDOR PRINCIPAL --- */
@@ -14,6 +32,8 @@
   max-width: 1600px;
   margin: 0 auto;
   padding: 20px 40px 60px;
+  position: relative;
+  z-index: 1;
 }
 
 /* --- HEADER FLOTANTE (Sticky) --- */
@@ -24,25 +44,26 @@
   margin: 0 -40px 40px -40px; /* Desborde negativo para cubrir todo el ancho */
   padding: 20px 40px;
   
-  /* Efecto Glassmorphism */
-  background: rgba(var(--bg-rgb), 0.7); /* Necesitamos definir --bg-rgb o usar un color con alpha */
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  /* Fondo transparente (eliminamos la caja negra) */
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: none;
   
   display: flex;
   flex-direction: column;
   gap: 20px;
   transition: all 0.3s ease;
+  pointer-events: none; /* Permite hacer clic en lo que haya detrás del hueco vacío */
 }
 
 /* Ajuste para modo oscuro/claro manual si no tenemos var(--bg-rgb) */
 :host-context(.light-theme) .sticky-header {
-  background: rgba(255, 255, 255, 0.8);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  background: transparent;
+  border-bottom: none;
 }
 :host-context(:not(.light-theme)) .sticky-header {
-  background: rgba(5, 5, 17, 0.7);
+  background: transparent;
 }
 
 .header-top {
@@ -51,68 +72,86 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 20px;
+  pointer-events: auto; /* Reactivamos clicks en el buscador y título */
 }
 
 .page-title {
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: -0.5px;
+  font-size: 3rem; /* Mucho más grande */
+  font-weight: 900;
+  letter-spacing: -1px;
+  text-transform: uppercase;
   margin: 0;
-  background: linear-gradient(90deg, var(--text-main), var(--text-muted));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  transition: color 0.5s ease;
+  text-shadow: 0 0 30px rgba(0,0,0,0.2); /* Sutil resplandor en el texto */
+  line-height: 1;
 }
 
 /* --- BARRA DE FILTROS (Píldoras) --- */
 .filters-bar {
   display: flex;
-  gap: 12px;
+  gap: 15px;
   overflow-x: auto;
-  padding-bottom: 5px;
+  padding: 5px 5px 15px 5px; /* Espacio para la sombra */
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* IE */
   mask-image: linear-gradient(to right, black 95%, transparent 100%); /* Desvanecimiento al final */
+  pointer-events: auto; /* Reactivamos clicks en los filtros */
 }
 .filters-bar::-webkit-scrollbar { display: none; }
 
 .filter-pill {
-  background: var(--bg-input);
-  border: 1px solid var(--border-color);
+  /* Fondo transparente/glass en lugar de negro sólido */
+  background: rgba(255, 255, 255, 0.03); 
+  border: 1px solid rgba(255, 255, 255, 0.1);
   color: var(--text-muted);
-  padding: 8px 20px;
+  
+  /* Más grandes */
+  padding: 12px 28px;
   border-radius: 100px;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   font-weight: 600;
+  letter-spacing: 0.5px;
+  
   white-space: nowrap;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  backdrop-filter: blur(5px);
+}
+
+/* Ajuste para modo claro */
+:host-context(.light-theme) .filter-pill {
+  background: rgba(0, 0, 0, 0.03);
+  border-color: rgba(0, 0, 0, 0.1);
 }
 
 .filter-pill:hover {
-  background: var(--bg-card);
-  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-3px);
   color: var(--text-main);
-  border-color: var(--text-muted);
+  border-color: var(--text-main);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
 }
 
 .filter-pill.active {
-  background: var(--text-main);
-  color: var(--bg-main);
-  border-color: var(--text-main);
-  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+  /* Estilo activo más impactante */
+  background: var(--text-main); /* Blanco en dark mode */
+  color: var(--bg-main); /* Negro en dark mode */
+  border-color: transparent;
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
   transform: scale(1.05);
+  font-weight: 800;
 }
 
 /* Indicador de color en la píldora */
 .pill-dot {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background-color: currentColor;
-  opacity: 0.7;
+  box-shadow: 0 0 8px currentColor; /* El punto ahora brilla */
 }
 
 /* --- BUSCADOR MODERNO --- */
@@ -365,7 +404,8 @@
   .masonry-grid { column-count: 1; } /* En móvil muy pequeño, 1 columna */
   .header-top { flex-direction: column; align-items: flex-start; gap: 10px; }
   .search-modern { max-width: 100%; }
-  .page-title { font-size: 1.2rem; }
+  .page-title { font-size: 2rem; } /* Ajuste de título en móvil */
+  .filter-pill { padding: 10px 20px; font-size: 0.85rem; }
 }
 
 /* Resaltado de texto en búsqueda (innerHTML) */

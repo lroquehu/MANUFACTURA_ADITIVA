@@ -96,11 +96,15 @@ export class PublicationsComponent implements OnInit {
     }
   }
 
-  getActiveLabel() {
-    if (this.selectedCategory() === 'all') return 'Catálogo Completo';
-    const cat = this.categories().find(c => c.id === this.selectedCategory());
-    return cat ? cat.label : 'Colección';
-  }
+  // Computamos la información de la categoría activa para la UI
+  activeCategoryInfo = computed(() => {
+    const catId = this.selectedCategory();
+    const foundCat = this.categories().find(c => c.id === catId);
+    
+    return foundCat 
+      ? { label: foundCat.label, color: foundCat.color }
+      : { label: 'CATÁLOGO DIGITAL', color: 'var(--text-main)' }; // Default
+  });
 
   filteredPublications = computed(() => {
     const term = this.searchTerm().toLowerCase();
