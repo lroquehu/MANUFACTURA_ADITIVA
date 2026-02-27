@@ -70,6 +70,14 @@ td { padding: 15px 20px; color: var(--text-main); border-bottom: 1px solid var(-
 
 /* Estilos nuevos para Imagen y Fecha */
 .thumb { width: 50px; height: 50px; object-fit: cover; border-radius: 8px; background: #333; }
+.thumb-placeholder {
+    width: 50px; height: 50px;
+    background: var(--bg-input);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-muted);
+}
+.thumb-placeholder svg { width: 24px; height: 24px; opacity: 0.5; }
 .name-cell { display: flex; flex-direction: column; gap: 4px; }
 .date-sub { font-size: 0.75rem; color: var(--text-muted); }
 .hint { font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 4px; }
