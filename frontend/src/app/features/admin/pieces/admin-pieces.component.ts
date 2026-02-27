@@ -2,6 +2,7 @@ import { Component, signal, inject, OnInit, PLATFORM_ID, computed } from '@angul
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { API_CONFIG } from '../../../core/services/api.config'; // <--- 1. IMPORTAR
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
@@ -15,6 +16,7 @@ import { ToastService } from '../../../core/services/toast.service';
 })
 export class AdminPiecesComponent implements OnInit {
   http = inject(HttpClient);
+  route = inject(ActivatedRoute);
   platformId = inject(PLATFORM_ID);
   authService = inject(AuthService);
   toastService = inject(ToastService);
@@ -78,13 +80,30 @@ export class AdminPiecesComponent implements OnInit {
     if (isPlatformBrowser(this.platformId)) {
       this.loadPiezas();
       this.loadCategorias();
+      
+      // Si venimos del dashboard con ?crear=true, abrimos el modal
+      this.route.queryParams.subscribe(params => {
+        if (params['crear'] === 'true') {
+          this.openModal(null);
+        }
+      });
     }
   }
 
   loadPiezas() {
     // USAR CONFIGURACIÓN RELATIVA
     this.http.get<any[]>(`${API_CONFIG.adminUrl}/piezas`)
-      .subscribe(data => this.piezas.set(data));
+      .subscribe(data => {
+        this.piezas.set(data);
+
+        // Verificar si hay una petición de edición en la URL (?editar=123)
+        const params = this.route.snapshot.queryParams;
+        if (params['editar']) {
+          const idEditar = Number(params['editar']);
+          const piezaEncontrada = data.find(p => p.id === idEditar);
+          if (piezaEncontrada) this.openModal(piezaEncontrada);
+        }
+      });
   }
 
   loadCategorias() {
