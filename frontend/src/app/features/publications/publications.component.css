@@ -189,7 +189,8 @@
 .search-modern {
   position: relative;
   width: 100%;
-  max-width: 300px;
+  max-width: 300px; 
+  right: 60px;
 }
 
 .search-modern input {
