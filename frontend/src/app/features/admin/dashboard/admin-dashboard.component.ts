@@ -16,6 +16,7 @@ export class AdminDashboardComponent implements OnInit {
   router = inject(Router);
   platformId = inject(PLATFORM_ID);
   data = signal<any>(null);
+  userName = signal<string>('Administrador');
   
   // Datos para la UI mejorada
   today = new Date();
@@ -23,6 +24,17 @@ export class AdminDashboardComponent implements OnInit {
 
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
+      // Recuperar nombre de usuario del localStorage
+      const userStored = localStorage.getItem('user');
+      if (userStored) {
+        try {
+          const userObj = JSON.parse(userStored);
+          this.userName.set(userObj.nombreUsuario || userObj.username || 'Administrador');
+        } catch {
+          this.userName.set(userStored);
+        }
+      }
+
       // 1. Cargar Estadísticas (Gráficos y Contadores)
       this.http.get<any>(`${API_CONFIG.adminUrl}/dashboard-stats`)
         .subscribe(res => this.data.set(res));

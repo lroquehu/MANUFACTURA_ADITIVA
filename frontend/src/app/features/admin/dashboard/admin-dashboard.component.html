@@ -2,7 +2,7 @@
   <div class="dashboard-header">
     <div>
       <p class="date-badge">{{ today | date:'fullDate' | titlecase }}</p>
-      <h1>{{ getGreeting() }}, Administrador</h1>
+      <h1>{{ getGreeting() }}, {{ userName() }}</h1>
       <p class="subtitle">Aquí tienes el resumen de actividad de Manufactura Aditiva.</p>
     </div>
     <button class="btn-logout" (click)="logout()">
