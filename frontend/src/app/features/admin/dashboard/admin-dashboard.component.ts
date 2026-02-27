@@ -17,6 +17,7 @@ export class AdminDashboardComponent implements OnInit {
   platformId = inject(PLATFORM_ID);
   data = signal<any>(null);
   userName = signal<string>('Administrador');
+  userInitial = signal<string>('A');
   
   // Datos para la UI mejorada
   today = new Date();
@@ -29,9 +30,12 @@ export class AdminDashboardComponent implements OnInit {
       if (userStored) {
         try {
           const userObj = JSON.parse(userStored);
-          this.userName.set(userObj.nombreUsuario || userObj.username || 'Administrador');
+          const name = userObj.nombreUsuario || userObj.username || 'Administrador';
+          this.userName.set(name);
+          this.userInitial.set(name.charAt(0).toUpperCase());
         } catch {
           this.userName.set(userStored);
+          this.userInitial.set(userStored.charAt(0).toUpperCase());
         }
       }
 

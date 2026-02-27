@@ -1,9 +1,12 @@
 <div class="dashboard-container">
   <div class="dashboard-header">
-    <div>
-      <p class="date-badge">{{ today | date:'fullDate' | titlecase }}</p>
-      <h1>{{ getGreeting() }}, {{ userName() }}</h1>
-      <p class="subtitle">Aquí tienes el resumen de actividad de Manufactura Aditiva.</p>
+    <div class="header-left">
+      <div class="user-avatar">{{ userInitial() }}</div>
+      <div>
+        <p class="date-badge">{{ today | date:'fullDate' | titlecase }}</p>
+        <h1>{{ getGreeting() }}, {{ userName() }}</h1>
+        <p class="subtitle">Aquí tienes el resumen de actividad de Manufactura Aditiva.</p>
+      </div>
     </div>
     <button class="btn-logout" (click)="logout()">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
