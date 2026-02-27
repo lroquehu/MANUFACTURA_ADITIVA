@@ -75,7 +75,7 @@
             <td class="actions-col" *ngIf="isAdmin()">
                 <div class="actions">
                 <a [routerLink]="pieza.estado === 'PUBLICADO' ? ['/pieza', pieza.id] : null" 
-                   [attr.target]="pieza.estado === 'PUBLICADO' ? '_blank' : null"
+                   target="_blank"
                    class="btn-icon view" 
                    [class.disabled]="pieza.estado !== 'PUBLICADO'"
                    data-tooltip="Ver en web pública">
