@@ -18,6 +18,7 @@ export class AdminDashboardComponent implements OnInit {
   data = signal<any>(null);
   userName = signal<string>('Administrador');
   userInitial = signal<string>('A');
+  isMenuOpen = signal<boolean>(false);
   
   // Datos para la UI mejorada
   today = new Date();
@@ -82,6 +83,10 @@ export class AdminDashboardComponent implements OnInit {
     const total = (this.data()?.totales?.publicadas || 0) + (this.data()?.totales?.ocultas || 0);
     if (total === 0) return 0;
     return Math.round((this.data()?.totales[key] / total) * 100);
+  }
+
+  toggleMenu() {
+    this.isMenuOpen.update(v => !v);
   }
 
   logout() {

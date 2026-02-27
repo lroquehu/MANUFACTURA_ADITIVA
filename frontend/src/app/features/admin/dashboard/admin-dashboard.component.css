@@ -17,6 +17,80 @@ h1 { font-size: 2rem; margin: 0; color: var(--text-main); }
   gap: 20px;
 }
 
+.avatar-wrapper {
+  position: relative;
+  cursor: pointer;
+}
+
+.menu-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 90;
+  cursor: default;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 75px;
+  left: 0;
+  width: 220px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+  z-index: 100;
+  overflow: hidden;
+  animation: fadeIn 0.2s ease-out;
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-header {
+  padding: 15px 20px;
+  background: rgba(59, 130, 246, 0.05);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.menu-user {
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.menu-role {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  color: var(--text-main);
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: background 0.2s;
+  background: transparent;
+  border: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-item:hover { background: var(--bg-input); }
+.menu-item svg { width: 18px; height: 18px; color: var(--text-muted); }
+.menu-item.logout { color: #ef4444; }
+.menu-item.logout:hover { background: rgba(239, 68, 68, 0.1); }
+.menu-divider { height: 1px; background: var(--border-color); margin: 4px 0; }
+
 .user-avatar {
   width: 64px;
   height: 64px;
@@ -31,7 +105,7 @@ h1 { font-size: 2rem; margin: 0; color: var(--text-main); }
   box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
   flex-shrink: 0;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
-  cursor: default;
+  cursor: pointer;
 }
 
 .user-avatar:hover {
