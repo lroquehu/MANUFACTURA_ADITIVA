@@ -94,7 +94,7 @@ export class AdminPiecesComponent implements OnInit {
     // USAR CONFIGURACIÓN RELATIVA
     this.http.get<any[]>(`${API_CONFIG.adminUrl}/piezas`)
       .subscribe(data => {
-        this.piezas.set(data);
+        this.piezas.set(data.map(p => ({ ...p, imageError: false })));
 
         // Verificar si hay una petición de edición en la URL (?editar=123)
         const params = this.route.snapshot.queryParams;
@@ -221,5 +221,9 @@ export class AdminPiecesComponent implements OnInit {
           }
         });
     }
+  }
+
+  handleImageError(pieza: any) {
+    pieza.imageError = true;
   }
 }

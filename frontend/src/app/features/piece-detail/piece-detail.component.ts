@@ -30,6 +30,7 @@ export class PieceDetailComponent implements OnInit {
   isConverting = signal(false);
   volume = signal(15); // Volumen inicial (0-30)
   showAudioControls = signal(false); // NUEVO: Controla visibilidad basada en config
+  imageLoadError = signal(false); // NUEVO: Estado de error de imagen
   
   // NUEVO: Escala del modelo 3D para corregir tamaño "gigante" en AR.
   // '0.05 0.05 0.05' reduce el modelo al 5% de su tamaño original.
@@ -84,6 +85,7 @@ export class PieceDetailComponent implements OnInit {
         if (data.archivos && data.archivos.length > 0) {
           const initial = data.archivos.find((a: any) => a.es_modelo) || data.archivos[0];
           this.selectedFile.set(initial);
+          this.imageLoadError.set(false);
         }
       },
       error: (err) => console.error('Error cargando pieza:', err)
@@ -92,6 +94,7 @@ export class PieceDetailComponent implements OnInit {
 
   selectFile(file: any) {
     this.selectedFile.set(file);
+    this.imageLoadError.set(false);
     this.resetZoom();
   }
 
@@ -291,5 +294,9 @@ export class PieceDetailComponent implements OnInit {
     }
     
     this.iotService.sendMessage(payload);
+  }
+
+  handleImageError(event: any) {
+    this.imageLoadError.set(true);
   }
 }
