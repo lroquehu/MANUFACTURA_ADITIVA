@@ -67,6 +67,7 @@ export class PieceDetailComponent implements OnInit {
       this.route.paramMap.subscribe(params => {
         const id = params.get('id');
         if (id) {
+          window.scrollTo(0, 0);
           this.loadPiece(id);
         }
       });
