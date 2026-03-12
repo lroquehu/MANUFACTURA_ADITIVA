@@ -22,9 +22,11 @@ export class AdminLayoutComponent implements OnInit {
   userRole = computed(() => this.authService.currentUser()?.role || 'Panel de Control');
 
   isMobileMenuOpen = signal(false);
+  isSidebarCollapsed = signal(false);
   showMobileButton = signal(true);
   exhibitionMode = signal(false); // Estado del Modo Exhibición
   audioMode = signal(false); // Estado de Controles de Audio
+  motorMode = signal(false); // NUEVO: Estado de Controles de Motor
   private lastScrollTop = 0;
   private touchStartX = 0;
 
@@ -42,6 +44,10 @@ export class AdminLayoutComponent implements OnInit {
       // Cargar estado de Audio
       const audioState = localStorage.getItem('audio_mode');
       this.audioMode.set(audioState === 'true');
+
+      // Cargar estado de Motor
+      const motorState = localStorage.getItem('motor_mode');
+      this.motorMode.set(motorState === 'true');
     }
   }
 
@@ -66,6 +72,13 @@ export class AdminLayoutComponent implements OnInit {
     }
   }
 
+  toggleMotorMode() {
+    this.motorMode.update(v => !v);
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem('motor_mode', String(this.motorMode()));
+    }
+  }
+
   @HostListener('window:scroll')
   onWindowScroll() {
     if (!isPlatformBrowser(this.platformId)) return;
@@ -80,6 +93,10 @@ export class AdminLayoutComponent implements OnInit {
 
   toggleMobileMenu() {
     this.isMobileMenuOpen.update(v => !v);
+  }
+
+  toggleSidebar() {
+    this.isSidebarCollapsed.update(v => !v);
   }
 
   closeMobileMenu() {

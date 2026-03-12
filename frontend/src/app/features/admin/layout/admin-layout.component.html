@@ -6,59 +6,81 @@
     <button class="mobile-toggle" [class.hidden]="!showMobileButton()" (click)="toggleMobileMenu()">☰</button>
     <div class="sidebar-overlay" [class.active]="isMobileMenuOpen()" (click)="closeMobileMenu()"></div>
 
-    <aside class="sidebar" [class.active]="isMobileMenuOpen()" (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event)">
+    <aside class="sidebar" [class.active]="isMobileMenuOpen()" [class.collapsed]="isSidebarCollapsed()" (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event)">
+    
+    <!-- Botón Colapsar (Escritorio) -->
+    <button class="collapse-btn" (click)="toggleSidebar()">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+        </svg>
+    </button>
+
     <div class="user-profile-section">
         <div class="avatar-circle">{{ initial }}</div>
         <div class="user-details">
             <span class="user-name">{{ username() }}</span>
-            <span class="user-role">{{ userRole() }}</span>
+            <span class="user-role">Admin</span>
         </div>
     </div>
 
     <nav class="nav-menu">
-        <a routerLink="/admin/dashboard" routerLinkActive="active" class="nav-item" (click)="closeMobileMenu()">
-        <div class="nav-dot"></div>
-        Dashboard
+        <a routerLink="/admin/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-item" (click)="closeMobileMenu()" title="Dashboard">
+            <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" /></svg>
+            <span class="nav-text">Dashboard</span>
         </a>
-        <a routerLink="/admin/piezas" routerLinkActive="active" class="nav-item" (click)="closeMobileMenu()">
-        <div class="nav-dot"></div>
-        Piezas
+        <a routerLink="/admin/piezas" routerLinkActive="active" class="nav-item" (click)="closeMobileMenu()" title="Piezas">
+            <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25-9 5.25m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" /></svg>
+            <span class="nav-text">Piezas</span>
         </a>
-        <a routerLink="/admin/categorias" routerLinkActive="active" class="nav-item" (click)="closeMobileMenu()">
-        <div class="nav-dot"></div>
-        Categorías
+        <a routerLink="/admin/categorias" routerLinkActive="active" class="nav-item" (click)="closeMobileMenu()" title="Categorías">
+            <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.593l6.202-2.073c.827-.279.999-1.36.3-2.058l-9.581-9.581A2.25 2.25 0 0011.25 3h-1.682z" /></svg>
+            <span class="nav-text">Categorías</span>
         </a>
 
         <!-- SECCIÓN CONFIGURACIÓN DISPOSITIVO -->
         <div class="settings-section">
+            <div class="section-label" [class.hidden]="isSidebarCollapsed()">DISPOSITIVOS</div>
+            
             <!-- Modo Exhibición -->
-            <div class="setting-item">
+            <div class="setting-item" title="Modo Exhibición">
                 <div class="setting-header">
-                    <span>📡 Modo Exhibición</span>
+                    <span class="setting-icon">📡</span>
+                    <span class="setting-text">Exhibición</span>
                     <label class="switch">
                         <input type="checkbox" [checked]="exhibitionMode()" (change)="toggleExhibitionMode()">
                         <span class="slider round"></span>
                     </label>
                 </div>
-                <p class="setting-desc">Sincronizar con sensores IoT</p>
             </div>
 
             <!-- Controles de Audio -->
-            <div class="setting-item">
+            <div class="setting-item" title="Audio / IoT">
                 <div class="setting-header">
-                    <span>🎛️ Audio / IoT</span>
+                    <span class="setting-icon">🎛️</span>
+                    <span class="setting-text">Audio / IoT</span>
                     <label class="switch">
                         <input type="checkbox" [checked]="audioMode()" (change)="toggleAudioMode()">
                         <span class="slider round"></span>
                     </label>
                 </div>
-                <p class="setting-desc">Habilitar control de música</p>
+            </div>
+
+            <!-- Controles de Motor -->
+            <div class="setting-item" title="Control de Motor">
+                <div class="setting-header">
+                    <span class="setting-icon">⚙️</span>
+                    <span class="setting-text">Motor</span>
+                    <label class="switch">
+                        <input type="checkbox" [checked]="motorMode()" (change)="toggleMotorMode()">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
             </div>
         </div>
     </nav>
     </aside>
 
-    <main class="main-content">
+    <main class="main-content" [class.collapsed]="isSidebarCollapsed()">
     <div class="content-container">
         <router-outlet></router-outlet>
     </div>
