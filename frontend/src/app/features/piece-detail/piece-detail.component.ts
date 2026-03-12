@@ -30,6 +30,8 @@ export class PieceDetailComponent implements OnInit {
   isConverting = signal(false);
   volume = signal(15); // Volumen inicial (0-30)
   showAudioControls = signal(false); // NUEVO: Controla visibilidad basada en config
+  showMotorControls = signal(false); // NUEVO: Controla visibilidad de motor
+  motorSpeed = signal(200); // Velocidad inicial motor
   imageLoadError = signal(false); // NUEVO: Estado de error de imagen
   
   // NUEVO: Escala del modelo 3D para corregir tamaño "gigante" en AR.
@@ -42,6 +44,7 @@ export class PieceDetailComponent implements OnInit {
   position = signal({ x: 0, y: 0 });
   isDragging = false;
   private volumeTimer: any; // Timer para controlar el envío de datos
+  private speedTimer: any; // Timer para debounce de velocidad
   startMousePos = { x: 0, y: 0 };
 
   constructor() {
@@ -75,7 +78,10 @@ export class PieceDetailComponent implements OnInit {
       // Verificar permisos: Usuario Logueado + Configuración de Audio Activada
       const isLoggedIn = this.authService.isAuthenticated();
       const audioEnabled = localStorage.getItem('audio_mode') === 'true';
+      const motorEnabled = localStorage.getItem('motor_mode') === 'true';
+      
       this.showAudioControls.set(isLoggedIn && audioEnabled);
+      this.showMotorControls.set(isLoggedIn && motorEnabled);
     }
   }
 
@@ -281,12 +287,23 @@ export class PieceDetailComponent implements OnInit {
     }, 100); // 100ms de espera es imperceptible para el humano pero salva al ESP32
   }
 
-  controlarPieza(accion: string, valor?: number) {
+  onMotorSpeedChange(event: Event) {
+    const value = (event.target as HTMLInputElement).valueAsNumber;
+    this.motorSpeed.set(value);
+
+    if (this.speedTimer) clearTimeout(this.speedTimer);
+    this.speedTimer = setTimeout(() => {
+      this.controlarPieza('SET_SPEED', value);
+    }, 100);
+  }
+
+  controlarPieza(accion: string, valor?: number, extras?: any) {
     if (!this.piece()) return;
     
     const payload: any = {
       piezaId: this.piece().id,
-      accion: accion
+      accion: accion,
+      ...extras
     };
 
     // Si hay un valor (ej: volumen 0-100), lo agregamos al mensaje

@@ -71,6 +71,25 @@
     flex-direction: column;
 }
 
+/* Botón para colapsar sidebar */
+.collapse-btn {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 5px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+.collapse-btn:hover { background: var(--bg-input); color: var(--text-main); }
+.collapse-btn svg { width: 20px; height: 20px; }
+
 .user-profile-section {
     display: flex;
     align-items: center;
@@ -122,6 +141,13 @@
     transform: translateX(5px);
 }
 
+/* Corrección de tamaño de iconos */
+.nav-icon {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+}
+
 .nav-item:hover .nav-dot {
     background-color: var(--primary);
     opacity: 1;
@@ -152,6 +178,7 @@
     display: flex; justify-content: space-between; align-items: center;
     color: var(--text-main); font-weight: 600; font-size: 0.9rem;
 }
+.setting-icon { font-size: 1.2rem; margin-right: 8px; }
 .setting-desc {
     font-size: 0.75rem; color: var(--text-muted); margin: 5px 0 0 0;
 }
