@@ -495,7 +495,107 @@ model-viewer {
     transform: translateY(-2px);
 }
 
-/* --- MOTOR CONTROLS --- */
+/* --- Track Selector --- */
+.track-selector-wrapper {
+    width: 100%;
+    margin-top: 1rem;
+    padding: 0.75rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    background-color: #f3e5f51a; /* Tono morado del ejemplo, pero sutil */
+}
+
+.track-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 700;
+    padding: 0 0.25rem;
+}
+
+.track-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.track-select {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    color: var(--text-main);
+    font-weight: 600;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.track-select:focus {
+    border-color: #9c27b0; /* Purple from example */
+}
+
+.track-select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-play-track {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background-color: #9c27b0; /* Purple from example */
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-play-track:hover:not(:disabled) {
+    background-color: #8e24aa;
+    transform: translateY(-1px);
+}
+
+.btn-play-track:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.divider-v {
+    width: 1px;
+    height: 24px;
+    background-color: var(--border-color);
+}
+
+.btn-refresh-track {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0; /* Corrección: evita que el padding por defecto desplace el icono */
+}
+
+.btn-refresh-track:hover {
+    background: var(--border-color);
+    color: var(--text-main);
+}
+
 .motor-controls-wrapper {
     width: 100%;
     margin-top: 0.5rem;
