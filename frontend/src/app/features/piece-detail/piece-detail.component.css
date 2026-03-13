@@ -447,6 +447,40 @@ model-viewer {
     color: var(--text-muted);
 }
 
+/* Wrapper para el tooltip de volumen */
+.volume-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100px; /* Aseguramos que coincida con el input */
+}
+
+/* Estilo genérico para tooltips de valor (Velocidad y Volumen) */
+.value-tooltip {
+    position: absolute;
+    top: -30px;
+    transform: translateX(-50%);
+    background-color: var(--text-main);
+    color: var(--bg-card);
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s, top 0.2s;
+    white-space: nowrap;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    z-index: 20;
+}
+
+.volume-wrapper:hover .value-tooltip,
+.volume-wrapper:active .value-tooltip,
+.volume-range:active + .value-tooltip {
+    opacity: 1;
+    top: -25px;
+}
+
 .volume-range {
     appearance: none;
     -webkit-appearance: none;
@@ -591,6 +625,10 @@ model-viewer {
     padding: 0; /* Corrección: evita que el padding por defecto desplace el icono */
 }
 
+.btn-refresh-track.spinning svg {
+    animation: spin 1s linear infinite;
+}
+
 .btn-refresh-track:hover {
     background: var(--border-color);
     color: var(--text-main);
@@ -661,6 +699,40 @@ model-viewer {
     text-transform: uppercase;
     color: var(--text-muted);
     font-weight: 700;
+}
+
+/* Wrapper para el tooltip flotante */
+.range-wrapper {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    padding-top: 25px; /* Espacio para el tooltip arriba */
+}
+
+.speed-tooltip {
+    position: absolute;
+    top: -5px;
+    transform: translateX(-50%);
+    background-color: var(--text-main);
+    color: var(--bg-card);
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s, top 0.2s;
+    white-space: nowrap;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+/* Mostrar tooltip al pasar el mouse o arrastrar */
+.range-wrapper:hover .speed-tooltip,
+.range-wrapper:active .speed-tooltip,
+.motor-range:active + .speed-tooltip {
+    opacity: 1;
+    top: 0;
 }
 
 .motor-range {

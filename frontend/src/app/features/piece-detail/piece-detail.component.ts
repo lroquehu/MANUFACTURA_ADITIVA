@@ -34,6 +34,7 @@ export class PieceDetailComponent implements OnInit {
   showAudioControls = signal(false); // NUEVO: Controla visibilidad basada en config
   showMotorControls = signal(false); // NUEVO: Controla visibilidad de motor
   motorSpeed = signal(200); // Velocidad inicial motor
+  isRefreshingTracks = signal(false); // Estado para animación de carga
   imageLoadError = signal(false); // NUEVO: Estado de error de imagen
   
   // NUEVO: Escala del modelo 3D para corregir tamaño "gigante" en AR.
@@ -359,6 +360,9 @@ export class PieceDetailComponent implements OnInit {
 
   // NUEVO: Envía el comando para obtener la cantidad de audios
   requestAudioCount() {
+    // Activamos la animación
+    this.isRefreshingTracks.set(true);
+    setTimeout(() => this.isRefreshingTracks.set(false), 1000); // Desactivar tras 1s para feedback visual
     console.log('📡 Solicitando conteo de audios...');
     this.controlarPieza('GET_AUDIO_COUNT');
   }
