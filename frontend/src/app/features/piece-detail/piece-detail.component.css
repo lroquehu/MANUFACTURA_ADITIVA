@@ -447,6 +447,40 @@ model-viewer {
     color: var(--text-muted);
 }
 
+/* Wrapper para el tooltip de volumen */
+.volume-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100px; /* Aseguramos que coincida con el input */
+}
+
+/* Estilo genérico para tooltips de valor (Velocidad y Volumen) */
+.value-tooltip {
+    position: absolute;
+    top: -30px;
+    transform: translateX(-50%);
+    background-color: var(--text-main);
+    color: var(--bg-card);
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s, top 0.2s;
+    white-space: nowrap;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    z-index: 20;
+}
+
+.volume-wrapper:hover .value-tooltip,
+.volume-wrapper:active .value-tooltip,
+.volume-range:active + .value-tooltip {
+    opacity: 1;
+    top: -25px;
+}
+
 .volume-range {
     appearance: none;
     -webkit-appearance: none;
@@ -495,7 +529,111 @@ model-viewer {
     transform: translateY(-2px);
 }
 
-/* --- MOTOR CONTROLS --- */
+/* --- Track Selector --- */
+.track-selector-wrapper {
+    width: 100%;
+    margin-top: 1rem;
+    padding: 0.75rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    background-color: #f3e5f51a; /* Tono morado del ejemplo, pero sutil */
+}
+
+.track-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 700;
+    padding: 0 0.25rem;
+}
+
+.track-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.track-select {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    color: var(--text-main);
+    font-weight: 600;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.track-select:focus {
+    border-color: #9c27b0; /* Purple from example */
+}
+
+.track-select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-play-track {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background-color: #9c27b0; /* Purple from example */
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-play-track:hover:not(:disabled) {
+    background-color: #8e24aa;
+    transform: translateY(-1px);
+}
+
+.btn-play-track:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.divider-v {
+    width: 1px;
+    height: 24px;
+    background-color: var(--border-color);
+}
+
+.btn-refresh-track {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0; /* Corrección: evita que el padding por defecto desplace el icono */
+}
+
+.btn-refresh-track.spinning svg {
+    animation: spin 1s linear infinite;
+}
+
+.btn-refresh-track:hover {
+    background: var(--border-color);
+    color: var(--text-main);
+}
+
 .motor-controls-wrapper {
     width: 100%;
     margin-top: 0.5rem;
@@ -561,6 +699,40 @@ model-viewer {
     text-transform: uppercase;
     color: var(--text-muted);
     font-weight: 700;
+}
+
+/* Wrapper para el tooltip flotante */
+.range-wrapper {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    padding-top: 25px; /* Espacio para el tooltip arriba */
+}
+
+.speed-tooltip {
+    position: absolute;
+    top: -5px;
+    transform: translateX(-50%);
+    background-color: var(--text-main);
+    color: var(--bg-card);
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s, top 0.2s;
+    white-space: nowrap;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+/* Mostrar tooltip al pasar el mouse o arrastrar */
+.range-wrapper:hover .speed-tooltip,
+.range-wrapper:active .speed-tooltip,
+.motor-range:active + .speed-tooltip {
+    opacity: 1;
+    top: 0;
 }
 
 .motor-range {

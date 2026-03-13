@@ -27,11 +27,14 @@ export class PieceDetailComponent implements OnInit {
   piece = signal<any>(null);
   selectedFile = signal<any>(null);
   showDownloadMenu = signal(false);
+  audioTracks = signal<{index: number, name: string}[]>([]); // NUEVO: Lista dinámica de pistas
+  selectedTrack = signal<string>(''); // NUEVO: Pista seleccionada en el dropdown
   isConverting = signal(false);
   volume = signal(15); // Volumen inicial (0-30)
   showAudioControls = signal(false); // NUEVO: Controla visibilidad basada en config
   showMotorControls = signal(false); // NUEVO: Controla visibilidad de motor
   motorSpeed = signal(200); // Velocidad inicial motor
+  isRefreshingTracks = signal(false); // Estado para animación de carga
   imageLoadError = signal(false); // NUEVO: Estado de error de imagen
   
   // NUEVO: Escala del modelo 3D para corregir tamaño "gigante" en AR.
@@ -82,18 +85,55 @@ export class PieceDetailComponent implements OnInit {
       
       this.showAudioControls.set(isLoggedIn && audioEnabled);
       this.showMotorControls.set(isLoggedIn && motorEnabled);
+
+      // NUEVO: Escuchar mensajes del WebSocket (asumiendo que IotService expone 'messages$' u observable similar)
+      if (this.iotService.messages$) {
+        console.log('🔌 Conectado al flujo de mensajes IoT.');
+        this.iotService.messages$.subscribe((msg: any) => {
+          // Normalizar datos: intentar parsear si viene como string o evento raw
+          let data = msg;
+          if (msg && typeof msg === 'string') {
+             try { data = JSON.parse(msg); } catch(e) { /* ignorar si no es json */ }
+          } else if (msg?.data && typeof msg.data === 'string') {
+             try { data = JSON.parse(msg.data); } catch(e) { /* ignorar */ }
+          }
+
+          // Lógica copiada del HTML: si es AUDIO_COUNT, poblamos la lista
+          if (data && data.tipo === 'AUDIO_COUNT' && this.piece() && data.piezaId == this.piece().id) {
+            console.log('📩 Recibido conteo de audios:', data.total);
+            this.updateAudioTracks(data.total);
+          }
+
+          // NUEVO: Sincronizar volumen si cambia externamente (físico o desde otra web)
+          // Aceptamos 'VOL_CHANGED' (evento del dispositivo) o 'SET_VOL' (eco del servidor)
+          if (data && (data.tipo === 'VOL_CHANGED' || data.accion === 'SET_VOL') && typeof data.valor === 'number') {
+             this.volume.set(data.valor);
+          }
+
+          // NUEVO: Sincronizar velocidad motor si cambia externamente
+          // Aceptamos 'SPEED_CHANGED' (evento dispositivo) o 'SET_SPEED' (eco servidor)
+          if (data && (data.tipo === 'SPEED_CHANGED' || data.accion === 'SET_SPEED') && typeof data.valor === 'number') {
+             this.motorSpeed.set(data.valor);
+          }
+        });
+      } else {
+        console.warn('⚠️ No se detectó un observable de mensajes (messages$) en IotService.');
+      }
     }
   }
 
   loadPiece(id: string) {
     this.http.get<any>(`${API_CONFIG.baseUrl}/piezas/${id}`).subscribe({
       next: (data) => {
+        console.log('📦 Datos de pieza recibidos:', data); // DEBUG: Verifica si aquí aparece el array 'pistas'
         this.piece.set(data);
         if (data.archivos && data.archivos.length > 0) {
           const initial = data.archivos.find((a: any) => a.es_modelo) || data.archivos[0];
           this.selectedFile.set(initial);
           this.imageLoadError.set(false);
         }
+        // NUEVO: Pedir conteo de audios al cargar la pieza
+        this.requestAudioCount();
       },
       error: (err) => console.error('Error cargando pieza:', err)
     });
@@ -316,5 +356,44 @@ export class PieceDetailComponent implements OnInit {
 
   handleImageError(event: any) {
     this.imageLoadError.set(true);
+  }
+
+  // NUEVO: Envía el comando para obtener la cantidad de audios
+  requestAudioCount() {
+    // Activamos la animación
+    this.isRefreshingTracks.set(true);
+    setTimeout(() => this.isRefreshingTracks.set(false), 1000); // Desactivar tras 1s para feedback visual
+    console.log('📡 Solicitando conteo de audios...');
+    this.controlarPieza('GET_AUDIO_COUNT');
+  }
+
+  // NUEVO: Genera la lista de pistas basada en el total reportado por el ESP32
+  updateAudioTracks(total: number) {
+    const tracks = [];
+    for (let i = 1; i <= total; i++) {
+      tracks.push({
+        index: i,
+        name: `Pista ${i}`
+      });
+    }
+    this.audioTracks.set(tracks);
+
+    // Si hay pistas, pre-seleccionar la primera para que no esté vacío
+    if (tracks.length > 0 && this.selectedTrack() === '') {
+      this.selectedTrack.set(tracks[0].index.toString());
+    }
+
+    console.log(`✅ Cargadas ${total} pistas de audio desde la SD.`);
+  }
+
+  onTrackSelectionChange(event: Event) {
+    this.selectedTrack.set((event.target as HTMLSelectElement).value);
+  }
+
+  playSelectedTrack() {
+    const trackNum = this.selectedTrack();
+    if (trackNum) {
+      this.controlarPieza('PLAY_TRACK', undefined, { track: parseInt(trackNum, 10) });
+    }
   }
 }

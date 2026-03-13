@@ -1,5 +1,6 @@
 import { Injectable, signal, inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { Subject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -10,6 +11,10 @@ export class IotService {
   
   // Señal que guarda el ID de la última pieza tocada
   public ultimoToque = signal<number | null>(null);
+
+  // NUEVO: Canal para compartir mensajes con los componentes
+  private messagesSubject = new Subject<any>();
+  public messages$ = this.messagesSubject.asObservable();
 
   connect() {
     // Solo nos conectamos si estamos en el navegador (no en el servidor)
@@ -37,6 +42,9 @@ export class IotService {
         // Parseamos el mensaje como JSON
         // Esperamos: { "piezaId": 23, "accion": "PLAY_PAUSE" }
         const data = JSON.parse(event.data);
+
+        // IMPORTANTE: Retransmitir el mensaje a quien esté escuchando (PieceDetailComponent)
+        this.messagesSubject.next(data);
         
         // FIX: Ignoramos SOLO el comando TOUCH_RAW (ruido). Permitimos TOUCH (interacción real).
         if (data.tipo === 'TOUCH_RAW') return;
