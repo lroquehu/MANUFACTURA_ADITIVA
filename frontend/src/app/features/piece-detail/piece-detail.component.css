@@ -32,9 +32,9 @@
 .split-layout {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 3rem;
+    gap: 2rem;
     padding: 0 1.5rem;
-    box-sizing: border-box; /* Vital para evitar el desborde horizontal */
+    box-sizing: border-box;
     align-items: start;
     max-width: 1200px;
     margin: 0 auto;
@@ -44,6 +44,7 @@
 @media (min-width: 1024px) {
     .split-layout {
         grid-template-columns: 1.2fr 0.8fr;
+        align-items: start;
     }
 }
 
@@ -194,42 +195,49 @@ model-viewer {
 .info-panel {
     width: 100%;
     box-sizing: border-box;
-    min-width: 0; /* Evita desborde de flex items hijos */
+    min-width: 0;
+    background: var(--bg-card);
+    border-radius: 24px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05);
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
 }
 
 .category-pill {
     display: inline-block;
     background: rgba(251, 146, 60, 0.1);
     color: #fb923c;
-    padding: 0.5rem 1.25rem;
-    border-radius: 10px;
-    font-size: 0.85rem;
+    padding: 0.4rem 1rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
     font-weight: 800;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1rem;
     letter-spacing: 0.05em;
 }
 
 .title {
-    font-size: 3rem;
+    font-size: 2.5rem;
     font-weight: 900;
     color: var(--text-main);
     line-height: 1.1;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.5rem;
     word-wrap: break-word;
     overflow-wrap: break-word;
 }
 
 .date-badge {
     color: var(--text-muted);
-    font-size: 0.95rem;
-    margin-bottom: 2.5rem;
+    font-size: 0.9rem;
+    margin-bottom: 1.25rem;
 }
 
 .description {
-    font-size: 1.2rem;
-    line-height: 1.8;
+    font-size: 1rem;
+    line-height: 1.7;
     color: var(--text-muted);
-    margin-bottom: 3rem;
+    margin-bottom: 1.5rem;
     word-wrap: break-word;
     overflow-wrap: break-word;
 }
@@ -237,29 +245,29 @@ model-viewer {
 .divider {
     height: 1px;
     background: var(--border-color);
-    margin: 2.5rem 0;
+    margin: 1.25rem 0;
 }
 
 .specs-box {
     background: var(--bg-input);
-    padding: 2rem;
-    border-radius: 20px;
+    padding: 1.25rem;
+    border-radius: 16px;
     border: 1px solid var(--border-color);
-    margin-bottom: 2.5rem;
+    margin-bottom: 1.5rem;
     box-sizing: border-box;
 }
 
 .specs-title {
-    font-size: 1.1rem;
+    font-size: 0.95rem;
     font-weight: 800;
     color: var(--text-main);
-    margin-bottom: 1.5rem;
+    margin-bottom: 1rem;
 }
 
 .specs-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1rem;
 }
 
 .spec-item .label {
@@ -279,35 +287,83 @@ model-viewer {
 
 .actions {
     display: flex;
-    gap: 1rem;
+    flex-direction: column;
+    gap: 0.875rem;
+}
+
+/* Barra de acciones secundarias */
+.actions-toolbar {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn-icon-action {
+    flex: 1;
+    display: flex;
     align-items: center;
-    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1rem;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-icon-action:hover {
+    background: var(--bg-input);
+    color: var(--text-main);
+    border-color: var(--border-hover);
+}
+
+.btn-icon-ar:hover {
+    background: rgba(251, 146, 60, 0.08);
+    border-color: #fb923c;
+    color: #fb923c;
+}
+
+/* IoT section wrapper */
+.iot-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.iot-section-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    color: var(--text-muted);
+    opacity: 0.6;
 }
 
 .download-group {
     position: relative;
-    flex: 1;
-    min-width: 200px;
+    width: 100%;
 }
 
 .btn-primary {
     width: 100%;
     background: #fb923c;
     color: white;
-    padding: 1.25rem;
-    border-radius: 16px;
+    padding: 1rem 1.5rem;
+    border-radius: 14px;
     border: none;
     font-weight: 700;
-    font-size: 1.1rem;
+    font-size: 1rem;
     cursor: pointer;
     transition: all 0.2s;
     margin-bottom: 0;
-    box-shadow: 0 10px 15px -3px rgba(251, 146, 60, 0.3);
+    box-shadow: 0 4px 12px rgba(251, 146, 60, 0.25);
     display: flex;
     align-items: center;
-    justify-content: space-between; /* Separa texto y flecha */
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
+    justify-content: space-between;
 }
 
 .btn-content {
@@ -318,8 +374,8 @@ model-viewer {
 
 .btn-primary:hover {
     background: #f97316;
-    transform: translateY(-2px);
-    box-shadow: 0 20px 25px -5px rgba(251, 146, 60, 0.4);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(251, 146, 60, 0.35);
 }
 
 .btn-primary:disabled {
@@ -401,83 +457,51 @@ model-viewer {
     animation: spin 1s linear infinite;
 }
 
-.btn-outline {
+/* btn-outline removed — AR moved to actions-toolbar */
+
+/* Botón Compartir: movido a actions-toolbar como btn-icon-action */
+
+/* Contenedor Grid para que cajas de IoT tengan misma altura */
+.hardware-boxes-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-auto-rows: 1fr; /* Magia: Forza todas las tarjetas al mismo alto */
+    gap: 1.5rem;
     width: 100%;
-    flex: 1 1 100%; /* Fuerza salto de línea ocupando todo el ancho */
-    margin-top: 0.5rem; /* Separación visual del bloque superior */
-    background: transparent;
-    color: var(--text-main);
+}
+
+/* Envoltorio uniforme para las cajas de Audio y Motor */
+.hardware-box-wrapper {
+    flex: 1; /* Estirarse todo el contenedor */
+    width: 100%;
     padding: 1.25rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
     border-radius: 16px;
-    border: 2px solid var(--border-color);
-    font-weight: 700;
-    font-size: 1.1rem;
-    cursor: pointer;
-    transition: all 0.2s;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
+    flex-direction: column;
+    gap: 1rem;
+    box-sizing: border-box;
 }
 
-.btn-outline:hover {
-    background: var(--bg-input);
-    border-color: var(--border-hover);
-}
-
-/* Controles IoT Unificados */
-.iot-controls {
+.iot-controls-inner {
     display: flex;
     align-items: center;
     gap: 1rem;
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    padding: 0.5rem;
-    border-radius: 16px;
-    height: 56px; /* Misma altura que los botones */
+    width: 100%;
     box-sizing: border-box;
+    flex-wrap: wrap; /* Evita el desborde permitiendo saltos de línea */
 }
 
-.iot-controls .btn-minimal {
-    border: none;
-    background: transparent;
-    height: 40px;
-    width: 40px;
-}
-
-/* Botón Compartir Independiente */
-.btn-share-standalone {
-    flex: 1; /* Ocupa todo el espacio horizontal disponible */
-    min-width: 140px; /* Tamaño mínimo razonable */
-    min-height: 56px; /* Cambiamos a altura mínima para evitar que se corte */
-    padding: 1rem; /* Añadimos espacio interior para que no se vea aplastado */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    background: var(--bg-input);
-    border: 1px solid var(--border-color);
-    border-radius: 16px;
-    color: var(--text-main);
-    font-weight: 700;
-    font-size: 1rem;
-    cursor: pointer;
-    transition: all 0.2s;
-    box-sizing: border-box;
-}
-.btn-share-standalone:hover {
-    background: rgba(251, 146, 60, 0.1);
-    border-color: #fb923c;
-    color: #fb923c;
-}
-
+/* Controles IoT Unificados */
 .volume-slider-group {
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    padding-right: 1rem;
     border-left: 1px solid var(--border-color);
     padding-left: 1rem;
+    flex: 1; /* Estira el deslizador en escritorio */
+    min-width: 150px; /* Evita que desaparezca si la pantalla se comprime */
 }
 
 .vol-icon {
@@ -489,7 +513,8 @@ model-viewer {
     position: relative;
     display: flex;
     align-items: center;
-    width: 100px; /* Aseguramos que coincida con el input */
+    width: 100%; /* Permitir uso completo */
+    flex: 1;
 }
 
 /* Estilo genérico para tooltips de valor (Velocidad y Volumen) */
@@ -522,7 +547,7 @@ model-viewer {
     appearance: none;
     -webkit-appearance: none;
     -moz-appearance: none;
-    width: 100px;
+    width: 100%; /* Estirar barra nativa */
     height: 4px;
     background: var(--bg-input);
     border-radius: 2px;
@@ -566,18 +591,25 @@ model-viewer {
     transform: translateY(-2px);
 }
 
-/* --- Track Selector --- */
-.track-selector-wrapper {
-    width: 100%;
-    margin-top: 1rem;
-    padding: 0.75rem;
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: 16px;
+.btn-minimal.running {
+    color: #ef4444; /* Rojo advertencia de botón Detener */
+    border-color: rgba(239, 68, 68, 0.3);
+    background: rgba(239, 68, 68, 0.1);
+}
+
+.btn-minimal.running:hover {
+    background: #ef4444;
+    color: white;
+    border-color: #ef4444;
+}
+
+/* --- Track Selector Inner --- */
+.track-selector-inner {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    background-color: #f3e5f51a; /* Tono morado del ejemplo, pero sutil */
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--border-color);
     box-sizing: border-box;
 }
 
@@ -593,11 +625,14 @@ model-viewer {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    flex-wrap: wrap; /* Permite saltar a la siguiente línea si no hay espacio */
+    flex-wrap: wrap; /* Permite saltar de línea limpiamente si no hay espacio */
 }
 
 .track-select {
     flex: 1;
+    min-width: 120px; /* Garantiza un ancho decente antes de saltar */
+    text-overflow: ellipsis;
+    white-space: nowrap;
     padding: 0.75rem 1rem;
     background: var(--bg-input);
     border: 1px solid var(--border-color);
@@ -673,131 +708,15 @@ model-viewer {
     color: var(--text-main);
 }
 
-.motor-controls-wrapper {
-    width: 100%;
-    margin-top: 0.5rem;
-    padding: 1rem;
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    box-sizing: border-box;
-}
-
-.motor-actions {
-    display: flex;
-    gap: 0.5rem;
-}
-
-.btn-motor {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    padding: 0.75rem;
-    border-radius: 12px;
-    border: none;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.2s;
-    color: white;
-}
-
-.btn-motor.start {
-    background-color: #10b981; /* Green */
-    box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.2);
-}
-.btn-motor.start:hover { background-color: #059669; transform: translateY(-1px); }
-.btn-motor.start:active { transform: translateY(0); }
-
-.btn-motor.stop {
-    background-color: #ef4444; /* Red */
-    box-shadow: 0 4px 6px -1px rgba(239, 68, 68, 0.2);
-}
-.btn-motor.stop:hover { background-color: #dc2626; transform: translateY(-1px); }
-.btn-motor.stop:active { transform: translateY(0); }
-
-.motor-settings {
-    display: flex;
-    gap: 1rem;
-    align-items: center;
-    flex-wrap: wrap;
-}
-
-.speed-control {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-}
-
-.speed-control .label {
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    font-weight: 700;
-}
-
-/* Wrapper para el tooltip flotante */
-.range-wrapper {
-    position: relative;
-    width: 100%;
-    display: flex;
-    align-items: center;
-    padding-top: 25px; /* Espacio para el tooltip arriba */
-}
-
-.speed-tooltip {
-    position: absolute;
-    top: -5px;
-    transform: translateX(-50%);
-    background-color: var(--text-main);
-    color: var(--bg-card);
-    padding: 2px 6px;
-    border-radius: 6px;
-    font-size: 0.75rem;
-    font-weight: 700;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.2s, top 0.2s;
-    white-space: nowrap;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-}
-
-/* Mostrar tooltip al pasar el mouse o arrastrar */
-.range-wrapper:hover .speed-tooltip,
-.range-wrapper:active .speed-tooltip,
-.motor-range:active + .speed-tooltip {
-    opacity: 1;
-    top: 0;
-}
-
-.motor-range {
-    width: 100%;
-    height: 6px;
-    background: var(--bg-input);
-    border-radius: 3px;
-    outline: none;
-    appearance: none;
-    -webkit-appearance: none;
-}
-.motor-range::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 18px; height: 18px;
-    background: #6366f1; /* Indigo */
-    border-radius: 50%;
-    cursor: pointer;
-}
-
 .dir-actions {
     display: flex;
     gap: 0.5rem;
+    flex-wrap: wrap;
+    width: 100%;
 }
 
 .btn-dir {
+    flex: 1; /* Rellena el espacio uniformemente */
     background: var(--bg-input);
     border: 1px solid var(--border-color);
     color: var(--text-main);
@@ -812,6 +731,13 @@ model-viewer {
 .btn-dir:hover {
     background: var(--border-color);
     transform: translateY(-1px);
+}
+
+.btn-dir.active {
+    background: #fb923c;
+    color: white;
+    border-color: #fb923c;
+    box-shadow: 0 4px 10px rgba(251, 146, 60, 0.3);
 }
 
 .loading-state {
@@ -910,27 +836,30 @@ model-viewer {
     }
 
     .actions {
-        /* Apilamos los botones verticalmente para que sean fáciles de tocar */
-        flex-direction: column;
-        align-items: stretch;
         gap: 0.75rem;
     }
 
-    .download-group, 
-    .iot-controls, 
-    .btn-outline,
-    .btn-share-standalone {
+    .actions-toolbar {
+        flex-wrap: wrap;
+    }
+
+    .btn-icon-action {
+        flex: 1;
+        justify-content: center;
+    }
+
+    .download-group,
+    .iot-controls-inner {
         width: 100%;
         min-width: 0;
         margin-top: 0;
-        flex: none; /* Evita que flexbox aplaste verticalmente el botón en modo columna */
     }
 
     .specs-grid {
         grid-template-columns: 1fr; /* Coloca especificaciones una debajo de otra en móvil */
     }
 
-    .iot-controls {
+    .iot-controls-inner {
         justify-content: space-between;
         flex-wrap: wrap;
         height: auto;
@@ -943,13 +872,8 @@ model-viewer {
         padding-left: 0;
     }
 
-    .volume-wrapper {
-        width: auto; /* Quitamos el límite de 100px */
-        flex: 1; /* Permite que el contenedor llene todo el espacio disponible */
-    }
-
-    .volume-range {
-        width: 100%;
+    .track-select {
+        flex: 1 1 100%; /* Forzamos que el selector tome toda la línea superior en móvil */
     }
 
     .btn-play-track {
