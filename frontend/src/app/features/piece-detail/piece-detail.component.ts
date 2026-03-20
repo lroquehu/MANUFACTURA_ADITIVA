@@ -396,4 +396,28 @@ export class PieceDetailComponent implements OnInit {
       this.controlarPieza('PLAY_TRACK', undefined, { track: parseInt(trackNum, 10) });
     }
   }
+
+  // NUEVO: Método para compartir la pieza
+  async compartirPieza() {
+    if (!isPlatformBrowser(this.platformId)) return;
+
+    const url = window.location.href;
+    const title = this.piece()?.nombre || 'Pieza 3D';
+    
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: title,
+          text: `¡Mira esta pieza en 3D: ${title}!`,
+          url: url
+        });
+      } catch (error) {
+        console.log('Interacción de compartir cancelada o fallida:', error);
+      }
+    } else {
+      navigator.clipboard.writeText(url).then(() => {
+        alert('¡Enlace copiado al portapapeles!');
+      }).catch(err => console.error('Error copiando:', err));
+    }
+  }
 }
