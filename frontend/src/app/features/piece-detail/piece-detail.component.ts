@@ -34,6 +34,7 @@ export class PieceDetailComponent implements OnInit {
   showAudioControls = signal(false); // NUEVO: Controla visibilidad basada en config
   showMotorControls = signal(false); // NUEVO: Controla visibilidad de motor
   motorSpeed = signal(200); // Velocidad inicial motor
+  isMotorRunning = signal(false); // Estado de ejecución del motor para botón unificado
   isRefreshingTracks = signal(false); // Estado para animación de carga
   imageLoadError = signal(false); // NUEVO: Estado de error de imagen
   
@@ -352,6 +353,16 @@ export class PieceDetailComponent implements OnInit {
     }
     
     this.iotService.sendMessage(payload);
+  }
+
+  toggleMotor() {
+    if (this.isMotorRunning()) {
+      this.controlarPieza('STOP_MOTOR');
+      this.isMotorRunning.set(false);
+    } else {
+      this.controlarPieza('START_MOTOR');
+      this.isMotorRunning.set(true);
+    }
   }
 
   handleImageError(event: any) {
