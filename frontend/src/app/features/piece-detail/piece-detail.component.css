@@ -203,22 +203,6 @@ model-viewer {
     padding: 2rem;
     display: flex;
     flex-direction: column;
-    /* Ancla al alto del panel visual */
-    max-height: 820px;
-    overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--border-color) transparent;
-}
-
-.info-panel::-webkit-scrollbar {
-    width: 4px;
-}
-.info-panel::-webkit-scrollbar-thumb {
-    background: var(--border-color);
-    border-radius: 4px;
-}
-.info-panel::-webkit-scrollbar-track {
-    background: transparent;
 }
 
 .category-pill {
@@ -476,23 +460,37 @@ model-viewer {
 /* btn-outline removed — AR moved to actions-toolbar */
 
 /* Botón Compartir: movido a actions-toolbar como btn-icon-action */
-.iot-controls {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
+
+/* Contenedor Grid para que cajas de IoT tengan misma altura */
+.hardware-boxes-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-auto-rows: 1fr; /* Magia: Forza todas las tarjetas al mismo alto */
+    gap: 1.5rem;
+    width: 100%;
+}
+
+/* Envoltorio uniforme para las cajas de Audio y Motor */
+.hardware-box-wrapper {
+    flex: 1; /* Estirarse todo el contenedor */
+    width: 100%;
+    padding: 1.25rem;
     background: var(--bg-card);
     border: 1px solid var(--border-color);
-    padding: 0.5rem;
     border-radius: 16px;
-    height: 56px; /* Misma altura que los botones */
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
     box-sizing: border-box;
 }
 
-.iot-controls .btn-minimal {
-    border: none;
-    background: transparent;
-    height: 40px;
-    width: 40px;
+.iot-controls-inner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    box-sizing: border-box;
+    flex-wrap: wrap; /* Evita el desborde permitiendo saltos de línea */
 }
 
 /* Controles IoT Unificados */
@@ -500,9 +498,10 @@ model-viewer {
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    padding-right: 1rem;
     border-left: 1px solid var(--border-color);
     padding-left: 1rem;
+    flex: 1; /* Estira el deslizador en escritorio */
+    min-width: 150px; /* Evita que desaparezca si la pantalla se comprime */
 }
 
 .vol-icon {
@@ -514,7 +513,8 @@ model-viewer {
     position: relative;
     display: flex;
     align-items: center;
-    width: 100px; /* Aseguramos que coincida con el input */
+    width: 100%; /* Permitir uso completo */
+    flex: 1;
 }
 
 /* Estilo genérico para tooltips de valor (Velocidad y Volumen) */
@@ -547,7 +547,7 @@ model-viewer {
     appearance: none;
     -webkit-appearance: none;
     -moz-appearance: none;
-    width: 100px;
+    width: 100%; /* Estirar barra nativa */
     height: 4px;
     background: var(--bg-input);
     border-radius: 2px;
@@ -591,18 +591,13 @@ model-viewer {
     transform: translateY(-2px);
 }
 
-/* --- Track Selector --- */
-.track-selector-wrapper {
-    width: 100%;
-    margin-top: 1rem;
-    padding: 0.75rem;
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: 16px;
+/* --- Track Selector Inner --- */
+.track-selector-inner {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    background-color: #f3e5f51a; /* Tono morado del ejemplo, pero sutil */
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--border-color);
     box-sizing: border-box;
 }
 
@@ -618,11 +613,14 @@ model-viewer {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    flex-wrap: wrap; /* Permite saltar a la siguiente línea si no hay espacio */
+    flex-wrap: wrap; /* Permite saltar de línea limpiamente si no hay espacio */
 }
 
 .track-select {
     flex: 1;
+    min-width: 120px; /* Garantiza un ancho decente antes de saltar */
+    text-overflow: ellipsis;
+    white-space: nowrap;
     padding: 0.75rem 1rem;
     background: var(--bg-input);
     border: 1px solid var(--border-color);
@@ -698,22 +696,10 @@ model-viewer {
     color: var(--text-main);
 }
 
-.motor-controls-wrapper {
-    width: 100%;
-    margin-top: 0.5rem;
-    padding: 1rem;
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    box-sizing: border-box;
-}
-
 .motor-actions {
     display: flex;
     gap: 0.5rem;
+    flex-wrap: wrap; /* Evita desborde de botones */
 }
 
 .btn-motor {
@@ -723,6 +709,7 @@ model-viewer {
     justify-content: center;
     gap: 0.5rem;
     padding: 0.75rem;
+    min-width: 120px; /* Evita que el texto de Iniciar/Detener se comprima mal */
     border-radius: 12px;
     border: none;
     font-weight: 700;
@@ -747,16 +734,16 @@ model-viewer {
 
 .motor-settings {
     display: flex;
+    flex-direction: column; /* Forzamos a que los elementos se apilen verticalmente */
     gap: 1rem;
-    align-items: center;
-    flex-wrap: wrap;
+    align-items: stretch; /* Estiramos los elementos al 100% del ancho */
 }
 
 .speed-control {
-    flex: 1;
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
+    width: 100%;
 }
 
 .speed-control .label {
@@ -772,7 +759,13 @@ model-viewer {
     width: 100%;
     display: flex;
     align-items: center;
+    gap: 0.75rem;
     padding-top: 25px; /* Espacio para el tooltip arriba */
+}
+
+.speed-icon {
+    color: var(--text-muted);
+    flex-shrink: 0;
 }
 
 .speed-tooltip {
@@ -820,9 +813,12 @@ model-viewer {
 .dir-actions {
     display: flex;
     gap: 0.5rem;
+    flex-wrap: wrap;
+    width: 100%;
 }
 
 .btn-dir {
+    flex: 1; /* Rellena el espacio uniformemente */
     background: var(--bg-input);
     border: 1px solid var(--border-color);
     color: var(--text-main);
@@ -948,7 +944,7 @@ model-viewer {
     }
 
     .download-group,
-    .iot-controls {
+    .iot-controls-inner {
         width: 100%;
         min-width: 0;
         margin-top: 0;
@@ -958,7 +954,7 @@ model-viewer {
         grid-template-columns: 1fr; /* Coloca especificaciones una debajo de otra en móvil */
     }
 
-    .iot-controls {
+    .iot-controls-inner {
         justify-content: space-between;
         flex-wrap: wrap;
         height: auto;
@@ -971,13 +967,8 @@ model-viewer {
         padding-left: 0;
     }
 
-    .volume-wrapper {
-        width: auto; /* Quitamos el límite de 100px */
-        flex: 1; /* Permite que el contenedor llene todo el espacio disponible */
-    }
-
-    .volume-range {
-        width: 100%;
+    .track-select {
+        flex: 1 1 100%; /* Forzamos que el selector tome toda la línea superior en móvil */
     }
 
     .btn-play-track {
