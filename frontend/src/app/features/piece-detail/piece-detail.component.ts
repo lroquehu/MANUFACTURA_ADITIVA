@@ -52,7 +52,6 @@ export class PieceDetailComponent implements OnInit {
   private volumeTimer: any; // Timer para controlar el envío de datos
   private speedTimer: any; // Timer para debounce de velocidad
   startMousePos = { x: 0, y: 0 };
-  private lastAudioToggle = 0; // NUEVO: Evita doble pulsación por el eco del WebSocket
 
   constructor() {
     // Efecto reactivo: Si tocan OTRA pieza física, navegamos a ella automáticamente
@@ -138,19 +137,11 @@ export class PieceDetailComponent implements OnInit {
              this.isAudioPlaying.set(true);
              if (data.track) this.selectedTrack.set(data.track.toString()); // Sincroniza la lista desplegable
           }
-          if (data && data.tipo === 'AUDIO_PLAYING') {
+          if (data && (data.tipo === 'AUDIO_PLAYING' || data.accion === 'PLAY_AUDIO')) {
              this.isAudioPlaying.set(true);
           }
-          if (data && data.tipo === 'AUDIO_PAUSED') {
+          if (data && (data.tipo === 'AUDIO_PAUSED' || data.accion === 'PAUSE_AUDIO')) {
              this.isAudioPlaying.set(false);
-          }
-          
-          // NUEVO: Sincronizar alternancia de PLAY_PAUSE desde otros controles
-          if (data && data.accion === 'PLAY_PAUSE') {
-             // Si no fuimos nosotros los que hicimos click en el último medio segundo, alternamos
-             if (Date.now() - this.lastAudioToggle > 500) {
-                this.isAudioPlaying.update(v => !v);
-             }
           }
         });
       } else {
@@ -392,9 +383,13 @@ export class PieceDetailComponent implements OnInit {
   }
 
   toggleAudio() {
-    this.lastAudioToggle = Date.now(); // Registramos la hora exacta de nuestro click
-    this.controlarPieza('PLAY_PAUSE');
-    this.isAudioPlaying.update(v => !v); // Invierte el estado visual (Play <-> Pause)
+    if (this.isAudioPlaying()) {
+      this.controlarPieza('PAUSE_AUDIO');
+      this.isAudioPlaying.set(false);
+    } else {
+      this.controlarPieza('PLAY_AUDIO');
+      this.isAudioPlaying.set(true);
+    }
   }
 
   toggleMotor() {
