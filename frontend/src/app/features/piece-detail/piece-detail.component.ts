@@ -32,9 +32,11 @@ export class PieceDetailComponent implements OnInit {
   isConverting = signal(false);
   volume = signal(15); // Volumen inicial (0-30)
   showAudioControls = signal(false); // NUEVO: Controla visibilidad basada en config
+  isAudioPlaying = signal(false); // Estado para alternar botón de Play/Pause visualmente
   showMotorControls = signal(false); // NUEVO: Controla visibilidad de motor
   motorSpeed = signal(200); // Velocidad inicial motor
   isMotorRunning = signal(false); // Estado de ejecución del motor para botón unificado
+  motorDirection = signal('CW'); // Estado para sentido de giro (Horario por defecto)
   isRefreshingTracks = signal(false); // Estado para animación de carga
   imageLoadError = signal(false); // NUEVO: Estado de error de imagen
   
@@ -50,6 +52,7 @@ export class PieceDetailComponent implements OnInit {
   private volumeTimer: any; // Timer para controlar el envío de datos
   private speedTimer: any; // Timer para debounce de velocidad
   startMousePos = { x: 0, y: 0 };
+  private lastAudioToggle = 0; // NUEVO: Evita doble pulsación por el eco del WebSocket
 
   constructor() {
     // Efecto reactivo: Si tocan OTRA pieza física, navegamos a ella automáticamente
@@ -107,7 +110,7 @@ export class PieceDetailComponent implements OnInit {
 
           // NUEVO: Sincronizar volumen si cambia externamente (físico o desde otra web)
           // Aceptamos 'VOL_CHANGED' (evento del dispositivo) o 'SET_VOL' (eco del servidor)
-          if (data && (data.tipo === 'VOL_CHANGED' || data.accion === 'SET_VOL') && typeof data.valor === 'number') {
+          if (data && (data.tipo === 'VOL_CHANGED' || data.accion === 'SET_VOL' || data.accion === 'SET_VOLUME') && typeof data.valor === 'number') {
              this.volume.set(data.valor);
           }
 
@@ -115,6 +118,39 @@ export class PieceDetailComponent implements OnInit {
           // Aceptamos 'SPEED_CHANGED' (evento dispositivo) o 'SET_SPEED' (eco servidor)
           if (data && (data.tipo === 'SPEED_CHANGED' || data.accion === 'SET_SPEED') && typeof data.valor === 'number') {
              this.motorSpeed.set(data.valor);
+          }
+
+          // NUEVO: Sincronizar estado de ejecución del motor
+          if (data && (data.tipo === 'MOTOR_STARTED' || data.accion === 'START_MOTOR')) {
+             this.isMotorRunning.set(true);
+          }
+          if (data && (data.tipo === 'MOTOR_STOPPED' || data.accion === 'STOP_MOTOR')) {
+             this.isMotorRunning.set(false);
+          }
+
+          // NUEVO: Sincronizar sentido de giro
+          if (data && (data.tipo === 'DIR_CHANGED' || data.accion === 'SET_DIR') && data.dir) {
+             this.motorDirection.set(data.dir);
+          }
+
+          // NUEVO: Sincronizar estado de reproducción de audio
+          if (data && (data.tipo === 'TRACK_PLAYING' || data.accion === 'PLAY_TRACK')) {
+             this.isAudioPlaying.set(true);
+             if (data.track) this.selectedTrack.set(data.track.toString()); // Sincroniza la lista desplegable
+          }
+          if (data && data.tipo === 'AUDIO_PLAYING') {
+             this.isAudioPlaying.set(true);
+          }
+          if (data && data.tipo === 'AUDIO_PAUSED') {
+             this.isAudioPlaying.set(false);
+          }
+          
+          // NUEVO: Sincronizar alternancia de PLAY_PAUSE desde otros controles
+          if (data && data.accion === 'PLAY_PAUSE') {
+             // Si no fuimos nosotros los que hicimos click en el último medio segundo, alternamos
+             if (Date.now() - this.lastAudioToggle > 500) {
+                this.isAudioPlaying.update(v => !v);
+             }
           }
         });
       } else {
@@ -355,6 +391,12 @@ export class PieceDetailComponent implements OnInit {
     this.iotService.sendMessage(payload);
   }
 
+  toggleAudio() {
+    this.lastAudioToggle = Date.now(); // Registramos la hora exacta de nuestro click
+    this.controlarPieza('PLAY_PAUSE');
+    this.isAudioPlaying.update(v => !v); // Invierte el estado visual (Play <-> Pause)
+  }
+
   toggleMotor() {
     if (this.isMotorRunning()) {
       this.controlarPieza('STOP_MOTOR');
@@ -363,6 +405,11 @@ export class PieceDetailComponent implements OnInit {
       this.controlarPieza('START_MOTOR');
       this.isMotorRunning.set(true);
     }
+  }
+
+  setMotorDirection(dir: string) {
+    this.motorDirection.set(dir);
+    this.controlarPieza('SET_DIR', undefined, { dir });
   }
 
   handleImageError(event: any) {
@@ -405,6 +452,7 @@ export class PieceDetailComponent implements OnInit {
     const trackNum = this.selectedTrack();
     if (trackNum) {
       this.controlarPieza('PLAY_TRACK', undefined, { track: parseInt(trackNum, 10) });
+      this.isAudioPlaying.set(true); // Al reproducir una pista específica, marcamos como "Reproduciendo"
     }
   }
 

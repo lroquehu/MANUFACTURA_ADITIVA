@@ -188,8 +188,14 @@
                 <span class="iot-section-label">Control de Audio</span>
                 <div class="hardware-box-wrapper">
                     <div class="iot-controls-inner">
-                        <button class="btn-minimal" (click)="controlarPieza('PLAY_PAUSE')" title="Reproducir / Pausar">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" /></svg>
+                        <button class="btn-minimal" [class.running]="isAudioPlaying()" (click)="toggleAudio()" [title]="isAudioPlaying() ? 'Pausar Audio' : 'Reproducir Audio'">
+                            @if (isAudioPlaying()) {
+                                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25v13.5m-7.5-13.5v13.5" />
+                                </svg>
+                            } @else {
+                                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" /></svg>
+                            }
                         </button>
                         <div class="volume-slider-group">
                             <svg class="vol-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>
@@ -256,8 +262,8 @@
                     <div class="track-selector-inner">
                         <label class="track-label">Sentido de Giro</label>
                         <div class="dir-actions">
-                            <button class="btn-dir" (click)="controlarPieza('SET_DIR', undefined, { dir: 'CW' })" title="Sentido Horario">⟳ Horario</button>
-                            <button class="btn-dir" (click)="controlarPieza('SET_DIR', undefined, { dir: 'CCW' })" title="Sentido Antihorario">⟲ Antihorario</button>
+                                <button class="btn-dir" [class.active]="motorDirection() === 'CW'" (click)="setMotorDirection('CW')" title="Sentido Horario">⟳ Horario</button>
+                                <button class="btn-dir" [class.active]="motorDirection() === 'CCW'" (click)="setMotorDirection('CCW')" title="Sentido Antihorario">⟲ Antihorario</button>
                         </div>
                     </div>
                 </div>

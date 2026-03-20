@@ -733,6 +733,13 @@ model-viewer {
     transform: translateY(-1px);
 }
 
+.btn-dir.active {
+    background: #fb923c;
+    color: white;
+    border-color: #fb923c;
+    box-shadow: 0 4px 10px rgba(251, 146, 60, 0.3);
+}
+
 .loading-state {
     display: flex;
     flex-direction: column;
