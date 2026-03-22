@@ -32,8 +32,11 @@ export class PieceDetailComponent implements OnInit {
   isConverting = signal(false);
   volume = signal(15); // Volumen inicial (0-30)
   showAudioControls = signal(false); // NUEVO: Controla visibilidad basada en config
+  isAudioPlaying = signal(false); // Estado para alternar botón de Play/Pause visualmente
   showMotorControls = signal(false); // NUEVO: Controla visibilidad de motor
   motorSpeed = signal(200); // Velocidad inicial motor
+  isMotorRunning = signal(false); // Estado de ejecución del motor para botón unificado
+  motorDirection = signal('CW'); // Estado para sentido de giro (Horario por defecto)
   isRefreshingTracks = signal(false); // Estado para animación de carga
   imageLoadError = signal(false); // NUEVO: Estado de error de imagen
   
@@ -106,7 +109,7 @@ export class PieceDetailComponent implements OnInit {
 
           // NUEVO: Sincronizar volumen si cambia externamente (físico o desde otra web)
           // Aceptamos 'VOL_CHANGED' (evento del dispositivo) o 'SET_VOL' (eco del servidor)
-          if (data && (data.tipo === 'VOL_CHANGED' || data.accion === 'SET_VOL') && typeof data.valor === 'number') {
+          if (data && (data.tipo === 'VOL_CHANGED' || data.accion === 'SET_VOL' || data.accion === 'SET_VOLUME') && typeof data.valor === 'number') {
              this.volume.set(data.valor);
           }
 
@@ -114,6 +117,31 @@ export class PieceDetailComponent implements OnInit {
           // Aceptamos 'SPEED_CHANGED' (evento dispositivo) o 'SET_SPEED' (eco servidor)
           if (data && (data.tipo === 'SPEED_CHANGED' || data.accion === 'SET_SPEED') && typeof data.valor === 'number') {
              this.motorSpeed.set(data.valor);
+          }
+
+          // NUEVO: Sincronizar estado de ejecución del motor
+          if (data && (data.tipo === 'MOTOR_STARTED' || data.accion === 'START_MOTOR')) {
+             this.isMotorRunning.set(true);
+          }
+          if (data && (data.tipo === 'MOTOR_STOPPED' || data.accion === 'STOP_MOTOR')) {
+             this.isMotorRunning.set(false);
+          }
+
+          // NUEVO: Sincronizar sentido de giro
+          if (data && (data.tipo === 'DIR_CHANGED' || data.accion === 'SET_DIR') && data.dir) {
+             this.motorDirection.set(data.dir);
+          }
+
+          // NUEVO: Sincronizar estado de reproducción de audio
+          if (data && (data.tipo === 'TRACK_PLAYING' || data.accion === 'PLAY_TRACK')) {
+             this.isAudioPlaying.set(true);
+             if (data.track) this.selectedTrack.set(data.track.toString()); // Sincroniza la lista desplegable
+          }
+          if (data && (data.tipo === 'AUDIO_PLAYING' || data.accion === 'PLAY_AUDIO')) {
+             this.isAudioPlaying.set(true);
+          }
+          if (data && (data.tipo === 'AUDIO_PAUSED' || data.accion === 'PAUSE_AUDIO')) {
+             this.isAudioPlaying.set(false);
           }
         });
       } else {
@@ -354,6 +382,31 @@ export class PieceDetailComponent implements OnInit {
     this.iotService.sendMessage(payload);
   }
 
+  toggleAudio() {
+    if (this.isAudioPlaying()) {
+      this.controlarPieza('PAUSE_AUDIO');
+      this.isAudioPlaying.set(false);
+    } else {
+      this.controlarPieza('PLAY_AUDIO');
+      this.isAudioPlaying.set(true);
+    }
+  }
+
+  toggleMotor() {
+    if (this.isMotorRunning()) {
+      this.controlarPieza('STOP_MOTOR');
+      this.isMotorRunning.set(false);
+    } else {
+      this.controlarPieza('START_MOTOR');
+      this.isMotorRunning.set(true);
+    }
+  }
+
+  setMotorDirection(dir: string) {
+    this.motorDirection.set(dir);
+    this.controlarPieza('SET_DIR', undefined, { dir });
+  }
+
   handleImageError(event: any) {
     this.imageLoadError.set(true);
   }
@@ -394,6 +447,31 @@ export class PieceDetailComponent implements OnInit {
     const trackNum = this.selectedTrack();
     if (trackNum) {
       this.controlarPieza('PLAY_TRACK', undefined, { track: parseInt(trackNum, 10) });
+      this.isAudioPlaying.set(true); // Al reproducir una pista específica, marcamos como "Reproduciendo"
+    }
+  }
+
+  // NUEVO: Método para compartir la pieza
+  async compartirPieza() {
+    if (!isPlatformBrowser(this.platformId)) return;
+
+    const url = window.location.href;
+    const title = this.piece()?.nombre || 'Pieza 3D';
+    
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: title,
+          text: `¡Mira esta pieza en 3D: ${title}!`,
+          url: url
+        });
+      } catch (error) {
+        console.log('Interacción de compartir cancelada o fallida:', error);
+      }
+    } else {
+      navigator.clipboard.writeText(url).then(() => {
+        alert('¡Enlace copiado al portapapeles!');
+      }).catch(err => console.error('Error copiando:', err));
     }
   }
 }
