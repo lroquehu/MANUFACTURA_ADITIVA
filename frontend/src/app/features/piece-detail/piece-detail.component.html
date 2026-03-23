@@ -281,3 +281,60 @@
     </div>
     }
 </div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     PSEUDO-AR OVERLAY — Se muestra en dispositivos sin ARCore
+     Usa cámara trasera + modelo 3D transparente + giroscopio
+     ═══════════════════════════════════════════════════════════════════ -->
+@if (arOverlayActive()) {
+<div class="ar-overlay" role="dialog" aria-label="Modo Realidad Aumentada">
+
+    <!-- Feed de cámara trasera (fondo) -->
+    <video
+        id="ar-camera-feed"
+        class="ar-camera-feed"
+        autoplay
+        muted
+        playsinline
+        aria-hidden="true">
+    </video>
+
+    <!-- Modelo 3D encima del video — touch-action habilitado para arrastrar -->
+    <model-viewer
+        #arModelViewer
+        id="ar-model-viewer"
+        [src]="selectedFile()?.ruta_archivo"
+        [attr.scale]="modelScale()"
+        camera-controls
+        shadow-intensity="0"
+        style="width:100%;height:100%;background:transparent;position:absolute;inset:0;">
+    </model-viewer>
+
+    <!-- UI flotante sobre todo -->
+    <div class="ar-ui">
+
+        <!-- Badge de modo -->
+        <div class="ar-badge">
+            <span class="ar-dot"></span>
+            Modo Cámara AR
+        </div>
+
+        <!-- Hint de uso -->
+        <div class="ar-hint">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11"/>
+            </svg>
+            Arrastra para rotar · Pellizca para zoom
+        </div>
+
+        <!-- Botón cerrar -->
+        <button class="ar-close-btn" (click)="cerrarAR()" title="Salir de AR">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+            Salir
+        </button>
+
+    </div>
+</div>
+}

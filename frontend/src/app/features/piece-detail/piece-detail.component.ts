@@ -23,34 +23,43 @@ export class PieceDetailComponent implements OnInit {
   private authService = inject(AuthService);
   
   @ViewChild('modelViewer') modelViewer?: ElementRef;
+  @ViewChild('arModelViewer') arModelViewer?: ElementRef;
 
   piece = signal<any>(null);
   selectedFile = signal<any>(null);
   showDownloadMenu = signal(false);
-  audioTracks = signal<{index: number, name: string}[]>([]); // NUEVO: Lista dinámica de pistas
-  selectedTrack = signal<string>(''); // NUEVO: Pista seleccionada en el dropdown
+  audioTracks = signal<{index: number, name: string}[]>([]);
+  selectedTrack = signal<string>('');
   isConverting = signal(false);
-  volume = signal(15); // Volumen inicial (0-30)
-  showAudioControls = signal(false); // NUEVO: Controla visibilidad basada en config
-  isAudioPlaying = signal(false); // Estado para alternar botón de Play/Pause visualmente
-  showMotorControls = signal(false); // NUEVO: Controla visibilidad de motor
-  motorSpeed = signal(200); // Velocidad inicial motor
-  isMotorRunning = signal(false); // Estado de ejecución del motor para botón unificado
-  motorDirection = signal('CW'); // Estado para sentido de giro (Horario por defecto)
-  isRefreshingTracks = signal(false); // Estado para animación de carga
-  imageLoadError = signal(false); // NUEVO: Estado de error de imagen
-  
-  // NUEVO: Escala del modelo 3D para corregir tamaño "gigante" en AR.
-  // '0.05 0.05 0.05' reduce el modelo al 5% de su tamaño original.
-  // Si sigue muy grande o muy pequeño, puedes ajustar este número (ej: 0.01 o 0.1).
+  volume = signal(15);
+  showAudioControls = signal(false);
+  isAudioPlaying = signal(false);
+  showMotorControls = signal(false);
+  motorSpeed = signal(200);
+  isMotorRunning = signal(false);
+  motorDirection = signal('CW');
+  isRefreshingTracks = signal(false);
+  imageLoadError = signal(false);
   modelScale = signal('0.05 0.05 0.05');
-  
+
+  // ── AR ────────────────────────────────────────────────────────────────────
+  /** 'none' | 'native' | 'pseudo' */
+  arMode = signal<'none' | 'native' | 'pseudo'>('none');
+  /** true mientras el overlay de pseudo-AR está visible */
+  arOverlayActive = signal(false);
+  /** true si el dispositivo soporta AR nativo (ARCore / QuickLook) */
+  arNativeSupported = signal<boolean | null>(null);
+
+  private cameraStream: MediaStream | null = null;
+  private orientationHandler: ((e: DeviceOrientationEvent) => void) | null = null;
+  // ─────────────────────────────────────────────────────────────────────────
+
   // Estados para el zoom y movimiento de imagen
   zoom = signal(1);
   position = signal({ x: 0, y: 0 });
   isDragging = false;
-  private volumeTimer: any; // Timer para controlar el envío de datos
-  private speedTimer: any; // Timer para debounce de velocidad
+  private volumeTimer: any;
+  private speedTimer: any;
   startMousePos = { x: 0, y: 0 };
 
   constructor() {
@@ -290,38 +299,142 @@ export class PieceDetailComponent implements OnInit {
     }
   }
 
-  activarAR() {
-    const viewer = this.modelViewer?.nativeElement as any;
-    
-    if (!viewer) {
+  // ── AR: punto de entrada ─────────────────────────────────────────────────
+  async activarAR() {
+    if (!isPlatformBrowser(this.platformId)) return;
+
+    // 1. Asegurarse de que hay un modelo 3D seleccionado
+    if (!this.selectedFile()?.es_modelo) {
       const modelo = this.piece()?.archivos?.find((a: any) => a.es_modelo);
-      if (modelo) {
-        this.selectFile(modelo);
-        alert('Vista 3D cargada. Por favor, presiona el botón de "Realidad Aumentada" nuevamente.');
+      if (!modelo) {
+        alert('Esta pieza no tiene modelo 3D disponible para AR.');
         return;
       }
+      this.selectFile(modelo);
+      // Esperar a que model-viewer se monte en el DOM
+      await new Promise(r => setTimeout(r, 600));
     }
 
-    if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
-      alert('Nota: La Realidad Aumentada requiere una conexión segura (HTTPS) para activar la cámara.');
-      return; // Detenemos la ejecución si no es seguro
+    // 2. HTTPS requerido (salvo localhost)
+    if (
+      location.protocol !== 'https:' &&
+      location.hostname !== 'localhost' &&
+      location.hostname !== '127.0.0.1'
+    ) {
+      alert('La Realidad Aumentada requiere una conexión segura (HTTPS).');
+      return;
     }
 
-    if (viewer) {
-      // Usamos la propiedad nativa de model-viewer para saber si el cel es compatible
-      if (viewer.canActivateAR) {
-        try {
-          viewer.activateAR();
-        } catch (error) {
-          console.error('Error al activar AR:', error);
-          alert('No se pudo iniciar la cámara. Verifica que el navegador tenga permisos.');
-        }
-      } else {
-        // El celular no es compatible. Mostramos un mensaje amable y no forzamos el error.
-        alert('¡Ups! Parece que tu dispositivo actual no es compatible con la Realidad Aumentada. 😔\n\nPero no te preocupes, puedes seguir explorando la pieza en 3D directamente aquí en la pantalla.');
+    const viewer = this.modelViewer?.nativeElement as any;
+
+    // 3. ¿Soporta AR nativo? (ARCore en Android, QuickLook en iOS)
+    if (viewer?.canActivateAR) {
+      try {
+        this.arMode.set('native');
+        this.arNativeSupported.set(true);
+        viewer.activateAR();
+      } catch (err) {
+        console.warn('[AR] Fallo en AR nativo, intentando pseudo-AR:', err);
+        this.iniciarPseudoAR();
       }
+    } else {
+      // Dispositivo sin ARCore (Poco, Xiaomi sin certificación, etc.)
+      this.arNativeSupported.set(false);
+      this.iniciarPseudoAR();
     }
   }
+
+  // ── AR: modo cámara (pseudo-AR sin ARCore) ───────────────────────────────
+  async iniciarPseudoAR() {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      alert('Tu navegador no permite acceder a la cámara. Prueba con Chrome o Safari actualizados.');
+      return;
+    }
+
+    // Pedir permiso de orientación en iOS 13+ (requiere interacción del usuario)
+    if (
+      typeof (DeviceOrientationEvent as any).requestPermission === 'function'
+    ) {
+      try {
+        const perm = await (DeviceOrientationEvent as any).requestPermission();
+        if (perm !== 'granted') {
+          console.warn('[AR] Permiso de orientación denegado en iOS');
+        }
+      } catch (e) {
+        console.warn('[AR] requestPermission falló:', e);
+      }
+    }
+
+    try {
+      // Cámara trasera con la mayor resolución disponible
+      this.cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: { ideal: 'environment' },
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
+        }
+      });
+
+      this.arMode.set('pseudo');
+      this.arOverlayActive.set(true);
+
+      // Conectar stream al <video> después de que el DOM se actualice
+      setTimeout(() => {
+        const video = document.getElementById('ar-camera-feed') as HTMLVideoElement;
+        if (video) {
+          video.srcObject = this.cameraStream;
+          video.play().catch(e => console.warn('[AR] Video play falló:', e));
+        }
+
+        // Giroscopio → rotar modelo
+        if ('DeviceOrientationEvent' in window) {
+          this.orientationHandler = (e: DeviceOrientationEvent) =>
+            this.handleAROrientation(e);
+          window.addEventListener('deviceorientation', this.orientationHandler, true);
+        }
+      }, 150);
+
+    } catch (err: any) {
+      const msg =
+        err?.name === 'NotAllowedError'
+          ? 'Permiso de cámara denegado. Actívalo en la configuración del navegador.'
+          : `No se pudo acceder a la cámara: ${err?.message ?? err}`;
+      alert(msg);
+    }
+  }
+
+  // ── AR: giroscopio — solo se usa para orientación inicial, no sobreescribe el touch
+  handleAROrientation(event: DeviceOrientationEvent) {
+    // El giroscopio peleaba con camera-controls al sobreescribir cameraOrbit
+    // continuamente. Se deja solo para la posición inicial y luego se desconecta,
+    // para que el usuario pueda controlar el modelo con el dedo libremente.
+    const arViewer = document.getElementById('ar-model-viewer') as any;
+    if (!arViewer || this._arOrientationSet) return;
+
+    const alpha = event.alpha ?? 0;
+    const beta  = event.beta  ?? 45;
+    const phi   = Math.max(5, Math.min(175, 90 - beta));
+
+    arViewer.cameraOrbit = `${alpha}deg ${phi}deg 2.5m`;
+    this._arOrientationSet = true; // Solo aplicar una vez como posición inicial
+  }
+  private _arOrientationSet = false;
+
+  // ── AR: cerrar overlay y liberar recursos ─────────────────────────────────
+  cerrarAR() {
+    if (this.cameraStream) {
+      this.cameraStream.getTracks().forEach(t => t.stop());
+      this.cameraStream = null;
+    }
+    if (this.orientationHandler) {
+      window.removeEventListener('deviceorientation', this.orientationHandler, true);
+      this.orientationHandler = null;
+    }
+    this._arOrientationSet = false;
+    this.arOverlayActive.set(false);
+    this.arMode.set('none');
+  }
+  // ─────────────────────────────────────────────────────────────────────────
 
   // Método para capturar errores de carga del modelo (útil para diagnóstico)
   onModelError(event: any) {
