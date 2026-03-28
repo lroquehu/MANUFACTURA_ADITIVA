@@ -1,4 +1,8 @@
-import { Component, signal, inject, OnInit, OnDestroy, PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA, ViewChildren, QueryList, ElementRef, HostListener } from '@angular/core';
+import {
+  Component, signal, inject, OnInit, OnDestroy, AfterViewInit,
+  PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA,
+  ViewChildren, QueryList, ElementRef, HostListener
+} from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -22,7 +26,7 @@ interface CategoryData {
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
 })
-export class HomeComponent implements OnInit, OnDestroy {
+export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
   private http = inject(HttpClient);
   private platformId = inject(PLATFORM_ID);
 
@@ -32,8 +36,9 @@ export class HomeComponent implements OnInit, OnDestroy {
   isExiting = signal<boolean>(false);
 
   @ViewChildren('particle') particleElements!: QueryList<ElementRef>;
-  
+
   private autoSlideInterval: any;
+  private revealObserver?: IntersectionObserver;
 
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
@@ -41,10 +46,33 @@ export class HomeComponent implements OnInit, OnDestroy {
     }
   }
 
-  ngOnDestroy() {
-    this.stopAutoSlide();
+  ngAfterViewInit() {
+    if (isPlatformBrowser(this.platformId)) {
+      this.initScrollReveal();
+    }
   }
 
+  ngOnDestroy() {
+    this.stopAutoSlide();
+    this.revealObserver?.disconnect();
+  }
+
+  /* ── Scroll Reveal (nuevo) ── */
+  private initScrollReveal() {
+    this.revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(el => {
+      this.revealObserver!.observe(el);
+    });
+  }
+
+  /* ── API ── */
   fetchCategories() {
     this.hasError.set(false);
     this.http.get<CategoryData[]>(`${API_CONFIG.baseUrl}/categorias/home`)
@@ -52,10 +80,10 @@ export class HomeComponent implements OnInit, OnDestroy {
         next: (data) => {
           if (data && data.length > 0) {
             this.categories.set(data);
-            this.activeCategory.set(data[0]); 
+            this.activeCategory.set(data[0]);
             this.startAutoSlide();
           } else {
-            this.hasError.set(true); // O manejar lista vacía
+            this.hasError.set(true);
           }
         },
         error: (err) => {
@@ -65,12 +93,11 @@ export class HomeComponent implements OnInit, OnDestroy {
       });
   }
 
+  /* ── Auto slide ── */
   startAutoSlide() {
-    this.stopAutoSlide(); // Limpiar existente por si acaso
+    this.stopAutoSlide();
     if (isPlatformBrowser(this.platformId)) {
-      this.autoSlideInterval = setInterval(() => {
-        this.nextCategory();
-      }, 5000);
+      this.autoSlideInterval = setInterval(() => this.nextCategory(), 5000);
     }
   }
 
@@ -81,82 +108,63 @@ export class HomeComponent implements OnInit, OnDestroy {
     }
   }
 
-  // Reinicia el timer cuando el usuario interactúa manualmente
   resetTimer() {
     this.stopAutoSlide();
     this.startAutoSlide();
   }
 
+  /* ── Navegación ── */
   nextCategory() {
-    if (this.isExiting()) return; // Evitar doble clic durante animación
-
+    if (this.isExiting()) return;
     const current = this.activeCategory();
     const list = this.categories();
     if (!current || list.length === 0) return;
-
     this.isExiting.set(true);
-
     setTimeout(() => {
-      const currentIndex = list.findIndex(c => c.id === current.id);
-      const nextIndex = (currentIndex + 1) % list.length;
-      this.activeCategory.set(list[nextIndex]);
+      const idx = list.findIndex(c => c.id === current.id);
+      this.activeCategory.set(list[(idx + 1) % list.length]);
       this.isExiting.set(false);
-    }, 600); // Debe coincidir con la duración de la animación CSS
+    }, 600);
   }
 
   prevCategory() {
     if (this.isExiting()) return;
-
     const current = this.activeCategory();
     const list = this.categories();
     if (!current || list.length === 0) return;
-
     this.isExiting.set(true);
-
     setTimeout(() => {
-      const currentIndex = list.findIndex(c => c.id === current.id);
-      const prevIndex = (currentIndex - 1 + list.length) % list.length;
-      this.activeCategory.set(list[prevIndex]);
+      const idx = list.findIndex(c => c.id === current.id);
+      this.activeCategory.set(list[(idx - 1 + list.length) % list.length]);
       this.isExiting.set(false);
     }, 600);
   }
 
   selectCategory(cat: CategoryData) {
     if (this.isExiting() || this.activeCategory()?.id === cat.id) return;
-    
     this.isExiting.set(true);
     this.resetTimer();
-
     setTimeout(() => {
       this.activeCategory.set(cat);
       this.isExiting.set(false);
     }, 600);
   }
 
+  /* ── Repulsión de partículas ── */
   @HostListener('document:mousemove', ['$event'])
   onMouseMove(e: MouseEvent) {
     if (!isPlatformBrowser(this.platformId) || !this.particleElements) return;
-
-    const mouseX = e.clientX;
-    const mouseY = e.clientY;
-    const radius = 250; // Radio de repulsión en píxeles
-
+    const radius = 250;
     this.particleElements.forEach(el => {
       const rect = el.nativeElement.getBoundingClientRect();
-      const particleX = rect.left + rect.width / 2;
-      const particleY = rect.top + rect.height / 2;
-
-      const dx = mouseX - particleX;
-      const dy = mouseY - particleY;
-      const distance = Math.sqrt(dx * dx + dy * dy);
-
-      if (distance < radius) {
-        const force = (radius - distance) / radius; // 0 a 1
-        const moveX = -dx * force * 0.8; // Invertimos dirección para repeler
-        const moveY = -dy * force * 0.8;
-        
-        // Usamos 'translate' para no sobrescribir la animación 'transform' del CSS
-        el.nativeElement.style.translate = `${moveX}px ${moveY}px`;
+      const px = rect.left + rect.width / 2;
+      const py = rect.top + rect.height / 2;
+      const dx = e.clientX - px;
+      const dy = e.clientY - py;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < radius) {
+        const force = (radius - dist) / radius;
+        el.nativeElement.style.translate = `${-dx * force * 0.8}px ${-dy * force * 0.8}px`;
       } else {
         el.nativeElement.style.translate = '0px 0px';
       }

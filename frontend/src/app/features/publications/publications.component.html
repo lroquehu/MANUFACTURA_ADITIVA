@@ -1,15 +1,84 @@
 <div class="gallery-container">
   
-  <!-- Luz Ambiental de Fondo (Dinámica) -->
   <div class="ambient-light" 
        [style.background]="activeCategoryInfo().color === 'var(--text-main)' ? '#818cf8' : activeCategoryInfo().color">
   </div>
 
-  <!-- Header Flotante con Filtros -->
+  <!-- HERO IMPRESIONANTE -->
+  <div class="catalog-hero hero">
+    <div class="hero-bg"></div>
+    <div class="hero-glow" [style.background]="activeCategoryInfo().color === 'var(--text-main)' ? '#818cf8' : activeCategoryInfo().color"></div>
+    
+    @if (featuredPublication()) {
+      <div class="hero-visual-layer">
+        @if (featuredPublication()!.modelo_url) {
+          <model-viewer 
+            [src]="featuredPublication()!.modelo_url"
+            shadow-intensity="1"
+            auto-rotate
+            rotation-per-second="30deg"
+            disable-zoom
+            camera-controls
+            class="hero-3d">
+          </model-viewer>
+        } @else {
+          <img [src]="featuredPublication()!.imagen_url || 'https://placehold.co/800x600'" 
+               class="hero-image" [alt]="featuredPublication()!.nombre">
+        }
+      </div>
+    }
+
+    <div class="hero-inner">
+      <div class="hero-header">
+        <span class="catalog-label">Pieza Destacada</span>
+        <h1 class="page-title" [style.--title-color]="activeCategoryInfo().color">
+          @if (activeCategoryInfo().label === 'CATÁLOGO DIGITAL') {
+            CATÁLOGO <br/><span class="accent">DIGITAL</span>
+          } @else {
+            {{ activeCategoryInfo().label }}
+          }
+        </h1>
+        <p class="catalog-sub">
+          {{ featuredPublication()?.descripcion || 'Descubre nuestra colección de modelos impresos en 3D interactivos y explora cada detalle desde cualquier ángulo con total libertad.' }}
+        </p>
+        
+        @if (featuredPublication()) {
+          <a [routerLink]="['/pieza', featuredPublication()!.id]" class="hero-cta">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 20px; height: 20px;">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.522 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.478 0-8.268-2.943-9.542-7z" />
+            </svg>
+            Explorar Detalles
+          </a>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Controles Inferiores (Filtros y Búsqueda) -->
   <header class="sticky-header">
-    <div class="header-top">
-      <h1 class="page-title" [style.--title-color]="activeCategoryInfo().color">{{ activeCategoryInfo().label }}</h1>
-      
+    <div class="catalog-controls">
+      <nav class="filters-bar">
+        <button 
+          class="filter-pill" 
+          [class.active]="selectedCategory() === 'all'"
+          (click)="setCategory('all')"
+          style="--i: 0">
+          <span>TODO</span>
+        </button>
+
+        @for (cat of categories(); track cat.id; let i = $index) {
+          <button 
+            class="filter-pill" 
+            [class.active]="selectedCategory() === cat.id"
+            (click)="setCategory(cat.id)"
+            [style.--i]="i + 1">
+            <span class="pill-dot" [style.color]="cat.color"></span>
+            <span>{{ cat.label }}</span>
+          </button>
+        }
+      </nav>
+
       <div class="search-modern">
         <svg xmlns="http://www.w3.org/2000/svg" class="search-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -17,76 +86,85 @@
         <input type="text" placeholder="Buscar pieza..." (input)="updateSearch($event)">
       </div>
     </div>
-
-    <!-- Navegación tipo Píldora -->
-    <nav class="filters-bar">
-      <button 
-        class="filter-pill" 
-        [class.active]="selectedCategory() === 'all'"
-        (click)="setCategory('all')"
-        style="--i: 0"> <!-- Índice 0 para la primera píldora -->
-        <span>TODO</span>
-      </button>
-
-      @for (cat of categories(); track cat.id; let i = $index) {
-        <button 
-          class="filter-pill" 
-          [class.active]="selectedCategory() === cat.id"
-          (click)="setCategory(cat.id)"
-          [style.--i]="i + 1"> <!-- Índices siguientes (1, 2, 3...) -->
-          <span class="pill-dot" [style.color]="cat.color"></span>
-          <span>{{ cat.label }}</span>
-        </button>
-      }
-    </nav>
   </header>
 
-  <!-- Grid Masonry -->
-  <div class="masonry-grid">
-    @for (publication of filteredPublications(); track publication.id; let i = $index) {
-      <a [routerLink]="['/pieza', publication.id]" 
-         class="card" 
-         [style.--i]="i"
-         (mousemove)="handleTilt($event)"
-         (mouseleave)="resetTilt($event)">
-        <div class="card-image-container">
-          @if (publication.modelo_url) {
-            <model-viewer 
-              [src]="publication.modelo_url"
-              shadow-intensity="1"
-              auto-rotate
-              rotation-per-second="30deg"
-              disable-zoom
-              camera-controls="false"
-              interaction-prompt="none"
-              class="card-model">
-            </model-viewer>
-          } @else {
-            <img 
-              [src]="publication.imagen_url || 'https://placehold.co/600x400?text=Sin+Imagen'" 
-              [alt]="publication.nombre"
-              loading="lazy"
-              onError="this.src='https://placehold.co/600x400?text=Error+Imagen'">
-          }
-        </div>
-        
-        <div class="card-content">
-          <div class="card-category" [style.color]="publication.categoria_color">
-            {{ publication.categoria_nombre || 'Pieza' }}
+  <!-- Template Reutilizable para los Cards -->
+  <ng-template #pieceCard let-publication="pub" let-i="i">
+    <div class="card" [style.--i]="i">
+      <div class="card-image-container">
+        @if (publication.modelo_url) {
+          <model-viewer 
+            [src]="publication.modelo_url"
+            shadow-intensity="1"
+            auto-rotate
+            rotation-per-second="30deg"
+            disable-zoom
+            camera-controls
+            interaction-prompt="none"
+            class="card-model">
+          </model-viewer>
+        } @else {
+          <img 
+            [src]="publication.imagen_url || 'https://placehold.co/600x400?text=Sin+Imagen'" 
+            [alt]="publication.nombre"
+            loading="lazy"
+            onError="this.src='https://placehold.co/600x400?text=Error+Imagen'">
+        }
+      </div>
+      
+      <div class="card-content">
+        <div class="card-info">
+          <div class="card-category" [style.color]="publication.categoria_color || 'var(--primary)'">
+            {{ publication.categoria_nombre || 'Pieza Destacada' }}
           </div>
           <h3 [innerHTML]="highlightMatch(publication.nombre)"></h3>
         </div>
-      </a>
-    } @empty {
-      <div class="no-results">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-        <h3>Sin resultados</h3>
-        <p>No hay piezas en esta categoría.</p>
+        <a [routerLink]="['/pieza', publication.id]" class="view-btn" aria-label="Ver detalles">
+          VER <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="w-4 h-4" style="width: 16px; height: 16px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+        </a>
+      </div>
+    </div>
+  </ng-template>
+
+  <!-- Contenido Principal: Carruseles o Grid Masonry -->
+  <div class="catalog-content">
+    @if (selectedCategory() === 'all' && !searchTerm()) {
+      <!-- Modo Netflix: Una fila por cada categoría -->
+      @for (cat of categories(); track cat.id) {
+        @if (getPublicationsByCategory(cat.id).length > 0) {
+          <div class="category-row">
+            <div class="row-header">
+              <h2 class="row-title" [style.color]="cat.color">{{ cat.label }}</h2>
+              <button class="row-link" (click)="setCategory(cat.id)" [style.color]="cat.color">
+                Ver todo 
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+              </button>
+            </div>
+            
+            <div class="carousel-track">
+              @for (publication of getPublicationsByCategory(cat.id); track publication.id; let i = $index) {
+                <ng-container *ngTemplateOutlet="pieceCard; context: {pub: publication, i: i}"></ng-container>
+              }
+            </div>
+          </div>
+        }
+      }
+    } @else {
+      <!-- Búsqueda o categoría específica: Grid de Masonry -->
+      <div class="masonry-grid">
+        @for (publication of filteredPublications(); track publication.id; let i = $index) {
+          <ng-container *ngTemplateOutlet="pieceCard; context: {pub: publication, i: i}"></ng-container>
+        } @empty {
+          <div class="no-results">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            <h3>Sin resultados</h3>
+            <p>No se encontraron piezas con esa búsqueda.</p>
+          </div>
+        }
       </div>
     }
   </div>
 
-  <!-- Botón Volver Arriba -->
   <button class="back-to-top" [class.visible]="showBackToTop()" (click)="scrollToTop()" title="Volver arriba">
     <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
   </button>

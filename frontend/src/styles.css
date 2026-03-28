@@ -1,5 +1,5 @@
 :root {
-  /* --- MODO OSCURO (Por Defecto) --- */
+  /* --- MODO OSCURO --- */
   --bg-main: #050511;
   --bg-card: rgba(15, 23, 42, 0.6);
   --bg-nav: rgba(5, 5, 17, 0.85);
@@ -20,7 +20,7 @@
   --backdrop-blur: blur(12px);
 }
 
-/* --- MODO CLARO (Se activa con la clase) --- */
+/* --- MODO CLARO (Por Defecto) --- */
 body.light-theme {
   --bg-main: #e2e8f0; /* Gris pizarra suave: Mucho mejor contraste con tarjetas blancas */
   --bg-card: #ffffff;

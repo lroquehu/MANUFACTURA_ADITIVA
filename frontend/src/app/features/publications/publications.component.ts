@@ -112,10 +112,8 @@ export class PublicationsComponent implements OnInit {
 
     return this.publications().filter(p => {
       const matchesSearch = p.nombre.toLowerCase().includes(term) || (p.descripcion && p.descripcion.toLowerCase().includes(term));
-      
       const matchesCategory = currentCat === 'all' || p.categoria_id === currentCat;
       
-      // Enriquecemos el objeto con el nombre de la categoría para mostrarlo en la tarjeta
       if (matchesCategory) {
         const cat = this.categories().find(c => c.id === p.categoria_id);
         if (cat) {
@@ -127,6 +125,24 @@ export class PublicationsComponent implements OnInit {
       return matchesSearch && matchesCategory;
     });
   });
+
+  featuredPublication = computed(() => {
+    const pubs = this.filteredPublications();
+    // Prioritize pieces with 3D models for the impressive hero
+    const withModel = pubs.find(p => p.modelo_url);
+    return withModel || (pubs.length > 0 ? pubs[0] : null);
+  });
+
+  getPublicationsByCategory(categoryId: number | string) {
+    return this.publications().filter(p => p.categoria_id === categoryId).map(p => {
+        const cat = this.categories().find(c => c.id === categoryId);
+        if (cat) {
+          p.categoria_nombre = cat.label;
+          p.categoria_color = cat.color;
+        }
+        return p;
+    });
+  }
 
   updateSearch(event: Event) {
     const input = event.target as HTMLInputElement;
