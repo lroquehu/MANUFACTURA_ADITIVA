@@ -10,7 +10,7 @@ app.use(express.json());
 
 // 2. CONFIGURACIÓN DEL PROXY (¡IMPORTANTE!) SOLO FUNCIONA EN LOCALHOST
 // Esto intercepta cualquier petición a /uploads/... y la manda al VPS
-/* app.use('/uploads', createProxyMiddleware({
+app.use('/uploads', createProxyMiddleware({
   target: 'https://sv-nxl3qqrnhdueldczgte4.cloud.elastika.pe', // Tu VPS
   changeOrigin: true, // Esto engaña al VPS para que crea que la petición viene de él mismo
   secure: false, // Acepta el SSL aunque sea auto-firmado (por si acaso)
@@ -18,7 +18,7 @@ app.use(express.json());
   pathRewrite: {
     '^/': '/uploads/' // Volvemos a pegar "/uploads/" al principio de la ruta
   }
-})); */
+}));
 
 // Rutas API
 app.use('/api/public', apiRoutes);
