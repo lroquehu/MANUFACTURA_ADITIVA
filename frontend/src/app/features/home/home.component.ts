@@ -1,5 +1,5 @@
 import {
-  Component, signal, inject, OnInit, OnDestroy, AfterViewInit,
+  Component, signal, inject, OnInit, OnDestroy, AfterViewInit, effect,
   PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA,
   ViewChildren, QueryList, ElementRef, HostListener
 } from '@angular/core';
@@ -40,6 +40,22 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
   private autoSlideInterval: any;
   private revealObserver?: IntersectionObserver;
 
+  constructor() {
+    // Reacciona automáticamente cada vez que activeCategory() cambie
+    effect(() => {
+      const category = this.activeCategory();
+      if (category && isPlatformBrowser(this.platformId)) {
+        // Añadimos transparencia al color HEX (66 = ~40% opacidad, 33 = ~20%)
+        // Ejemplo: Si el color es #818cf8, la sombra será #818cf866
+        const shadowDark = `${category.accentColor}66`;
+        const shadowLight = `${category.accentColor}33`;
+        
+        document.documentElement.style.setProperty('--nav-shadow', shadowDark);
+        document.documentElement.style.setProperty('--nav-shadow-light', shadowLight);
+      }
+    });
+  }
+
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
       this.fetchCategories();
@@ -55,6 +71,11 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
   ngOnDestroy() {
     this.stopAutoSlide();
     this.revealObserver?.disconnect();
+    // Limpiamos las variables al salir de la página de inicio
+    if (isPlatformBrowser(this.platformId)) {
+      document.documentElement.style.removeProperty('--nav-shadow');
+      document.documentElement.style.removeProperty('--nav-shadow-light');
+    }
   }
 
   /* ── Scroll Reveal (nuevo) ── */

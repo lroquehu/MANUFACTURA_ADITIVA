@@ -75,11 +75,13 @@ import { isPlatformBrowser, CommonModule } from '@angular/common';
       height: 70px;
       border-radius: 50px;
       border: 1px solid var(--border-color);
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 20px 40px var(--nav-shadow, rgba(0, 0, 0, 0.4));
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
       padding: 0 10px;
     }
     :host-context(.light-theme) .navbar.scrolled {
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 15px 35px var(--nav-shadow-light, rgba(0, 0, 0, 0.1));
     }
     .container {
       width: 90%; max-width: 1400px; margin: 0 auto;

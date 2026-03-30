@@ -1,4 +1,4 @@
-import { Component, signal, computed, inject, OnInit, PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA, effect, HostListener } from '@angular/core';
+import { Component, signal, computed, inject, OnInit, OnDestroy, PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA, effect, HostListener } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink, ActivatedRoute, Router } from '@angular/router';
@@ -13,7 +13,7 @@ import { IotService } from '../../core/services/iot.service';
   templateUrl: './publications.component.html',
   styleUrl: './publications.component.css'
 })
-export class PublicationsComponent implements OnInit {
+export class PublicationsComponent implements OnInit, OnDestroy {
   private http = inject(HttpClient);
   private platformId = inject(PLATFORM_ID);
   private route = inject(ActivatedRoute);
@@ -32,6 +32,25 @@ export class PublicationsComponent implements OnInit {
       const idPiezaTocada = this.iotService.ultimoToque();
       if (idPiezaTocada) {
         this.router.navigate(['/pieza', idPiezaTocada]);
+      }
+    });
+
+    // Reacciona al cambio de categoría para cambiar la sombra del navbar flotante
+    effect(() => {
+      const catInfo = this.activeCategoryInfo();
+      if (catInfo && isPlatformBrowser(this.platformId)) {
+        let baseColor = catInfo.color;
+        
+        // Si estamos en "TODO", el color que llega es 'var(--text-main)', 
+        // usamos el color por defecto (#818cf8) para la sombra.
+        if (baseColor === 'var(--text-main)') {
+           baseColor = '#818cf8'; 
+        }
+        
+        if (baseColor.startsWith('#')) {
+          document.documentElement.style.setProperty('--nav-shadow', `${baseColor}66`);
+          document.documentElement.style.setProperty('--nav-shadow-light', `${baseColor}33`);
+        }
       }
     });
   }
@@ -57,6 +76,13 @@ export class PublicationsComponent implements OnInit {
           }
         }
       });
+    }
+  }
+
+  ngOnDestroy() {
+    if (isPlatformBrowser(this.platformId)) {
+      document.documentElement.style.removeProperty('--nav-shadow');
+      document.documentElement.style.removeProperty('--nav-shadow-light');
     }
   }
 
