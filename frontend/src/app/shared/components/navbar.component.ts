@@ -1,4 +1,4 @@
-import { Component, signal, Inject, PLATFORM_ID, OnInit } from '@angular/core';
+import { Component, signal, Inject, PLATFORM_ID, OnInit, HostListener } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { isPlatformBrowser, CommonModule } from '@angular/common';
 
@@ -7,7 +7,7 @@ import { isPlatformBrowser, CommonModule } from '@angular/common';
   standalone: true,
   imports: [RouterLink, RouterLinkActive, CommonModule],
   template: `
-    <nav class="navbar">
+    <nav class="navbar" [class.scrolled]="isScrolled()">
       <div class="container">
         <a routerLink="/" class="brand">
           VITRINA<span class="highlight">3D</span>
@@ -65,7 +65,21 @@ import { isPlatformBrowser, CommonModule } from '@angular/common';
       position: fixed; top: 0; left: 0; right: 0;
       z-index: 1000; padding: 15px 0; height: 80px;
       display: flex; align-items: center;
-      transition: background-color 0.3s, border-color 0.3s;
+      transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .navbar.scrolled {
+      top: 15px;
+      width: 90%;
+      max-width: 1000px;
+      margin: 0 auto;
+      height: 70px;
+      border-radius: 50px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      padding: 0 10px;
+    }
+    :host-context(.light-theme) .navbar.scrolled {
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
     }
     .container {
       width: 90%; max-width: 1400px; margin: 0 auto;
@@ -109,11 +123,17 @@ import { isPlatformBrowser, CommonModule } from '@angular/common';
       .nav-icons { padding: 6px 12px; gap: 5px; }
       .icon-link, .icon-btn { padding: 6px; }
       .w-6, .h-6 { width: 22px; height: 22px; }
+      
+      .navbar.scrolled {
+        top: 10px; width: 95%; height: 70px;
+        border-radius: 40px; padding: 0 15px;
+      }
     }
   `]
 })
 export class NavbarComponent implements OnInit {
   isDark = signal(false);
+  isScrolled = signal(false);
 
   constructor(@Inject(PLATFORM_ID) private platformId: Object) { }
 
@@ -127,6 +147,13 @@ export class NavbarComponent implements OnInit {
         this.isDark.set(false);
         document.body.classList.add('light-theme');
       }
+    }
+  }
+
+  @HostListener('window:scroll')
+  onWindowScroll() {
+    if (isPlatformBrowser(this.platformId)) {
+      this.isScrolled.set(window.scrollY > 20);
     }
   }
 
