@@ -341,6 +341,7 @@
 
 .search-modern input {
   width: 100%;
+  box-sizing: border-box;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--border-color);
   padding: 10px 15px 10px 40px;
@@ -603,10 +604,17 @@
 
 @media (max-width: 600px) {
   .masonry-grid { column-count: 1; }
-  .catalog-controls { flex-direction: column-reverse; align-items: stretch; gap: 15px; }
-  .search-modern { flex: 1 1 auto; max-width: 100%; }
+  .catalog-controls { 
+    flex-direction: column-reverse; 
+    align-items: stretch; 
+    gap: 15px; 
+    width: 100%; 
+    box-sizing: border-box; 
+  }
+  .filters-bar { flex: none; width: 100%; box-sizing: border-box; }
+  .search-modern { flex: none; width: 100%; max-width: 100%; box-sizing: border-box; }
   .page-title { font-size: 2.5rem; }
-  .filter-pill { padding: 10px 20px; font-size: 0.85rem; }
+  .filter-pill { padding: 10px 20px; font-size: 0.85rem; flex-shrink: 0; }
   .hero-visual-layer { justify-content: center; padding-right: 0; pointer-events: none; }
   .hero-3d, .hero-image { width: 90vw; height: 40vh; opacity: 0.3; margin-top: 100px; pointer-events: auto; }
   .hero-header { max-width: 90vw; }
