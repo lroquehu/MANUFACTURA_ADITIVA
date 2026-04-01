@@ -256,11 +256,33 @@ export const generarHashAuxiliar = async (req: Request, res: Response) => {
 // 7. ESTADÍSTICAS PARA EL DASHBOARD
 export const getDashboardStats = async (req: Request, res: Response) => {
   try {
-    // 1. Totales Generales
-    const totalPiezas = await pool.query('SELECT COUNT(*) FROM piezas');
-    const totalCategorias = await pool.query('SELECT COUNT(*) FROM categorias');
-    const totalPublicadas = await pool.query("SELECT COUNT(*) FROM piezas WHERE estado = 'PUBLICADO'");
-    const totalOcultas = await pool.query("SELECT COUNT(*) FROM piezas WHERE estado = 'OCULTO'");
+    // 1. Totales Generales (Ejecutados en paralelo para máxima velocidad)
+    const [
+      totalPiezasReq,
+      totalCategoriasReq,
+      totalPublicadasReq,
+      totalOcultasReq,
+      totalArchivosReq,
+      totalModelosReq,
+      catUsadasReq,
+      ultimaActReq
+    ] = await Promise.all([
+      pool.query('SELECT COUNT(*) FROM piezas'),
+      pool.query('SELECT COUNT(*) FROM categorias'),
+      pool.query("SELECT COUNT(*) FROM piezas WHERE estado = 'PUBLICADO'"),
+      pool.query("SELECT COUNT(*) FROM piezas WHERE estado = 'OCULTO'"),
+      pool.query('SELECT COUNT(*) FROM archivos_pieza'),
+      pool.query("SELECT COUNT(*) FROM archivos_pieza WHERE ruta_archivo ILIKE '%.glb' OR ruta_archivo ILIKE '%.gltf' OR ruta_archivo ILIKE '%.obj'"),
+      pool.query('SELECT COUNT(DISTINCT categoria_id) FROM piezas WHERE categoria_id IS NOT NULL'),
+      pool.query('SELECT MAX(creado_en) as ultima FROM piezas')
+    ]);
+
+    const pCount = parseInt(totalPiezasReq.rows[0].count);
+    const cCount = parseInt(totalCategoriasReq.rows[0].count);
+    const pubCount = parseInt(totalPublicadasReq.rows[0].count);
+    
+    const tasaPublicacion = pCount === 0 ? 0 : Math.round((pubCount / pCount) * 100);
+    const coberturaCategoria = cCount === 0 ? 0 : Math.round((parseInt(catUsadasReq.rows[0].count) / cCount) * 100);
 
     // 2. Datos para Gráfico: Piezas por Categoría
     const porCategoria = await pool.query(`
@@ -272,10 +294,15 @@ export const getDashboardStats = async (req: Request, res: Response) => {
 
     res.json({
       totales: {
-        piezas: parseInt(totalPiezas.rows[0].count),
-        categorias: parseInt(totalCategorias.rows[0].count),
-        publicadas: parseInt(totalPublicadas.rows[0].count),
-        ocultas: parseInt(totalOcultas.rows[0].count)
+        piezas: pCount,
+        categorias: cCount,
+        publicadas: pubCount,
+        ocultas: parseInt(totalOcultasReq.rows[0].count),
+        archivos: parseInt(totalArchivosReq.rows[0].count),
+        modelos3d: parseInt(totalModelosReq.rows[0].count),
+        tasaPublicacion: tasaPublicacion,
+        coberturaCategoria: coberturaCategoria,
+        ultimaActualizacion: ultimaActReq.rows[0].ultima
       },
       distribucion: porCategoria.rows
     });

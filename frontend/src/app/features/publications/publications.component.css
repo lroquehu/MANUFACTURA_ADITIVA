@@ -69,8 +69,7 @@
 /* --- HERO DEL CATÁLOGO --- */
 .catalog-hero {
   position: relative;
-  height: 80vh;
-  min-height: 500px;
+  height: clamp(500px, 75vh, 800px); /* Altura dinámica que se ajusta a la pantalla */
   display: flex;
   align-items: center;
   overflow: hidden;
@@ -112,9 +111,9 @@
 }
 
 .hero-3d, .hero-image {
-  width: 50vw;
-  height: 70vh;
-  max-width: 800px;
+  width: 55vw; /* Expandido para dar más presencia al modelo destacado */
+  height: 65vh; /* Reducido levemente para evitar que se desborde abajo */
+  max-width: 900px;
   max-height: 80vh;
   object-fit: contain;
   --poster-color: transparent;
@@ -132,8 +131,8 @@
 }
 
 .hero-header {
-  padding: 0 10% 0 8%;
-  max-width: 55vw;
+  padding: clamp(20px, 4vh, 40px) 10% 0 8%; /* Ajuste de espaciado vertical */
+  max-width: 60vw;
   pointer-events: none;
 }
 
@@ -152,7 +151,7 @@
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.15);
   color: var(--text-white, var(--text-main));
-  padding: 16px 32px;
+  padding: clamp(12px, 2vh, 16px) 32px;
   border-radius: 50px;
   font-family: var(--font-body, 'Instrument Sans', sans-serif);
   font-weight: 600;
@@ -160,7 +159,7 @@
   text-decoration: none;
   text-transform: uppercase;
   letter-spacing: 1.5px;
-  margin-top: 30px;
+  margin-top: clamp(20px, 4vh, 30px);
   transition: all 0.3s ease;
   backdrop-filter: blur(10px);
 }
@@ -189,14 +188,14 @@
   border-radius: 50px;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  margin-bottom: 24px;
+  margin-bottom: clamp(12px, 2vh, 24px);
   display: inline-block;
   box-shadow: 0 0 20px rgba(129, 140, 248, 0.4);
 }
 
 .page-title {
   font-family: var(--font-display, 'Bebas Neue', sans-serif);
-  font-size: clamp(3.5rem, 8vw, 7rem);
+  font-size: clamp(3rem, 7vw, 6.5rem); /* Ligeramente más manejable en títulos largos */
   line-height: 0.9;
   letter-spacing: -1px;
   margin: 0;
@@ -212,11 +211,11 @@
 
 .catalog-sub {
   font-family: var(--font-body, 'Instrument Sans', sans-serif);
-  font-size: clamp(1rem, 1.5vw, 1.15rem);
+  font-size: clamp(0.95rem, 1.5vw, 1.15rem);
   color: var(--text-muted);
   max-width: 580px;
   line-height: 1.6;
-  margin-top: 24px;
+  margin-top: clamp(16px, 3vh, 24px);
   animation: fadeInUp 0.8s ease-out 0.3s backwards;
 }
 
