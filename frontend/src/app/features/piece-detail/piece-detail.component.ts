@@ -171,6 +171,9 @@ export class PieceDetailComponent implements OnInit {
         }
         // NUEVO: Pedir conteo de audios al cargar la pieza
         this.requestAudioCount();
+
+        // NUEVO: Registrar vista de la pieza automáticamente
+        this.registrarVista(id);
       },
       error: (err) => console.error('Error cargando pieza:', err)
     });
@@ -225,6 +228,23 @@ export class PieceDetailComponent implements OnInit {
     this.isDragging = false;
   }
 
+  // NUEVO: Registrar vista en la base de datos
+  registrarVista(id: string) {
+    this.http.post(`${API_CONFIG.baseUrl}/piezas/${id}/vista`, {}).subscribe({
+      next: () => console.log('👀 +1 Vista registrada'),
+      error: (err) => console.error('Error registrando vista', err)
+    });
+  }
+
+  // NUEVO: Registrar descarga en la base de datos
+  registrarDescarga() {
+    const id = this.piece()?.id;
+    if (!id) return;
+    this.http.post(`${API_CONFIG.baseUrl}/piezas/${id}/descarga`, {}).subscribe({
+      error: (err) => console.error('Error registrando descarga', err)
+    });
+  }
+
   toggleDownloadMenu() {
     this.showDownloadMenu.update(v => !v);
   }
@@ -241,6 +261,7 @@ export class PieceDetailComponent implements OnInit {
 
     if (format === 'glb') {
       this.triggerDownload(url, `${filename}.glb`);
+      this.registrarDescarga(); // <--- Registramos la descarga
       return;
     }
 
@@ -280,6 +301,7 @@ export class PieceDetailComponent implements OnInit {
         if (blob) {
           const blobUrl = URL.createObjectURL(blob);
           this.triggerDownload(blobUrl, finalFilename);
+          this.registrarDescarga(); // <--- Registramos la descarga también en conversiones
           URL.revokeObjectURL(blobUrl);
         }
         

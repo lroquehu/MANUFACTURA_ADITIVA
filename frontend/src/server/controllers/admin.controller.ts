@@ -265,7 +265,11 @@ export const getDashboardStats = async (req: Request, res: Response) => {
       totalArchivosReq,
       totalModelosReq,
       catUsadasReq,
-      ultimaActReq
+      ultimaActReq,
+      totalVistasReq,
+      totalDescargasReq,
+      topVistasReq,
+      topDescargasReq
     ] = await Promise.all([
       pool.query('SELECT COUNT(*) FROM piezas'),
       pool.query('SELECT COUNT(*) FROM categorias'),
@@ -274,7 +278,11 @@ export const getDashboardStats = async (req: Request, res: Response) => {
       pool.query('SELECT COUNT(*) FROM archivos_pieza'),
       pool.query("SELECT COUNT(*) FROM archivos_pieza WHERE ruta_archivo ILIKE '%.glb' OR ruta_archivo ILIKE '%.gltf' OR ruta_archivo ILIKE '%.obj'"),
       pool.query('SELECT COUNT(DISTINCT categoria_id) FROM piezas WHERE categoria_id IS NOT NULL'),
-      pool.query('SELECT MAX(creado_en) as ultima FROM piezas')
+      pool.query('SELECT MAX(creado_en) as ultima FROM piezas'),
+      pool.query('SELECT COALESCE(SUM(vistas), 0) as total FROM piezas'),
+      pool.query('SELECT COALESCE(SUM(descargas), 0) as total FROM piezas'),
+      pool.query('SELECT id, nombre, vistas FROM piezas WHERE vistas > 0 ORDER BY vistas DESC LIMIT 5'),
+      pool.query('SELECT id, nombre, descargas FROM piezas WHERE descargas > 0 ORDER BY descargas DESC LIMIT 5')
     ]);
 
     const pCount = parseInt(totalPiezasReq.rows[0].count);
@@ -302,9 +310,13 @@ export const getDashboardStats = async (req: Request, res: Response) => {
         modelos3d: parseInt(totalModelosReq.rows[0].count),
         tasaPublicacion: tasaPublicacion,
         coberturaCategoria: coberturaCategoria,
-        ultimaActualizacion: ultimaActReq.rows[0].ultima
+        ultimaActualizacion: ultimaActReq.rows[0].ultima,
+        vistasTotales: parseInt(totalVistasReq.rows[0].total),
+        descargasTotales: parseInt(totalDescargasReq.rows[0].total)
       },
-      distribucion: porCategoria.rows
+      distribucion: porCategoria.rows,
+      topVistas: topVistasReq.rows,
+      topDescargas: topDescargasReq.rows
     });
   } catch (error) {
     console.error(error);

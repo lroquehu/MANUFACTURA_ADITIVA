@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import { pool } from '../config/database';
 
 // Helper para limpiar rutas (VPS)
-function limpiarRuta(rutaSucia: string): string | null {
+/* function limpiarRuta(rutaSucia: string): string | null {
   if (!rutaSucia) return null;
   
   // 1. Convertir barras invertidas de Windows a normales
@@ -26,10 +26,10 @@ function limpiarRuta(rutaSucia: string): string | null {
   }
 
   return ruta;
-}
+} */
 
 // Helper para limpiar rutas (LOCAL)
-/* function limpiarRuta(rutaSucia: string): string | null {
+function limpiarRuta(rutaSucia: string): string | null {
   if (!rutaSucia) return null;
 
   const ruta = rutaSucia.replace(/\\/g, '/');
@@ -58,7 +58,7 @@ function limpiarRuta(rutaSucia: string): string | null {
   }
 
   return `/uploads/${nombreArchivo}`;
-} */
+}
 
 export const getPiezas = async (req: Request, res: Response) => {
   try {
@@ -172,5 +172,29 @@ export const getHomeData = async (req: Request, res: Response) => {
     return res.json(categoriasProcesadas);
   } catch (error) {
     return res.status(500).json({ error: 'Error de servidor' });
+  }
+};
+
+// SUMAR +1 VISTA
+export const registrarVista = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  try {
+    await pool.query('UPDATE piezas SET vistas = vistas + 1 WHERE id = $1', [id]);
+    return res.json({ message: '+1 vista registrada' });
+  } catch (error) {
+    console.error('Error registrando vista:', error);
+    return res.status(500).json({ error: 'Error registrando vista' });
+  }
+};
+
+// SUMAR +1 DESCARGA
+export const registrarDescarga = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  try {
+    await pool.query('UPDATE piezas SET descargas = descargas + 1 WHERE id = $1', [id]);
+    return res.json({ message: '+1 descarga registrada' });
+  } catch (error) {
+    console.error('Error registrando descarga:', error);
+    return res.status(500).json({ error: 'Error registrando descarga' });
   }
 };
