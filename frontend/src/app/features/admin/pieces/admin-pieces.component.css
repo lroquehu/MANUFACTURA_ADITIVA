@@ -164,22 +164,31 @@ input[type="file"] { color: var(--text-muted); font-size: 0.9rem; margin-top: 8p
         text-align: center;
     }
 
+    .header-info { order: 1; flex: auto; }
+
     .search-wrapper {
         max-width: 100%; /* Ocupa todo el ancho en móvil */
         order: 2; /* Lo colocamos entre el título y el botón */
+        flex: auto; /* Reset flex-basis bug */
     }
     .filter-wrapper {
         width: 100%;
         order: 3;
+        flex: auto; /* Reset flex-basis bug */
     }
     .filter-wrapper select { width: 100%; }
     .header-info { order: 1; }
     .btn-primary { width: 100%; justify-content: center; }
     .btn-primary { order: 4; }
 
+    .stats-grid {
+        grid-template-columns: 1fr; /* Apilar cards de stats para no rebasar pantalla */
+        gap: 15px;
+    }
+
     /* Transformar Tabla en Cards */
     .table-card { background: transparent; border: none; overflow: visible; }
-    table, tbody, tr, td { display: block; width: 100%; box-sizing: border-box; }
+    table, tbody, tr, td { display: block; width: 100%; box-sizing: border-box; min-width: 0; }
     thead { display: none; }
 
     tr {

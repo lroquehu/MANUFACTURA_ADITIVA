@@ -111,11 +111,13 @@ textarea { resize: vertical; }
         text-align: center;
     }
 
+    .header-info { flex: auto; }
+
     .btn-primary { width: 100%; justify-content: center; }
 
     /* Transformar Tabla en Cards */
     .table-card { background: transparent; border: none; overflow: visible; }
-    table, tbody, tr, td { display: block; width: 100%; box-sizing: border-box; }
+    table, tbody, tr, td { display: block; width: 100%; box-sizing: border-box; min-width: 0; }
     thead { display: none; }
 
     tr {

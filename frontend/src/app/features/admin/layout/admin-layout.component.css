@@ -3,8 +3,8 @@
 .admin-wrapper {
     display: flex;
     min-height: 100vh;
+    min-height: 100vh;
     background-color: var(--bg-main);
-    overflow: hidden;
 }
 
 /* ═══════════════════════════════════════════
@@ -225,10 +225,10 @@
 .crumb-separator { color: var(--border-color); }
 .crumb-current { color: var(--text-main); font-weight: 600; }
 
-.topbar-center { flex: 1; max-width: 400px; margin: 0 2rem; display: flex; justify-content: center; align-items: center; }
+.topbar-center { flex: 1; max-width: 400px; margin: 0 1rem; display: flex; justify-content: center; align-items: center; }
 
-.greeting-box { display: flex; flex-direction: column; align-items: center; justify-content: center; animation: fadeIn 0.5s ease-out forwards; }
-.greeting-text { font-family: var(--font-display, 'Outfit', sans-serif); font-size: 1.05rem; font-weight: 600; color: var(--text-main); letter-spacing: 0.02em; line-height: 1.2; }
+.greeting-box { display: flex; flex-direction: column; align-items: center; justify-content: center; animation: fadeIn 0.5s ease-out forwards; text-align: center; }
+.greeting-text { font-family: var(--font-display, 'Outfit', sans-serif); font-size: clamp(0.9rem, 2vw, 1.05rem); font-weight: 600; color: var(--text-main); letter-spacing: 0.02em; line-height: 1.2; }
 .greeting-date { font-size: 0.75rem; color: var(--text-muted); font-weight: 500; }
 
 .topbar-right { display: flex; align-items: center; gap: 1.5rem; }
@@ -320,9 +320,10 @@
     .sidebar.active { transform: translateX(0); }
     .main-wrapper { margin-left: 0 !important; width: 100% !important; }
     .topbar { padding: 0 1rem; }
-    .topbar-center { display: none; }
     .breadcrumbs { display: none; }
+    .greeting-date { display: none; } /* Ocultar fecha en móvil para ahorrar espacio */
     .user-name, .user-role, .chevron { display: none; }
     .user-trigger { padding: 0; border: none; }
     .main-content { padding: 20px 15px; }
+    .collapse-btn { display: none; }
 }
