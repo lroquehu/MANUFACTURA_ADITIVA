@@ -226,4 +226,12 @@ export class AdminPiecesComponent implements OnInit {
   handleImageError(pieza: any) {
     pieza.imageError = true;
   }
+
+  getPublishedCount(): number {
+    return this.piezas().filter(p => p.estado === 'PUBLICADO').length;
+  }
+
+  getHiddenCount(): number {
+    return this.piezas().filter(p => p.estado === 'OCULTO').length;
+  }
 }

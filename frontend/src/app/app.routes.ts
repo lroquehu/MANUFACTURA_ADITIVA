@@ -11,6 +11,7 @@ import { AdminDashboardComponent } from './features/admin/dashboard/admin-dashbo
 import { AdminPiecesComponent } from './features/admin/pieces/admin-pieces.component';
 import { AdminCategoriesComponent } from './features/admin/categories/admin-categories.component';
 import { AdminAnalyticsComponent } from './features/admin/analytics/admin-analytics.component';
+import { AdminSettingsComponent } from './features/admin/settings/admin-settings.component';
 
 export const routes: Routes = [
   // RUTAS PÚBLICAS
@@ -29,6 +30,7 @@ export const routes: Routes = [
       { path: 'analiticas', component: AdminAnalyticsComponent },
       { path: 'piezas', component: AdminPiecesComponent },  // Se carga DENTRO del layout
       { path: 'categorias', component: AdminCategoriesComponent },
+      { path: 'configuracion', component: AdminSettingsComponent }
     ]
   }
 ];

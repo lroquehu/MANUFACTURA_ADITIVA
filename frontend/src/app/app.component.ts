@@ -24,7 +24,8 @@ export class AppComponent implements OnInit {
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)
     ).subscribe((event: any) => {
-      this.isAdminRoute = event.url.includes('/admin');
+      const urlPath = event.urlAfterRedirects ? event.urlAfterRedirects.split('?')[0] : event.url.split('?')[0];
+      this.isAdminRoute = urlPath.startsWith('/admin') && urlPath !== '/admin';
     });
   }
 
