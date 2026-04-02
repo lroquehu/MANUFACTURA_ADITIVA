@@ -29,6 +29,10 @@ export class AdminLayoutComponent implements OnInit {
   // Breadcrumb
   currentPathName = signal('Dashboard');
 
+  // Saludo Dinámico
+  greetingMessage = signal('');
+  dateString = signal('');
+
   private lastScrollTop = 0;
   private touchStartX = 0;
 
@@ -43,7 +47,20 @@ export class AdminLayoutComponent implements OnInit {
     // Initial breadcrumb setup
     if (isPlatformBrowser(this.platformId)) {
       this.updateBreadcrumb(this.router.url);
+      this.setupGreeting();
     }
+  }
+
+  setupGreeting() {
+    const hour = new Date().getHours();
+    if (hour < 12) this.greetingMessage.set('Buenos días');
+    else if (hour < 18) this.greetingMessage.set('Buenas tardes');
+    else this.greetingMessage.set('Buenas noches');
+
+    const options: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long' };
+    let dateStr = new Date().toLocaleDateString('es-ES', options);
+    dateStr = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+    this.dateString.set(dateStr);
   }
 
   updateBreadcrumb(url: string) {
