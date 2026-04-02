@@ -104,7 +104,7 @@
 .sidebar.collapsed .section-label { display: none; }
 .sidebar.collapsed .sidebar-brand { padding: 0; justify-content: center; }
 .sidebar.collapsed .nav-item { justify-content: center; padding: 12px 0; }
-.sidebar.collapsed .collapse-btn { transform: rotate(180deg); right: 0; left: 0; margin: 0 auto; width: 36px; top: 100px; }
+.sidebar.collapsed .collapse-btn { transform: rotate(180deg); }
 
 .collapse-btn {
     position: absolute;
@@ -225,25 +225,28 @@
 .crumb-separator { color: var(--border-color); }
 .crumb-current { color: var(--text-main); font-weight: 600; }
 
-.topbar-center { flex: 1; max-width: 400px; margin: 0 2rem; }
+.topbar-center { flex: 1; max-width: 400px; margin: 0 2rem; display: flex; justify-content: center; align-items: center; }
 
-.global-search {
-    position: relative;
-    display: flex; align-items: center;
-}
-.global-search input {
-    width: 100%;
-    background: var(--bg-nav);
-    border: 1px solid var(--border-color);
-    border-radius: 20px;
-    padding: 8px 16px 8px 40px;
+.greeting-text {
+    font-family: var(--font-display, 'Outfit', sans-serif);
+    font-size: 1.15rem;
+    font-weight: 600;
     color: var(--text-main);
-    font-size: 0.9rem;
-    transition: border-color 0.3s, box-shadow 0.3s;
+    letter-spacing: 0.02em;
+    animation: fadeIn 0.5s ease-out forwards;
 }
-.global-search input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2); }
-.search-icon { position: absolute; left: 14px; width: 16px; height: 16px; color: var(--text-muted); }
-.cmd-k { position: absolute; right: 12px; font-size: 0.7rem; color: var(--text-muted); border: 1px solid var(--border-color); padding: 2px 6px; border-radius: 4px; background: var(--bg-main); font-family: monospace; }
+.greeting-text .wave { display: inline-block; animation: wave 2.5s infinite; transform-origin: 70% 70%; }
+
+@keyframes wave {
+    0% { transform: rotate( 0.0deg) }
+    10% { transform: rotate(14.0deg) }
+    20% { transform: rotate(-8.0deg) }
+    30% { transform: rotate(14.0deg) }
+    40% { transform: rotate(-4.0deg) }
+    50% { transform: rotate(10.0deg) }
+    60% { transform: rotate( 0.0deg) }
+    100% { transform: rotate( 0.0deg) }
+}
 
 .topbar-right { display: flex; align-items: center; gap: 1.5rem; }
 

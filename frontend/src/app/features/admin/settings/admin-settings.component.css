@@ -46,7 +46,7 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
 
 .detail-group { margin-bottom: 16px; }
 .detail-group label { display: block; font-size: 0.8rem; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
-.disabled-input { width: 100%; background: rgba(0,0,0,0.2) !important; border: 1px solid var(--border-color); color: #fff; padding: 10px 14px; border-radius: 8px; font-size: 0.95rem; font-family: 'JetBrains Mono', monospace; cursor: not-allowed; opacity: 0.7; }
+.disabled-input { width: 100%; box-sizing: border-box; background: var(--bg-input) !important; border: 1px solid var(--border-color); color: var(--text-main); padding: 10px 14px; border-radius: 8px; font-size: 0.95rem; font-family: 'JetBrains Mono', monospace; cursor: not-allowed; opacity: 0.7; }
 .mt-4 { margin-top: 24px; }
 .mt-3 { margin-top: 16px; }
 
