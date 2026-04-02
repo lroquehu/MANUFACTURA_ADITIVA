@@ -142,12 +142,12 @@ export class NavbarComponent implements OnInit {
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
       const savedTheme = localStorage.getItem('theme');
-      if (savedTheme === 'dark') {
-        this.isDark.set(true);
-        document.body.classList.remove('light-theme');
-      } else {
+      if (savedTheme === 'light') {
         this.isDark.set(false);
         document.body.classList.add('light-theme');
+      } else {
+        this.isDark.set(true);
+        document.body.classList.remove('light-theme');
       }
     }
   }

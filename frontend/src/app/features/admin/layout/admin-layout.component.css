@@ -203,7 +203,7 @@
 /* --- Topbar --- */
 .topbar {
     height: 80px;
-    background: rgba(15, 15, 20, 0.8);
+    background: var(--bg-nav);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border-color);
     display: flex;
@@ -283,7 +283,7 @@
 
 .dropdown-menu {
     position: absolute; top: calc(100% + 10px); right: 0;
-    width: 240px; background: rgba(20, 20, 25, 0.95);
+    width: 240px; background: var(--bg-nav);
     border: 1px solid var(--border-color); border-radius: 12px;
     padding: 0.5rem; opacity: 0; transform: translateY(-10px); pointer-events: none;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -294,7 +294,7 @@
 .dropdown-menu.active { opacity: 1; transform: translateY(0); pointer-events: auto; }
 
 .dropdown-header { padding: 0.75rem; text-align: left; }
-.menu-user { font-weight: 600; font-size: 0.95rem; color: #fff; margin: 0; }
+.menu-user { font-weight: 600; font-size: 0.95rem; color: var(--text-main); margin: 0; }
 .menu-role { font-size: 0.75rem; color: var(--text-muted); margin: 4px 0 0 0; }
 
 .dropdown-divider { height: 1px; background: var(--border-color); margin: 0.25rem 0; }
@@ -306,7 +306,7 @@
     background: transparent; border: none; width: 100%; text-align: left;
 }
 .dropdown-item svg { width: 18px; height: 18px; }
-.dropdown-item:hover { background: var(--bg-input); color: #fff; }
+.dropdown-item:hover { background: var(--bg-input); color: var(--text-main); }
 .dropdown-item.logout:hover { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
 
 /* ═══════════════════════════════════════════

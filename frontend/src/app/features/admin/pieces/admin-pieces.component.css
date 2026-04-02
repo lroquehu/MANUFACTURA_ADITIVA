@@ -1,5 +1,19 @@
 /* (Los estilos se quedan IGUAL) */
 :host { display: block; animation: fadeIn 0.5s ease-out; }
+
+/* SUMMARY CARDS */
+.summary-cards { display: flex; gap: 16px; margin-bottom: 20px; }
+.summary-card { flex: 1; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+.summary-card.published { border-top: 3px solid #22c55e; }
+.summary-card.hidden { border-top: 3px solid #f97316; }
+.summary-card.neutral { border-top: 3px solid #6366f1; }
+.sc-info { display: flex; flex-direction: column; }
+.sc-label { font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+.sc-value { font-size: 1.5rem; font-weight: 800; color: var(--text-main); line-height: 1.1; }
+.sc-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--bg-input); display: flex; align-items: center; justify-content: center; color: var(--text-muted); flex-shrink: 0; }
+.sc-icon svg { width: 22px; height: 22px; fill: none; }
+.summary-card.published .sc-icon { background: rgba(34, 197, 94, 0.1); color: #22c55e; }
+.summary-card.hidden .sc-icon { background: rgba(249, 115, 22, 0.1); color: #f97316; }
 .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; gap: 20px; flex-wrap: wrap; }
 .header-info { flex: 1 1 300px; }
 h1 { font-size: 2rem; margin: 0; color: var(--text-main); }
