@@ -620,7 +620,7 @@
 }
 
 /* Resaltado de texto en búsqueda (innerHTML) */
-::ng-deep .highlight {
+::ng-deep .card h3 .highlight {
   background-color: rgba(251, 146, 60, 0.4);
   color: inherit;
   border-radius: 4px;
