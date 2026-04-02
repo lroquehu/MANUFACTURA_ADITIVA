@@ -6,7 +6,8 @@
     </div>
     @if (isAdmin()) {
     <button class="btn-primary" (click)="openModal(null)">
-        + Nueva Categoría
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+        Nueva Categoría
     </button>
     }
     </header>
@@ -69,7 +70,9 @@
     <div class="modal-content" (click)="$event.stopPropagation()">
         <div class="modal-header">
         <h2>{{ editingId ? 'Editar Categoría' : 'Nueva Categoría' }}</h2>
-        <button class="close-btn" (click)="closeModal()">✕</button>
+        <button class="close-btn" (click)="closeModal()">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
         </div>
         
         <form (ngSubmit)="onSubmit()">
@@ -98,7 +101,9 @@
         <div class="modal-content delete-modal" (click)="$event.stopPropagation()">
             <div class="modal-header">
                 <h2>Confirmar Eliminación</h2>
-                <button class="close-btn" (click)="closeDeleteModal()">✕</button>
+                <button class="close-btn" (click)="closeDeleteModal()">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
             </div>
             <p>¿Estás seguro de que deseas eliminar esta categoría?</p>
             <p class="warning-text">⚠️ Las piezas asociadas podrían quedar sin clasificación.</p>

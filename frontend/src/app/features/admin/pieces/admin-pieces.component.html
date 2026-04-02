@@ -7,7 +7,7 @@
 
     <!-- Buscador -->
     <div class="search-wrapper">
-        <span class="search-icon">🔍</span>
+        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" /></svg>
         <input type="text" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event); currentPage.set(1)" placeholder="Buscar por nombre o categoría...">
     </div>
 
@@ -18,11 +18,13 @@
             <option value="PUBLICADO">Publicados</option>
             <option value="OCULTO">Ocultos</option>
         </select>
+        <svg class="chevron-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>
     </div>
 
     @if (isAdmin()) {
     <button class="btn-primary" (click)="openModal(null)">
-        + Nueva Pieza
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+        Nueva Pieza
     </button>
     }
     </header>
@@ -157,7 +159,9 @@
     <div class="modal-content" (click)="$event.stopPropagation()">
         <div class="modal-header">
         <h2>{{ editingId ? 'Editar Pieza' : 'Nueva Pieza' }}</h2>
-        <button class="close-btn" (click)="closeModal()">✕</button>
+        <button class="close-btn" (click)="closeModal()">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
         </div>
         
         <form (ngSubmit)="onSubmit()">
@@ -215,7 +219,9 @@
         <div class="modal-content delete-modal" (click)="$event.stopPropagation()">
             <div class="modal-header">
                 <h2>Confirmar Eliminación</h2>
-                <button class="close-btn" (click)="closeDeleteModal()">✕</button>
+                <button class="close-btn" (click)="closeDeleteModal()">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
             </div>
             <p>¿Estás seguro de que deseas eliminar esta pieza?</p>
             <p class="warning-text">⚠️ Esta acción es irreversible y eliminará todos los archivos asociados.</p>
