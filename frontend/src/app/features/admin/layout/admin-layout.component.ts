@@ -25,6 +25,7 @@ export class AdminLayoutComponent implements OnInit {
   isSidebarCollapsed = signal(false);
   showMobileButton = signal(true);
   isProfileDropdownOpen = signal(false);
+  isDark = signal(true);
   
   // Breadcrumb
   currentPathName = signal('Dashboard');
@@ -48,6 +49,13 @@ export class AdminLayoutComponent implements OnInit {
     if (isPlatformBrowser(this.platformId)) {
       this.updateBreadcrumb(this.router.url);
       this.setupGreeting();
+
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'light') {
+        this.isDark.set(false);
+      } else {
+        this.isDark.set(true);
+      }
     }
   }
 
@@ -110,6 +118,19 @@ export class AdminLayoutComponent implements OnInit {
   logout() {
     this.authService.logout();
     this.router.navigate(['/admin']);
+  }
+
+  toggleTheme() {
+    this.isDark.update(d => !d);
+    if (isPlatformBrowser(this.platformId)) {
+      if (this.isDark()) {
+        document.body.classList.remove('light-theme');
+        localStorage.setItem('theme', 'dark');
+      } else {
+        document.body.classList.add('light-theme');
+        localStorage.setItem('theme', 'light');
+      }
+    }
   }
 
   onTouchStart(event: TouchEvent) {
