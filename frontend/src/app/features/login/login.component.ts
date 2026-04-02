@@ -1,5 +1,5 @@
-import { Component, signal, inject, OnInit, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, signal, inject, OnInit, CUSTOM_ELEMENTS_SCHEMA, PLATFORM_ID } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms'; // Necesario para los inputs
 import { HttpClient } from '@angular/common/http';
@@ -19,6 +19,8 @@ export class LoginComponent implements OnInit {
   private router = inject(Router);
   private http = inject(HttpClient);
   
+  private platformId = inject(PLATFORM_ID);
+
   hidePassword = signal(true);
   isLoading = false;
   errorMessage = '';
@@ -37,11 +39,13 @@ export class LoginComponent implements OnInit {
 
   // 1. Inyectar script de model-viewer dinámicamente
   private injectModelViewerScript() {
-    if (!document.querySelector('script[src*="model-viewer"]')) {
-      const script = document.createElement('script');
-      script.type = 'module';
-      script.src = 'https://ajax.googleapis.com/ajax/libs/model-viewer/3.3.0/model-viewer.min.js';
-      document.body.appendChild(script);
+    if (isPlatformBrowser(this.platformId)) {
+      if (!document.querySelector('script[src*="model-viewer"]')) {
+        const script = document.createElement('script');
+        script.type = 'module';
+        script.src = 'https://ajax.googleapis.com/ajax/libs/model-viewer/3.3.0/model-viewer.min.js';
+        document.body.appendChild(script);
+      }
     }
   }
 

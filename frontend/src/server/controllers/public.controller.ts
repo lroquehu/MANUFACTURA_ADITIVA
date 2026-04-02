@@ -4,7 +4,7 @@ import { pool } from '../config/database';
 // Helper para limpiar rutas (VPS)
 function limpiarRuta(rutaSucia: string): string | null {
   if (!rutaSucia) return null;
-  
+
   // 1. Convertir barras invertidas de Windows a normales
   let ruta = rutaSucia.replace(/\\/g, '/');
 
@@ -19,10 +19,10 @@ function limpiarRuta(rutaSucia: string): string | null {
   if (ruta.startsWith('uploads/')) {
     return '/' + ruta;
   }
-  
+
   // Si ya tiene la barra, perfecto, la devolvemos tal cual
   if (ruta.startsWith('/uploads/')) {
-      return ruta;
+    return ruta;
   }
 
   return ruta;
@@ -87,7 +87,7 @@ export const getPiezaById = async (req: Request, res: Response) => {
   try {
     const id = req.params['id'];
     const piezaResult = await pool.query("SELECT * FROM piezas WHERE id = $1 AND estado = 'PUBLICADO'", [id]);
-    
+
     if (piezaResult.rows.length === 0) return res.status(404).json({ error: 'Pieza no encontrada' });
 
     const pieza = piezaResult.rows[0];
@@ -110,7 +110,7 @@ export const getPiezaById = async (req: Request, res: Response) => {
     // Obtener ID anterior y siguiente para navegación
     const prevResult = await pool.query("SELECT id FROM piezas WHERE id < $1 AND estado = 'PUBLICADO' ORDER BY id DESC LIMIT 1", [id]);
     const nextResult = await pool.query("SELECT id FROM piezas WHERE id > $1 AND estado = 'PUBLICADO' ORDER BY id ASC LIMIT 1", [id]);
-    
+
     const prevId = prevResult.rows.length ? prevResult.rows[0].id : null;
     const nextId = nextResult.rows.length ? nextResult.rows[0].id : null;
 
@@ -133,16 +133,16 @@ export const getPiezaById = async (req: Request, res: Response) => {
 export const getCategorias = async (req: Request, res: Response) => {
   try {
     const result = await pool.query('SELECT * FROM categorias ORDER BY id ASC');
-    
+
     // Asignamos los mismos colores que en el Home para consistencia visual
     const colores = ['#fb923c', '#f472b6', '#818cf8', '#fbbf24', '#34d399'];
-    
+
     const categoriasConEstilo = result.rows.map((cat, index) => ({
       id: cat.id,
       label: cat.nombre, // Normalizamos a 'label' para el frontend
       color: colores[index % colores.length]
     }));
-    
+
     return res.json(categoriasConEstilo);
   } catch (error) {
     return res.status(500).json({ error: 'Error obteniendo categorías' });
@@ -159,7 +159,7 @@ export const getHomeData = async (req: Request, res: Response) => {
     `;
     const result = await pool.query(query);
     const colores = ['#fb923c', '#f472b6', '#818cf8', '#fbbf24', '#34d399'];
-    
+
     const categoriasProcesadas = result.rows.map((row, index) => ({
       id: row.id,
       label: row.label.toUpperCase(),
@@ -172,5 +172,29 @@ export const getHomeData = async (req: Request, res: Response) => {
     return res.json(categoriasProcesadas);
   } catch (error) {
     return res.status(500).json({ error: 'Error de servidor' });
+  }
+};
+
+// SUMAR +1 VISTA
+export const registrarVista = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  try {
+    await pool.query('UPDATE piezas SET vistas = vistas + 1 WHERE id = $1', [id]);
+    return res.json({ message: '+1 vista registrada' });
+  } catch (error) {
+    console.error('Error registrando vista:', error);
+    return res.status(500).json({ error: 'Error registrando vista' });
+  }
+};
+
+// SUMAR +1 DESCARGA
+export const registrarDescarga = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  try {
+    await pool.query('UPDATE piezas SET descargas = descargas + 1 WHERE id = $1', [id]);
+    return res.json({ message: '+1 descarga registrada' });
+  } catch (error) {
+    console.error('Error registrando descarga:', error);
+    return res.status(500).json({ error: 'Error registrando descarga' });
   }
 };

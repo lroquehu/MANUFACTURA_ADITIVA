@@ -1,114 +1,336 @@
 <div class="home-container" [style.--accent-color]="activeCategory()?.accentColor || '#818cf8'">
 
-    <main class="immersive-hero" *ngIf="activeCategory(); else loadingOrError">
-        
-        <!-- CAPA 1: VISUAL (FONDO INTERACTIVO) -->
-        <div class="visual-layer">
-            <div class="bg-glow"></div>
-            
-            <!-- Partículas flotantes -->
-            <div class="particles">
-                <div class="particle" #particle></div>
-                <div class="particle" #particle></div>
-                <div class="particle" #particle></div>
-                <div class="particle" #particle></div>
-                <div class="particle" #particle></div>
-                <div class="particle" #particle></div>
-                <div class="particle" #particle></div>
-                <div class="particle" #particle></div>
-                <div class="particle" #particle></div>
-                <div class="particle" #particle></div>
-                <div class="particle" #particle></div>
-                <div class="particle" #particle></div>
-            </div>
-            
-            @if (activeCategory()!.model) {
-                <model-viewer
-                [src]="activeCategory()!.model"
-                class="hero-3d"
-                [class.exiting]="isExiting()"
-                camera-controls
-                disable-zoom
-                auto-rotate
-                shadow-intensity="2"
-                shadow-softness="1"
-                camera-orbit="45deg 55deg auto"
-                field-of-view="25deg"
-                environment-image="neutral"
-                interaction-prompt="none"
-                alt="Modelo 3D destacado">
-                </model-viewer>
-            } @else {
-                <img 
-                [src]="activeCategory()!.image" 
-                [alt]="activeCategory()!.title" 
-                class="hero-image"
-                [class.exiting]="isExiting()"
-                [class.animate-float]="true">
-            }
-        </div>
+  <!-- ══════════════════════════════
+       HERO SECTION
+  ══════════════════════════════ -->
+  <section class="hero" *ngIf="activeCategory(); else loadingOrError" id="inicio">
 
-        <!-- CAPA 2: CONTENIDO (TEXTO FLOTANTE) -->
-        <div class="content-layer">
-            
-            <!-- SECCIÓN SUPERIOR: TÍTULO -->
-            <header class="header-section">
-                <h1 class="hero-title">
-                    MANUFACTURA ADITIVA
-                </h1>
-                <span class="outline-text" [class.exiting]="isExiting()" [class.entering]="!isExiting()">{{ activeCategory()!.title }}</span>
-            </header>
-            
-            <!-- SECCIÓN INFERIOR: DESCRIPCIÓN Y CONTROLES -->
-            <footer class="footer-section">
-                
-                <!-- Descripción con animación key (se reinicia al cambiar texto) -->
-                <div class="desc-container">
-                    <p class="hero-desc" [class.exiting]="isExiting()" [class.entering]="!isExiting()">{{ activeCategory()!.description }}</p>
-                </div>
+    <!-- Fondo radial -->
+    <div class="hero-bg"></div>
+    <div class="hero-glow"></div>
 
-                <!-- Botón de acción -->
-                <div class="action-area">
-                    <a [routerLink]="['/publicaciones']" [queryParams]="{q: activeCategory()!.id}" class="cta-button">
-                        EXPLORAR COLECCIÓN
-                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
-                    </a>
-                </div>
-
-                <!-- Navegación Carrusel -->
-                <div class="carousel-nav">
-                    <button class="nav-arrow prev" (click)="prevCategory(); resetTimer()">
-                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
-                    </button>
-
-                    <div class="dots-container">
-                        @for (cat of categories(); track cat.id) {
-                            <button 
-                                class="dot" 
-                                [class.active]="activeCategory()!.id === cat.id"
-                                (click)="selectCategory(cat)">
-                            </button>
-                        }
-                    </div>
-
-                    <button class="nav-arrow next" (click)="nextCategory(); resetTimer()">
-                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
-                    </button>
-                </div>
-            </footer>
-        </div>
-    </main>
-
-    <ng-template #loadingOrError>
-    <div class="loading-screen">
-        @if (hasError()) {
-            <p style="color: #ef4444; font-size: 1.2rem;">No se pudo cargar la colección.</p>
-            <button (click)="fetchCategories()" class="cta-button" style="margin-top: 20px; cursor: pointer;">Reintentar</button>
-        } @else {
-            <div class="spinner"></div>
-            <p>Cargando Vitrina 3D...</p>
-        }
+    <!-- Partículas flotantes -->
+    <div class="particles">
+      <div class="particle" #particle></div>
+      <div class="particle" #particle></div>
+      <div class="particle" #particle></div>
+      <div class="particle" #particle></div>
+      <div class="particle" #particle></div>
+      <div class="particle" #particle></div>
+      <div class="particle" #particle></div>
+      <div class="particle" #particle></div>
+      <div class="particle" #particle></div>
+      <div class="particle" #particle></div>
+      <div class="particle" #particle></div>
+      <div class="particle" #particle></div>
     </div>
-    </ng-template>
+
+    <!-- Modelo 3D o imagen -->
+    <div class="hero-visual-layer">
+      @if (activeCategory()!.model) {
+      <model-viewer [src]="activeCategory()!.model" class="hero-3d" [class.exiting]="isExiting()" camera-controls
+        disable-zoom auto-rotate shadow-intensity="2" shadow-softness="1" camera-orbit="45deg 55deg auto"
+        field-of-view="25deg" environment-image="neutral" interaction-prompt="none" alt="Modelo 3D destacado">
+      </model-viewer>
+      } @else {
+      <img [src]="activeCategory()!.image" [alt]="activeCategory()!.title" class="hero-image"
+        [class.exiting]="isExiting()">
+      }
+    </div>
+
+    <!-- Contenido flotante -->
+    <div class="hero-inner">
+      <header class="hero-header">
+        <p class="hero-label">Introducción — 01 &nbsp;/&nbsp; Manufactura Aditiva</p>
+        <h1 class="hero-title">
+          VITRINA<br />
+          <span class="accent" [class.exiting]="isExiting()" [class.entering]="!isExiting()">
+            {{ activeCategory()!.title }}
+          </span>
+        </h1>
+        <p class="hero-sub" [class.exiting]="isExiting()" [class.entering]="!isExiting()">
+          {{ activeCategory()!.description }}
+        </p>
+      </header>
+
+      <footer class="hero-footer">
+        <a [routerLink]="['/publicaciones']" [queryParams]="{q: activeCategory()!.id}" class="hero-cta">
+          EXPLORAR COLECCIÓN
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+          </svg>
+        </a>
+
+        <!-- Navegación Carrusel -->
+        <div class="carousel-nav">
+          <button class="nav-arrow" (click)="prevCategory(); resetTimer()">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <div class="dots-container">
+            @for (cat of categories(); track cat.id) {
+            <button class="dot" [class.active]="activeCategory()!.id === cat.id" (click)="selectCategory(cat)">
+            </button>
+            }
+          </div>
+          <button class="nav-arrow" (click)="nextCategory(); resetTimer()">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════
+       FILOSOFÍA / UI MOCKUP
+  ══════════════════════════════ -->
+  <section class="section philosophy" id="catalogo">
+    <div class="section-inner">
+      <div class="philosophy-grid">
+
+        <!-- Texto -->
+        <div class="reveal">
+          <span class="section-label">La Plataforma</span>
+          <h2 class="section-title">Tecnología<br />al servicio<br />del pasado.</h2>
+          <p class="section-body">
+            Escaneamos y digitalizamos piezas arqueológicas de Tacna con tecnología de fotogrametría de alta resolución.
+            Cada modelo 3D preserva fielmente texturas, proporciones y detalles que el tiempo amenaza borrar.
+          </p>
+          <div class="features-list">
+            <div class="feature-item">
+              <div class="feature-icon">
+                <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" width="20" height="20">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
+                </svg>
+              </div>
+              <div>
+                <p class="feature-title">Modelos 3D interactivos</p>
+                <p class="feature-desc">Rota, amplía y examina cada pieza con libertad total desde cualquier
+                  dispositivo.</p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon">
+                <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" width="20" height="20">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+                </svg>
+              </div>
+              <div>
+                <p class="feature-title">Color de acento adaptativo</p>
+                <p class="feature-desc">Cada categoría del catálogo tiene su propia identidad cromática.</p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon">
+                <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" width="20" height="20">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418" />
+                </svg>
+              </div>
+              <div>
+                <p class="feature-title">Acceso abierto y educativo</p>
+                <p class="feature-desc">Recurso académico para la Universidad Nacional Jorge Basadre Grohmann.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- UI Mockup glassmorphism -->
+        <div class="reveal reveal-delay-1" style="position:relative;">
+          <div class="ui-mockup">
+            <div class="mockup-dots">
+              <div class="mockup-dot"></div>
+              <div class="mockup-dot"></div>
+              <div class="mockup-dot"></div>
+            </div>
+            <div class="mockup-screen">
+              <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:0.5" viewBox="0 0 400 160"
+                fill="none">
+                <ellipse cx="200" cy="80" rx="70" ry="70" stroke="#818cf8" stroke-width="0.8" />
+                <ellipse cx="200" cy="80" rx="70" ry="28" stroke="#818cf8" stroke-width="0.8" />
+                <ellipse cx="200" cy="80" rx="28" ry="70" stroke="#818cf8" stroke-width="0.8" />
+                <line x1="130" y1="80" x2="270" y2="80" stroke="#818cf8" stroke-width="0.8" />
+                <line x1="200" y1="10" x2="200" y2="150" stroke="#818cf8" stroke-width="0.8" />
+                <ellipse cx="200" cy="80" rx="70" ry="50" stroke="#a78bfa" stroke-width="0.5" opacity="0.4" />
+              </svg>
+            </div>
+            <div class="mockup-cards">
+              <div class="mockup-card">
+                <svg fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24" width="28" height="28">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
+                </svg>
+              </div>
+              <div class="mockup-card">
+                <svg fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24" width="28" height="28">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="float-orb">
+            <p class="float-orb-text">Precisión<br />Técnica<br />&amp;<br />Arte<br />Ancestral</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════
+       STORYTELLING ASIMÉTRICO
+  ══════════════════════════════ -->
+  <section class="section stories">
+    <div class="section-inner">
+
+      <!-- Story 1 -->
+      <div class="story reveal">
+        <div class="story-visual">
+          <svg class="story-art" viewBox="0 0 600 450" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="sg1" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#818cf8" stop-opacity="0.3" />
+                <stop offset="100%" stop-color="#818cf8" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <rect width="600" height="450" fill="url(#sg1)" />
+            <line x1="0" y1="150" x2="600" y2="150" stroke="#818cf8" stroke-width="0.5" opacity="0.3" />
+            <line x1="0" y1="300" x2="600" y2="300" stroke="#818cf8" stroke-width="0.5" opacity="0.3" />
+            <line x1="200" y1="0" x2="200" y2="450" stroke="#818cf8" stroke-width="0.5" opacity="0.3" />
+            <line x1="400" y1="0" x2="400" y2="450" stroke="#818cf8" stroke-width="0.5" opacity="0.3" />
+            <ellipse cx="300" cy="200" rx="80" ry="120" stroke="#a78bfa" stroke-width="1.5"
+              fill="rgba(129,140,248,0.08)" />
+            <ellipse cx="300" cy="100" rx="50" ry="20" stroke="#818cf8" stroke-width="1" fill="none" />
+            <ellipse cx="300" cy="310" rx="60" ry="18" stroke="#818cf8" stroke-width="1" fill="none" />
+            <line x1="220" y1="140" x2="380" y2="140" stroke="#818cf8" stroke-width="0.8" opacity="0.5"
+              stroke-dasharray="4 4" />
+            <line x1="215" y1="180" x2="385" y2="180" stroke="#818cf8" stroke-width="0.8" opacity="0.5"
+              stroke-dasharray="4 4" />
+            <line x1="220" y1="220" x2="380" y2="220" stroke="#818cf8" stroke-width="0.8" opacity="0.5"
+              stroke-dasharray="4 4" />
+            <line x1="230" y1="260" x2="370" y2="260" stroke="#818cf8" stroke-width="0.8" opacity="0.5"
+              stroke-dasharray="4 4" />
+            <circle cx="300" cy="80" r="3" fill="#818cf8" />
+            <circle cx="380" cy="200" r="3" fill="#a78bfa" />
+            <circle cx="220" cy="200" r="3" fill="#a78bfa" />
+            <circle cx="300" cy="320" r="3" fill="#818cf8" />
+            <text x="20" y="430" font-family="monospace" font-size="11" fill="#818cf8" opacity="0.5">ESCANEO
+              FOTOGRAMÉTRICO / RESOLUCIÓN 0.1mm</text>
+          </svg>
+        </div>
+        <div class="story-content">
+          <span class="story-num">— 01 / Digitalización</span>
+          <h3 class="section-title story-big-title">Intención.</h3>
+          <p class="section-body">
+            Cada pieza scaneada es el resultado de cientos de fotografías procesadas con algoritmos de reconstrucción
+            tridimensional.
+            Ningún detalle es arbitrario; cada vértice del modelo existe para preservar el original con fidelidad
+            científica.
+          </p>
+        </div>
+      </div>
+
+      <!-- Story 2 -->
+      <div class="story story-reverse reveal">
+        <div class="story-visual">
+          <svg class="story-art" viewBox="0 0 600 450" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="sg2" cx="50%" cy="50%" r="60%">
+                <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.25" />
+                <stop offset="100%" stop-color="#050511" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <rect width="600" height="450" fill="url(#sg2)" />
+            <text x="50" y="120" font-family="serif" font-size="72" fill="#818cf8" opacity="0.8"
+              letter-spacing="-2">TACNA</text>
+            <text x="50" y="170" font-family="monospace" font-size="13" fill="#a78bfa" opacity="0.6"
+              letter-spacing="8">PATRIMONIO VIVO</text>
+            <line x1="50" y1="185" x2="420" y2="185" stroke="#818cf8" stroke-width="0.8" opacity="0.4" />
+            <text x="50" y="230" font-family="serif" font-size="28" fill="rgba(255,255,255,0.25)"
+              letter-spacing="-0.5">Cultura · Memoria · Tecnología</text>
+            <rect x="50" y="260" width="240" height="3" rx="2" fill="#818cf8" opacity="0.6" />
+            <rect x="50" y="272" width="120" height="3" rx="2" fill="#a78bfa" opacity="0.4" />
+            <rect x="50" y="284" width="80" height="3" rx="2" fill="#818cf8" opacity="0.25" />
+            <text x="440" y="390" font-family="monospace" font-size="100" fill="rgba(129,140,248,0.06)"
+              font-weight="900">3D</text>
+          </svg>
+        </div>
+        <div class="story-content">
+          <span class="story-num">— 02 / Ritmo visual</span>
+          <h3 class="section-title story-big-title">Calma.</h3>
+          <p class="section-body">
+            La jerarquía tipográfica del catálogo crea tensión visual e interés.
+            Títulos monumentales junto a micro-etiquetas guían la mirada con quietud autoritativa,
+            haciendo de cada pieza arqueológica el protagonista absoluto.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════
+       TESTIMONIOS
+  ══════════════════════════════ -->
+  <section class="section testimonials">
+    <div class="section-inner">
+      <span class="testimonials-label">La Comunidad Académica</span>
+      <div class="testimonials-grid reveal">
+        <div>
+          <blockquote>
+            "Vitrina3D ha transformado la manera en que nuestros estudiantes comprenden y estudian el patrimonio
+            arqueológico de la región. Es una herramienta de valor incalculable."
+          </blockquote>
+          <cite><span class="cite-dot">—</span> DRA. CARMEN FLORES, FACULTAD DE ARQUEOLOGÍA, UNJBG</cite>
+        </div>
+        <div>
+          <blockquote>
+            "La posibilidad de girar y examinar una pieza de cerámica Tiwanaku en tiempo real, desde cualquier
+            dispositivo, es algo que cambia profundamente la experiencia educativa."
+          </blockquote>
+          <cite><span class="cite-dot">—</span> LIC. MARCO QUISPE, MUSEO REGIONAL DE TACNA</cite>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════
+       CTA FINAL
+  ══════════════════════════════ -->
+  <section class="cta-section">
+    <div class="cta-inner reveal">
+      <p class="hero-label">Acceso temprano — 04</p>
+      <h2 class="cta-title">¿LISTO PARA<br />EXPLORAR?</h2>
+      <p class="cta-sub">
+        Únete al programa de acceso anticipado. Estamos incorporando a un número limitado de investigadores, docentes y
+        museos cada mes.
+      </p>
+      <div class="email-row">
+        <input class="email-input" type="email" placeholder="tu&#64;correo.edu.pe" />
+        <button class="submit-btn">SOLICITAR ACCESO</button>
+      </div>
+      <p class="cta-note">Versión 2.0.4 &nbsp;—&nbsp; Build 892 &nbsp;—&nbsp; Universidad Nacional Jorge Basadre
+        Grohmann</p>
+    </div>
+  </section>
+
+  <!-- Loading / Error -->
+  <ng-template #loadingOrError>
+    <div class="loading-screen">
+      @if (hasError()) {
+      <p style="color:#ef4444;font-size:1.2rem;">No se pudo cargar la colección.</p>
+      <button (click)="fetchCategories()" class="hero-cta" style="margin-top:20px;cursor:pointer;">Reintentar</button>
+      } @else {
+      <div class="spinner"></div>
+      <p>Cargando Vitrina 3D...</p>
+      }
+    </div>
+  </ng-template>
 
 </div>

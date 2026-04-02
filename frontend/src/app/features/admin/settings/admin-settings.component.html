@@ -1,0 +1,101 @@
+<div class="settings-container">
+    <div class="page-header">
+        <h1>Configuración e IoT</h1>
+        <p class="subtitle">Control avanzado de motores, audio de sala y modo exhibición</p>
+    </div>
+
+    <div class="settings-grid">
+        <!-- Tarjeta de Controles de Hardware -->
+        <div class="settings-card">
+            <div class="card-header">
+                <h3>Hardware de Sala (IoT)</h3>
+                <p>Ajustes de infraestructura física de la exhibición</p>
+            </div>
+            
+            <div class="settings-body">
+                <!-- Modo Exhibición -->
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="setting-title">
+                            <span class="icon">📡</span> Modo Exhibición
+                        </div>
+                        <p class="setting-desc">Activa la telemetría en tiempo real de todos los dispositivos conectados y el escáner NFC principal.</p>
+                    </div>
+                    <div class="setting-action">
+                        <label class="switch">
+                            <input type="checkbox" [checked]="exhibitionMode()" (change)="toggleExhibitionMode()">
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="divider"></div>
+
+                <!-- Controles de Audio -->
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="setting-title">
+                            <span class="icon">🎛️</span> Audio de Interacción
+                        </div>
+                        <p class="setting-desc">Habilita la respuesta auditiva direccional cuando los visitantes interactúan con las vitrinas táctiles.</p>
+                    </div>
+                    <div class="setting-action">
+                        <label class="switch">
+                            <input type="checkbox" [checked]="audioMode()" (change)="toggleAudioMode()">
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+
+                <!-- Control de Motor -->
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="setting-title">
+                            <span class="icon">⚙️</span> Control de Motor Central
+                        </div>
+                        <p class="setting-desc">Enciende o apaga el movimiento de la plataforma rotativa principal del museo.</p>
+                    </div>
+                    <div class="setting-action">
+                        <label class="switch">
+                            <input type="checkbox" [checked]="motorMode()" (change)="toggleMotorMode()">
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tarjeta de Cuenta de Usuario -->
+        <div class="settings-card">
+            <div class="card-header">
+                <h3>Perfil de Administrador</h3>
+                <p>Gestión de cuenta y credenciales</p>
+            </div>
+            
+            <div class="settings-body">
+                <div class="profile-header">
+                    <div class="avatar-lg">{{ user?.username?.charAt(0)?.toUpperCase() || 'U' }}</div>
+                    <div class="profile-meta">
+                        <h4>{{ user?.username }}</h4>
+                        <span class="role-badge">{{ user?.role }}</span>
+                    </div>
+                </div>
+                
+                <div class="profile-details mt-4">
+                    <div class="detail-group">
+                        <label>Nombre de Usuario</label>
+                        <input type="text" [value]="user?.username" disabled class="disabled-input">
+                    </div>
+                    <div class="detail-group">
+                        <label>Correo Electrónico (Asociado)</label>
+                        <input type="email" value="admin@vitrina3d.com" disabled class="disabled-input">
+                    </div>
+                    
+                    <button class="btn-secondary mt-3">Cambiar Contraseña</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

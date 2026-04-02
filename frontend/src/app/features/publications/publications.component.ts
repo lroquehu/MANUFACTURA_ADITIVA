@@ -1,4 +1,4 @@
-import { Component, signal, computed, inject, OnInit, PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA, effect, HostListener } from '@angular/core';
+import { Component, signal, computed, inject, OnInit, OnDestroy, PLATFORM_ID, CUSTOM_ELEMENTS_SCHEMA, effect, HostListener } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink, ActivatedRoute, Router } from '@angular/router';
@@ -13,7 +13,7 @@ import { IotService } from '../../core/services/iot.service';
   templateUrl: './publications.component.html',
   styleUrl: './publications.component.css'
 })
-export class PublicationsComponent implements OnInit {
+export class PublicationsComponent implements OnInit, OnDestroy {
   private http = inject(HttpClient);
   private platformId = inject(PLATFORM_ID);
   private route = inject(ActivatedRoute);
@@ -32,6 +32,25 @@ export class PublicationsComponent implements OnInit {
       const idPiezaTocada = this.iotService.ultimoToque();
       if (idPiezaTocada) {
         this.router.navigate(['/pieza', idPiezaTocada]);
+      }
+    });
+
+    // Reacciona al cambio de categoría para cambiar la sombra del navbar flotante
+    effect(() => {
+      const catInfo = this.activeCategoryInfo();
+      if (catInfo && isPlatformBrowser(this.platformId)) {
+        let baseColor = catInfo.color;
+        
+        // Si estamos en "TODO", el color que llega es 'var(--text-main)', 
+        // usamos el color por defecto (#818cf8) para la sombra.
+        if (baseColor === 'var(--text-main)') {
+           baseColor = '#818cf8'; 
+        }
+        
+        if (baseColor.startsWith('#')) {
+          document.documentElement.style.setProperty('--nav-shadow', `${baseColor}66`);
+          document.documentElement.style.setProperty('--nav-shadow-light', `${baseColor}33`);
+        }
       }
     });
   }
@@ -57,6 +76,13 @@ export class PublicationsComponent implements OnInit {
           }
         }
       });
+    }
+  }
+
+  ngOnDestroy() {
+    if (isPlatformBrowser(this.platformId)) {
+      document.documentElement.style.removeProperty('--nav-shadow');
+      document.documentElement.style.removeProperty('--nav-shadow-light');
     }
   }
 
@@ -112,10 +138,8 @@ export class PublicationsComponent implements OnInit {
 
     return this.publications().filter(p => {
       const matchesSearch = p.nombre.toLowerCase().includes(term) || (p.descripcion && p.descripcion.toLowerCase().includes(term));
-      
       const matchesCategory = currentCat === 'all' || p.categoria_id === currentCat;
       
-      // Enriquecemos el objeto con el nombre de la categoría para mostrarlo en la tarjeta
       if (matchesCategory) {
         const cat = this.categories().find(c => c.id === p.categoria_id);
         if (cat) {
@@ -127,6 +151,24 @@ export class PublicationsComponent implements OnInit {
       return matchesSearch && matchesCategory;
     });
   });
+
+  featuredPublication = computed(() => {
+    const pubs = this.filteredPublications();
+    // Prioritize pieces with 3D models for the impressive hero
+    const withModel = pubs.find(p => p.modelo_url);
+    return withModel || (pubs.length > 0 ? pubs[0] : null);
+  });
+
+  getPublicationsByCategory(categoryId: number | string) {
+    return this.publications().filter(p => p.categoria_id === categoryId).map(p => {
+        const cat = this.categories().find(c => c.id === categoryId);
+        if (cat) {
+          p.categoria_nombre = cat.label;
+          p.categoria_color = cat.color;
+        }
+        return p;
+    });
+  }
 
   updateSearch(event: Event) {
     const input = event.target as HTMLInputElement;

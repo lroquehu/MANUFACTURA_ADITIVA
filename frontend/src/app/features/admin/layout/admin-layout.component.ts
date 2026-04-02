@@ -1,9 +1,9 @@
 import { Component, OnInit, inject, PLATFORM_ID, signal, HostListener, computed } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router, NavigationEnd, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastComponent } from '../../../shared/components/toast/toast.component';
-import { IotService } from '../../../core/services/iot.service';
+import { filter } from 'rxjs';
 
 @Component({
   selector: 'app-admin-layout',
@@ -15,68 +15,69 @@ import { IotService } from '../../../core/services/iot.service';
 export class AdminLayoutComponent implements OnInit {
   platformId = inject(PLATFORM_ID);
   authService = inject(AuthService);
-  iotService = inject(IotService);
+  router = inject(Router);
 
   // Datos derivados del servicio de autenticación
   username = computed(() => this.authService.currentUser()?.username || 'Usuario');
-  userRole = computed(() => this.authService.currentUser()?.role || 'Panel de Control');
+  userRole = computed(() => this.authService.currentUser()?.role || 'Administrador');
 
   isMobileMenuOpen = signal(false);
   isSidebarCollapsed = signal(false);
   showMobileButton = signal(true);
-  exhibitionMode = signal(false); // Estado del Modo Exhibición
-  audioMode = signal(false); // Estado de Controles de Audio
-  motorMode = signal(false); // NUEVO: Estado de Controles de Motor
+  isProfileDropdownOpen = signal(false);
+  isDark = signal(true);
+  
+  // Breadcrumb
+  currentPathName = signal('Dashboard');
+
+  // Saludo Dinámico
+  greetingMessage = signal('');
+  dateString = signal('');
+
   private lastScrollTop = 0;
   private touchStartX = 0;
 
   ngOnInit() {
+    // Listen to route changes to update breadcrumb
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationEnd)
+    ).subscribe((event: any) => {
+      this.updateBreadcrumb(event.urlAfterRedirects);
+    });
+    
+    // Initial breadcrumb setup
     if (isPlatformBrowser(this.platformId)) {
-      // Cargar estado del Modo Exhibición
-      const exhibitionState = localStorage.getItem('exhibition_mode');
-      this.exhibitionMode.set(exhibitionState === 'true');
-      
-      // Si recargamos la página y el modo está activo, aseguramos la conexión
-      if (this.exhibitionMode()) {
-        this.iotService.connect();
-      }
+      this.updateBreadcrumb(this.router.url);
+      this.setupGreeting();
 
-      // Cargar estado de Audio
-      const audioState = localStorage.getItem('audio_mode');
-      this.audioMode.set(audioState === 'true');
-
-      // Cargar estado de Motor
-      const motorState = localStorage.getItem('motor_mode');
-      this.motorMode.set(motorState === 'true');
-    }
-  }
-
-  toggleExhibitionMode() {
-    this.exhibitionMode.update(v => !v);
-    if (isPlatformBrowser(this.platformId)) {
-      localStorage.setItem('exhibition_mode', String(this.exhibitionMode()));
-      
-      // Activar o desactivar conexión IoT en tiempo real
-      if (this.exhibitionMode()) {
-        this.iotService.connect();
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'light') {
+        this.isDark.set(false);
       } else {
-        this.iotService.disconnect();
+        this.isDark.set(true);
       }
     }
   }
 
-  toggleAudioMode() {
-    this.audioMode.update(v => !v);
-    if (isPlatformBrowser(this.platformId)) {
-      localStorage.setItem('audio_mode', String(this.audioMode()));
-    }
+  setupGreeting() {
+    const hour = new Date().getHours();
+    if (hour < 12) this.greetingMessage.set('Buenos días');
+    else if (hour < 18) this.greetingMessage.set('Buenas tardes');
+    else this.greetingMessage.set('Buenas noches');
+
+    const options: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long' };
+    let dateStr = new Date().toLocaleDateString('es-ES', options);
+    dateStr = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+    this.dateString.set(dateStr);
   }
 
-  toggleMotorMode() {
-    this.motorMode.update(v => !v);
-    if (isPlatformBrowser(this.platformId)) {
-      localStorage.setItem('motor_mode', String(this.motorMode()));
-    }
+  updateBreadcrumb(url: string) {
+    if (url.includes('dashboard')) this.currentPathName.set('Dashboard');
+    else if (url.includes('analiticas')) this.currentPathName.set('Analíticas');
+    else if (url.includes('piezas')) this.currentPathName.set('Gestión de Piezas');
+    else if (url.includes('categorias')) this.currentPathName.set('Categorías');
+    else if (url.includes('configuracion')) this.currentPathName.set('Configuración e IoT');
+    else this.currentPathName.set('Panel');
   }
 
   @HostListener('window:scroll')
@@ -84,11 +85,17 @@ export class AdminLayoutComponent implements OnInit {
     if (!isPlatformBrowser(this.platformId)) return;
     
     const scrollTop = window.scrollY || document.documentElement.scrollTop;
-    // Si bajamos más de 50px y la posición actual es mayor a la anterior -> Ocultar
-    // Si subimos -> Mostrar
     this.showMobileButton.set(scrollTop < this.lastScrollTop || scrollTop < 50);
-    
     this.lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent) {
+    // Cerrar dropdown si se hace click fuera
+    const target = event.target as HTMLElement;
+    if (!target.closest('.user-dropdown-container')) {
+      this.isProfileDropdownOpen.set(false);
+    }
   }
 
   toggleMobileMenu() {
@@ -103,13 +110,35 @@ export class AdminLayoutComponent implements OnInit {
     this.isMobileMenuOpen.set(false);
   }
 
+  toggleProfileDropdown(event: Event) {
+    event.stopPropagation();
+    this.isProfileDropdownOpen.update(v => !v);
+  }
+
+  logout() {
+    this.authService.logout();
+    this.router.navigate(['/admin']);
+  }
+
+  toggleTheme() {
+    this.isDark.update(d => !d);
+    if (isPlatformBrowser(this.platformId)) {
+      if (this.isDark()) {
+        document.body.classList.remove('light-theme');
+        localStorage.setItem('theme', 'dark');
+      } else {
+        document.body.classList.add('light-theme');
+        localStorage.setItem('theme', 'light');
+      }
+    }
+  }
+
   onTouchStart(event: TouchEvent) {
     this.touchStartX = event.changedTouches[0].screenX;
   }
 
   onTouchEnd(event: TouchEvent) {
     const touchEndX = event.changedTouches[0].screenX;
-    // Si el dedo se movió más de 50px a la izquierda, cerramos el menú
     if (this.touchStartX - touchEndX > 50) {
       this.closeMobileMenu();
     }

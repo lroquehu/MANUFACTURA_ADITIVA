@@ -256,11 +256,41 @@ export const generarHashAuxiliar = async (req: Request, res: Response) => {
 // 7. ESTADÍSTICAS PARA EL DASHBOARD
 export const getDashboardStats = async (req: Request, res: Response) => {
   try {
-    // 1. Totales Generales
-    const totalPiezas = await pool.query('SELECT COUNT(*) FROM piezas');
-    const totalCategorias = await pool.query('SELECT COUNT(*) FROM categorias');
-    const totalPublicadas = await pool.query("SELECT COUNT(*) FROM piezas WHERE estado = 'PUBLICADO'");
-    const totalOcultas = await pool.query("SELECT COUNT(*) FROM piezas WHERE estado = 'OCULTO'");
+    // 1. Totales Generales (Ejecutados en paralelo para máxima velocidad)
+    const [
+      totalPiezasReq,
+      totalCategoriasReq,
+      totalPublicadasReq,
+      totalOcultasReq,
+      totalArchivosReq,
+      totalModelosReq,
+      catUsadasReq,
+      ultimaActReq,
+      totalVistasReq,
+      totalDescargasReq,
+      topVistasReq,
+      topDescargasReq
+    ] = await Promise.all([
+      pool.query('SELECT COUNT(*) FROM piezas'),
+      pool.query('SELECT COUNT(*) FROM categorias'),
+      pool.query("SELECT COUNT(*) FROM piezas WHERE estado = 'PUBLICADO'"),
+      pool.query("SELECT COUNT(*) FROM piezas WHERE estado = 'OCULTO'"),
+      pool.query('SELECT COUNT(*) FROM archivos_pieza'),
+      pool.query("SELECT COUNT(*) FROM archivos_pieza WHERE ruta_archivo ILIKE '%.glb' OR ruta_archivo ILIKE '%.gltf' OR ruta_archivo ILIKE '%.obj'"),
+      pool.query('SELECT COUNT(DISTINCT categoria_id) FROM piezas WHERE categoria_id IS NOT NULL'),
+      pool.query('SELECT MAX(creado_en) as ultima FROM piezas'),
+      pool.query('SELECT COALESCE(SUM(vistas), 0) as total FROM piezas'),
+      pool.query('SELECT COALESCE(SUM(descargas), 0) as total FROM piezas'),
+      pool.query('SELECT id, nombre, vistas FROM piezas WHERE vistas > 0 ORDER BY vistas DESC LIMIT 5'),
+      pool.query('SELECT id, nombre, descargas FROM piezas WHERE descargas > 0 ORDER BY descargas DESC LIMIT 5')
+    ]);
+
+    const pCount = parseInt(totalPiezasReq.rows[0].count);
+    const cCount = parseInt(totalCategoriasReq.rows[0].count);
+    const pubCount = parseInt(totalPublicadasReq.rows[0].count);
+    
+    const tasaPublicacion = pCount === 0 ? 0 : Math.round((pubCount / pCount) * 100);
+    const coberturaCategoria = cCount === 0 ? 0 : Math.round((parseInt(catUsadasReq.rows[0].count) / cCount) * 100);
 
     // 2. Datos para Gráfico: Piezas por Categoría
     const porCategoria = await pool.query(`
@@ -272,12 +302,21 @@ export const getDashboardStats = async (req: Request, res: Response) => {
 
     res.json({
       totales: {
-        piezas: parseInt(totalPiezas.rows[0].count),
-        categorias: parseInt(totalCategorias.rows[0].count),
-        publicadas: parseInt(totalPublicadas.rows[0].count),
-        ocultas: parseInt(totalOcultas.rows[0].count)
+        piezas: pCount,
+        categorias: cCount,
+        publicadas: pubCount,
+        ocultas: parseInt(totalOcultasReq.rows[0].count),
+        archivos: parseInt(totalArchivosReq.rows[0].count),
+        modelos3d: parseInt(totalModelosReq.rows[0].count),
+        tasaPublicacion: tasaPublicacion,
+        coberturaCategoria: coberturaCategoria,
+        ultimaActualizacion: ultimaActReq.rows[0].ultima,
+        vistasTotales: parseInt(totalVistasReq.rows[0].total),
+        descargasTotales: parseInt(totalDescargasReq.rows[0].total)
       },
-      distribucion: porCategoria.rows
+      distribucion: porCategoria.rows,
+      topVistas: topVistasReq.rows,
+      topDescargas: topDescargasReq.rows
     });
   } catch (error) {
     console.error(error);
