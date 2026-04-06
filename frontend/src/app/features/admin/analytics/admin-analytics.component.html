@@ -172,7 +172,7 @@
     <div class="monthly-chart-container">
       @for (val of monthlyViews(); track $index) {
         <div class="monthly-group" [title]="'Visitas: ' + val + ' | Descargas: ' + monthlyDownloads()[$index]">
-          <span class="monthly-val-label">{{ val }}</span>
+          <span class="monthly-val-label">{{ val }} / {{ monthlyDownloads()[$index] }}</span>
           <div class="monthly-bar views-bar" [style.height.%]="(val / maxMonthly()) * 100"></div>
           <div class="monthly-bar down-bar" [style.height.%]="(monthlyDownloads()[$index] / maxMonthly()) * 100"></div>
           <span class="monthly-label">{{ monthlyLabels()[$index] }}</span>
