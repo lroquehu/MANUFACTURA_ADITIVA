@@ -1,4 +1,4 @@
-import { Component, signal, inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { Component, signal, inject, OnInit, PLATFORM_ID, computed } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterLink, Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -23,6 +23,11 @@ export class AdminDashboardComponent implements OnInit {
   // Datos para la UI mejorada
   today = new Date();
   recentActivity = signal<any[]>([]);
+
+  // Datos simulados para la tendencia semanal (Lunes a Domingo)
+  weeklyTrend = signal<number[]>([12, 45, 32, 65, 48, 85, 54]); 
+  weeklyDays = signal<string[]>(['L', 'M', 'M', 'J', 'V', 'S', 'D']);
+  maxTrend = computed(() => Math.max(...this.weeklyTrend()) || 1);
 
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {

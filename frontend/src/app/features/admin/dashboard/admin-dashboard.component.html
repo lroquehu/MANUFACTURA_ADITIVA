@@ -142,6 +142,24 @@
 
     <!-- COLUMNA DERECHA: Info del Sistema -->
     <div class="activity-column">
+      
+      <!-- NUEVO: Módulo de Tendencia -->
+      <div class="chart-card mini-trend-card">
+        <div class="card-header-row">
+          <h3>📈 Visitas (Últimos 7 días)</h3>
+        </div>
+        <div class="mini-bar-chart">
+          @for (val of weeklyTrend(); track $index) {
+            <div class="mini-bar-group" [title]="val + ' visitas'">
+              <div class="mini-bar-track">
+                <div class="mini-bar-fill" [style.height.%]="(val / maxTrend()) * 100"></div>
+              </div>
+              <span class="mini-bar-label">{{ weeklyDays()[$index] }}</span>
+            </div>
+          }
+        </div>
+      </div>
+
       <div class="system-cards-row column">
         <div class="system-card">
           <div class="sys-icon green-glow">
