@@ -47,7 +47,22 @@ export class AdminDashboardComponent implements OnInit {
 
       // 1. Cargar Estadísticas (Gráficos y Contadores)
       this.http.get<any>(`${API_CONFIG.adminUrl}/dashboard-stats`)
-        .subscribe(res => this.data.set(res));
+        .subscribe(res => {
+          this.data.set(res);
+          
+          if (res.tendenciaVisitas) {
+            this.weeklyTrend.set(res.tendenciaVisitas);
+
+            // Generar dinámicamente las iniciales de los últimos 7 días exactos
+            const diasNombres = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+            const hoyIndex = new Date().getDay();
+            const labelsTemporales = [];
+            for (let i = 6; i >= 0; i--) {
+              labelsTemporales.push(diasNombres[(hoyIndex - i + 7) % 7]);
+            }
+            this.weeklyDays.set(labelsTemporales);
+          }
+        });
 
       // 2. Cargar Actividad Reciente REAL (Consultando las últimas piezas creadas)
       this.http.get<any[]>(`${API_CONFIG.adminUrl}/piezas`)
