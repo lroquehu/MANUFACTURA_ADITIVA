@@ -270,7 +270,8 @@ export const getDashboardStats = async (req: Request, res: Response) => {
       totalDescargasReq,
       topVistasReq,
       topDescargasReq,
-      tendenciaReq
+      tendenciaReq,
+      tendenciaDescargasReq
     ] = await Promise.all([
       pool.query('SELECT COUNT(*) FROM piezas'),
       pool.query('SELECT COUNT(*) FROM categorias'),
@@ -288,6 +289,13 @@ export const getDashboardStats = async (req: Request, res: Response) => {
         SELECT COALESCE(COUNT(v.id), 0) as cantidad
         FROM generate_series(current_date - interval '6 days', current_date, '1 day') AS d(fecha)
         LEFT JOIN visitas_log v ON DATE(v.fecha_vista) = DATE(d.fecha)
+        GROUP BY d.fecha
+        ORDER BY d.fecha ASC;
+      `),
+      pool.query(`
+        SELECT COALESCE(COUNT(d_log.id), 0) as cantidad
+        FROM generate_series(current_date - interval '6 days', current_date, '1 day') AS d(fecha)
+        LEFT JOIN descargas_log d_log ON DATE(d_log.fecha_descarga) = DATE(d.fecha)
         GROUP BY d.fecha
         ORDER BY d.fecha ASC;
       `)
@@ -325,7 +333,8 @@ export const getDashboardStats = async (req: Request, res: Response) => {
       distribucion: porCategoria.rows,
       topVistas: topVistasReq.rows,
       topDescargas: topDescargasReq.rows,
-      tendenciaVisitas: tendenciaReq.rows.map((r: any) => parseInt(r.cantidad))
+      tendenciaVisitas: tendenciaReq.rows.map((r: any) => parseInt(r.cantidad)),
+      tendenciaDescargas: tendenciaDescargasReq.rows.map((r: any) => parseInt(r.cantidad))
     });
   } catch (error) {
     console.error(error);

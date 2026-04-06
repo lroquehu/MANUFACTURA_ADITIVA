@@ -26,8 +26,13 @@ export class AdminDashboardComponent implements OnInit {
 
   // Datos simulados para la tendencia semanal (Lunes a Domingo)
   weeklyTrend = signal<number[]>([12, 45, 32, 65, 48, 85, 54]); 
+  weeklyDownloadsTrend = signal<number[]>([5, 15, 10, 25, 20, 40, 30]); 
   weeklyDays = signal<string[]>(['L', 'M', 'M', 'J', 'V', 'S', 'D']);
-  maxTrend = computed(() => Math.max(...this.weeklyTrend()) || 1);
+  maxTrend = computed(() => {
+    const maxVistas = Math.max(...this.weeklyTrend()) || 1;
+    const maxDescargas = Math.max(...this.weeklyDownloadsTrend()) || 1;
+    return Math.max(maxVistas, maxDescargas);
+  });
 
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
@@ -52,7 +57,12 @@ export class AdminDashboardComponent implements OnInit {
           
           if (res.tendenciaVisitas) {
             this.weeklyTrend.set(res.tendenciaVisitas);
+          }
+          if (res.tendenciaDescargas) {
+            this.weeklyDownloadsTrend.set(res.tendenciaDescargas);
+          }
 
+          if (res.tendenciaVisitas || res.tendenciaDescargas) {
             // Generar dinámicamente las iniciales de los últimos 7 días exactos
             const diasNombres = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
             const hoyIndex = new Date().getDay();
