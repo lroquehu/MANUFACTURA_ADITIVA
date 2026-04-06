@@ -271,7 +271,9 @@ export const getDashboardStats = async (req: Request, res: Response) => {
       topVistasReq,
       topDescargasReq,
       tendenciaReq,
-      tendenciaDescargasReq
+      tendenciaDescargasReq,
+      tendenciaMensualVistasReq,
+      tendenciaMensualDescargasReq
     ] = await Promise.all([
       pool.query('SELECT COUNT(*) FROM piezas'),
       pool.query('SELECT COUNT(*) FROM categorias'),
@@ -296,6 +298,20 @@ export const getDashboardStats = async (req: Request, res: Response) => {
         SELECT COALESCE(COUNT(d_log.id), 0) as cantidad
         FROM generate_series(current_date - interval '6 days', current_date, '1 day') AS d(fecha)
         LEFT JOIN descargas_log d_log ON DATE(d_log.fecha_descarga) = DATE(d.fecha)
+        GROUP BY d.fecha
+        ORDER BY d.fecha ASC;
+      `),
+      pool.query(`
+        SELECT TO_CHAR(d.fecha, 'YYYY-MM') as mes, COALESCE(COUNT(v.id), 0) as cantidad
+        FROM generate_series(date_trunc('month', current_date) - interval '5 months', date_trunc('month', current_date), '1 month') AS d(fecha)
+        LEFT JOIN visitas_log v ON date_trunc('month', v.fecha_vista) = d.fecha
+        GROUP BY d.fecha
+        ORDER BY d.fecha ASC;
+      `),
+      pool.query(`
+        SELECT TO_CHAR(d.fecha, 'YYYY-MM') as mes, COALESCE(COUNT(d_log.id), 0) as cantidad
+        FROM generate_series(date_trunc('month', current_date) - interval '5 months', date_trunc('month', current_date), '1 month') AS d(fecha)
+        LEFT JOIN descargas_log d_log ON date_trunc('month', d_log.fecha_descarga) = d.fecha
         GROUP BY d.fecha
         ORDER BY d.fecha ASC;
       `)
@@ -334,7 +350,9 @@ export const getDashboardStats = async (req: Request, res: Response) => {
       topVistas: topVistasReq.rows,
       topDescargas: topDescargasReq.rows,
       tendenciaVisitas: tendenciaReq.rows.map((r: any) => parseInt(r.cantidad)),
-      tendenciaDescargas: tendenciaDescargasReq.rows.map((r: any) => parseInt(r.cantidad))
+      tendenciaDescargas: tendenciaDescargasReq.rows.map((r: any) => parseInt(r.cantidad)),
+      tendenciaMensualVisitas: tendenciaMensualVistasReq.rows.map((r: any) => ({ mes: r.mes, cantidad: parseInt(r.cantidad) })),
+      tendenciaMensualDescargas: tendenciaMensualDescargasReq.rows.map((r: any) => ({ mes: r.mes, cantidad: parseInt(r.cantidad) }))
     });
   } catch (error) {
     console.error(error);

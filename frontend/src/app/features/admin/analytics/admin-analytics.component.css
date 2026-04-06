@@ -64,6 +64,7 @@ h1 { font-size: 2rem; margin: 0; color: var(--text-main); font-weight: 800; lett
 .card-header-row h3 { margin: 0; color: var(--text-main); font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
 
 /* --- GRÁFICO DE BARRAS --- */
+.full-width { grid-column: 1 / -1; }
 .bar-group { margin-bottom: 1rem; }
 .bar-header { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.85rem; }
 .bar-label { color: var(--text-muted); font-weight: 500; }
@@ -87,6 +88,22 @@ h1 { font-size: 2rem; margin: 0; color: var(--text-main); font-weight: 800; lett
 .legend-info { display: flex; flex-direction: column; }
 .legend-label { font-size: 0.85rem; font-weight: 600; color: var(--text-main); }
 .legend-value { font-size: 0.75rem; color: var(--text-muted); }
+
+/* --- GRÁFICO MENSUAL --- */
+.mini-legend { display: flex; gap: 10px; font-size: 0.8rem; color: var(--text-muted); align-items: center; }
+.legend-dot.views-dot { background: #818cf8; }
+.legend-dot.down-dot { background: #34d399; }
+.monthly-chart-container { display: flex; align-items: flex-end; justify-content: space-around; height: 180px; margin-top: 20px; padding: 0 10px; border-bottom: 1px solid var(--border-color); position: relative; }
+.monthly-group { display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 150px; position: relative; flex: 1; cursor: pointer; transition: transform 0.2s; }
+.monthly-group:hover { transform: translateY(-4px); }
+.monthly-bar { width: 30px; max-width: 3vw; border-radius: 6px 6px 0 0; transition: height 1s cubic-bezier(0.4, 0, 0.2, 1); position: relative; }
+.views-bar { background: linear-gradient(to top, #6366f1, #818cf8); }
+.down-bar { background: linear-gradient(to top, #10b981, #34d399); }
+.monthly-group:hover .views-bar { background: linear-gradient(to top, #818cf8, #a855f7); }
+.monthly-group:hover .down-bar { background: linear-gradient(to top, #34d399, #6ee7b7); }
+.monthly-label { position: absolute; bottom: -28px; font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+.monthly-val-label { position: absolute; top: -25px; font-size: 0.75rem; color: var(--text-main); font-weight: 700; opacity: 0; transition: opacity 0.2s; }
+.monthly-group:hover .monthly-val-label { opacity: 1; }
 
 /* --- RANKING LISTS (TOP 5) --- */
 .ranking-list { display: flex; flex-direction: column; gap: 10px; }
