@@ -180,6 +180,7 @@ export const registrarVista = async (req: Request, res: Response) => {
   const { id } = req.params;
   try {
     await pool.query('UPDATE piezas SET vistas = vistas + 1 WHERE id = $1', [id]);
+    await pool.query('INSERT INTO visitas_log (pieza_id) VALUES ($1)', [id]); // Guardar en historial
     return res.json({ message: '+1 vista registrada' });
   } catch (error) {
     console.error('Error registrando vista:', error);
@@ -192,6 +193,7 @@ export const registrarDescarga = async (req: Request, res: Response) => {
   const { id } = req.params;
   try {
     await pool.query('UPDATE piezas SET descargas = descargas + 1 WHERE id = $1', [id]);
+    await pool.query('INSERT INTO descargas_log (pieza_id) VALUES ($1)', [id]); // Guardar en historial
     return res.json({ message: '+1 descarga registrada' });
   } catch (error) {
     console.error('Error registrando descarga:', error);
