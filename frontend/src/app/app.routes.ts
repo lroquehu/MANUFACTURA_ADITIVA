@@ -26,11 +26,11 @@ export const routes: Routes = [
     component: AdminLayoutComponent, // Este componente tiene la Sidebar y el <router-outlet>
     canActivate: [authGuard],
     children: [
-      { path: 'dashboard', component: AdminDashboardComponent }, // Se carga DENTRO del layout
-      { path: 'analiticas', component: AdminAnalyticsComponent },
-      { path: 'piezas', component: AdminPiecesComponent },  // Se carga DENTRO del layout
-      { path: 'categorias', component: AdminCategoriesComponent },
-      { path: 'configuracion', component: AdminSettingsComponent }
+      { path: 'dashboard', component: AdminDashboardComponent, data: { breadcrumb: 'Dashboard' } }, // Se carga DENTRO del layout
+      { path: 'analiticas', component: AdminAnalyticsComponent, data: { breadcrumb: 'Analíticas' } },
+      { path: 'piezas', component: AdminPiecesComponent, data: { breadcrumb: 'Gestión de Piezas' } },  // Se carga DENTRO del layout
+      { path: 'categorias', component: AdminCategoriesComponent, data: { breadcrumb: 'Categorías' } },
+      { path: 'configuracion', component: AdminSettingsComponent, data: { breadcrumb: 'Configuración e IoT' } }
     ]
   }
 ];

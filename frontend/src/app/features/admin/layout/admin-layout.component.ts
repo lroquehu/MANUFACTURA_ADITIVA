@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, PLATFORM_ID, signal, HostListener, computed } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { Router, NavigationEnd, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router, NavigationEnd, RouterLink, RouterLinkActive, RouterOutlet, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastComponent } from '../../../shared/components/toast/toast.component';
 import { filter } from 'rxjs';
@@ -16,6 +16,7 @@ export class AdminLayoutComponent implements OnInit {
   platformId = inject(PLATFORM_ID);
   authService = inject(AuthService);
   router = inject(Router);
+  activatedRoute = inject(ActivatedRoute);
 
   // Datos derivados del servicio de autenticación
   username = computed(() => this.authService.currentUser()?.username || 'Usuario');
@@ -41,13 +42,13 @@ export class AdminLayoutComponent implements OnInit {
     // Listen to route changes to update breadcrumb
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)
-    ).subscribe((event: any) => {
-      this.updateBreadcrumb(event.urlAfterRedirects);
+    ).subscribe(() => {
+      this.updateBreadcrumb();
     });
     
     // Initial breadcrumb setup
     if (isPlatformBrowser(this.platformId)) {
-      this.updateBreadcrumb(this.router.url);
+      this.updateBreadcrumb();
       this.setupGreeting();
 
       const savedTheme = localStorage.getItem('theme');
@@ -71,13 +72,15 @@ export class AdminLayoutComponent implements OnInit {
     this.dateString.set(dateStr);
   }
 
-  updateBreadcrumb(url: string) {
-    if (url.includes('dashboard')) this.currentPathName.set('Dashboard');
-    else if (url.includes('analiticas')) this.currentPathName.set('Analíticas');
-    else if (url.includes('piezas')) this.currentPathName.set('Gestión de Piezas');
-    else if (url.includes('categorias')) this.currentPathName.set('Categorías');
-    else if (url.includes('configuracion')) this.currentPathName.set('Configuración e IoT');
-    else this.currentPathName.set('Panel');
+  updateBreadcrumb() {
+    let route = this.activatedRoute.root;
+    while (route.firstChild) {
+      route = route.firstChild;
+    }
+    
+    // Obtenemos el breadcrumb de la data de la ruta (si existe)
+    const breadcrumb = route.snapshot.data['breadcrumb'];
+    this.currentPathName.set(breadcrumb || 'Panel');
   }
 
   @HostListener('window:scroll')
