@@ -28,7 +28,7 @@ export class IotService {
     if (this.socket && (this.socket.readyState === WebSocket.OPEN || this.socket.readyState === WebSocket.CONNECTING)) return;
 
     // Conexión directa a la IP y puerto que confirmaste que funcionan
-    const wsUrl = 'wss://sv-nxl3qqrnhdueldczgte4.cloud.elastika.pe/ws-raw';
+    const wsUrl = 'wss://sv-goikpbgm4ddbf3z6hjvx.cloud.elastika.pe/ws-raw';
 
     console.log('🔌 Intentando conectar IoT a:', wsUrl);
     this.socket = new WebSocket(wsUrl);
