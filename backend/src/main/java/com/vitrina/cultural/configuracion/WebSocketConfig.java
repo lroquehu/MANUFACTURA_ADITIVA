@@ -15,8 +15,8 @@ public class WebSocketConfig implements WebSocketConfigurer { // Aquí estaba el
         // Registramos el handler para el ESP32 y el HTML
         // El endpoint será: ws://tu_ip:8080/ws-raw
         registry.addHandler(new IotRawHandler(), "/ws-raw")
-                .setAllowedOrigins("http://sv-nxl3qqrnhdueldczgte4.cloud.elastika.pe",
-                        "https://sv-nxl3qqrnhdueldczgte4.cloud.elastika.pe",
+                .setAllowedOrigins("http://sv-goikpbgm4ddbf3z6hjvx.cloud.elastika.pe",
+                        "https://sv-goikpbgm4ddbf3z6hjvx.cloud.elastika.pe",
                         "*"); // Permite conexiones desde cualquier IP (importante para Tacna)
     }
 }
