@@ -45,4 +45,4 @@ jobs:
         username: ${{ secrets.VPS_USER }}
         key: ${{ secrets.SSH_PRIVATE_KEY }}
         script: |
-          sudo systemctl restart mafoe-backend
+          pm2 restart mafoe-java
