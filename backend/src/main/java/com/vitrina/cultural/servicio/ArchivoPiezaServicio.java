@@ -115,4 +115,28 @@ public class ArchivoPiezaServicio {
 
         return new ArchivoPiezaDTO(guardado.getId(), guardado.getNombreArchivo(), guardado.getTipoArchivo(), "/api/archivos/" + guardado.getId());
     }
+
+    // === NUEVOS MÉTODOS PARA DESCARGA Y RENDERIZADO (FLUTTER/WEB) ===
+
+    // Método para obtener la entidad interna por ID (lo requiere el controlador)
+    public ArchivoPieza obtenerEntidadPorId(Integer id) {
+        return archivoRepositorio.findById(id)
+                .orElseThrow(() -> new RuntimeException("Archivo no encontrado en la base de datos con ID: " + id));
+    }
+
+    // Método para leer el archivo del disco y cargarlo como un Recurso binario accesible
+    public org.springframework.core.io.Resource cargarComoRecurso(String rutaString) {
+        try {
+            Path ruta = Paths.get(rutaString);
+            org.springframework.core.io.Resource recurso = new org.springframework.core.io.UrlResource(ruta.toUri());
+            
+            if (recurso.exists() || recurso.isReadable()) {
+                return recurso;
+            } else {
+                throw new RuntimeException("No se puede leer el archivo físico en la ruta: " + rutaString);
+            }
+        } catch (java.net.MalformedURLException e) {
+            throw new RuntimeException("Error en el formato de la ruta del archivo: " + e.getMessage());
+        }
+    }
 }
